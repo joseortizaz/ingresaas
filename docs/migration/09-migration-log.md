@@ -18,6 +18,9 @@
 ### Gate
 - **Capa 0 aprobada (L3) por el usuario el 2026-12-20, con el camino A.** La migración está en la Capa 1 (Captura).
 
+### Control de versiones
+- Documentación en la rama `migracion/capa-0-1` (commit `0827700`), subida a GitHub. **PR #16** hacia `main`, abierto manualmente por el usuario. Sin fusionar.
+
 ### Pendiente
 - BL-1 esquema vivo, BL-2 URL y cuentas sintéticas, BL-3 acceso a paneles.
 - Capa 1: LOC, dependencias y CVE, guardas de rutas, capturas, fixtures, `.corpus/` cifrado y en `.gitignore`.
