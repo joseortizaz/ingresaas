@@ -21,6 +21,9 @@
 ### Control de versiones
 - Documentación en la rama `migracion/capa-0-1` (commit `0827700`), subida a GitHub. **PR #16** hacia `main`, abierto manualmente por el usuario. Sin fusionar.
 
+### Decisiones
+- **ADR-001:** edición en Lovable congelada durante la migración, por decisión del usuario. Resuelve U-009. El corpus sigue fijado en `9cfa3c4`.
+
 ### Pendiente
 - BL-1 esquema vivo, BL-2 URL y cuentas sintéticas, BL-3 acceso a paneles.
 - Capa 1: LOC, dependencias y CVE, guardas de rutas, capturas, fixtures, `.corpus/` cifrado y en `.gitignore`.
