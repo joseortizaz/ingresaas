@@ -19,6 +19,8 @@ Este proyecto está en **migración** con la skill `app-migration-and-reconstruc
 - `.env`: no mostrar ni copiar valores; solo nombres (ver `docs/migration/07-integrations.md`).
 - Conexión y transferencia con **Academia Ceapsi**: pendientes y fuera de la réplica
   (`docs/migration/21-shared-data.md`, backlog B-001). No implementar sin un slice aprobado.
+- **Edición en Lovable congelada** (ADR-001 en `docs/migration/10-decisions.md`). Al iniciar cada sesión,
+  comprobar que no hay commits nuevos del bot en `main` desde `9cfa3c4`.
 - Objetivo: independencia total de Lovable (`docs/migration/20-lovable-exit.md`).
 - Hasta cerrar la Capa 1 con aprobación: no modificar código, configuración ni base de datos.
 - Responder al usuario en español.

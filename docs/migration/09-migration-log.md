@@ -18,6 +18,13 @@
 ### Gate
 - **Capa 0 aprobada (L3) por el usuario el 2026-12-20, con el camino A.** La migración está en la Capa 1 (Captura).
 
+### Control de versiones
+- Documentación en la rama `migracion/capa-0-1` (commit `0827700`), subida a GitHub. **PR #16** hacia `main`, abierto manualmente por el usuario y **fusionado con squash** como `39c2719` (2026-12-20). Solo cambia documentación; no hay cambios de código desde `9cfa3c4`, así que el corpus sigue siendo válido.
+- La anotación del PR y el ADR-001 llegaron después de la fusión y van en la rama `migracion/adr-001`.
+
+### Decisiones
+- **ADR-001:** edición en Lovable congelada durante la migración, por decisión del usuario. Resuelve U-009. El corpus sigue fijado en `9cfa3c4`.
+
 ### Pendiente
 - BL-1 esquema vivo, BL-2 URL y cuentas sintéticas, BL-3 acceso a paneles.
 - Capa 1: LOC, dependencias y CVE, guardas de rutas, capturas, fixtures, `.corpus/` cifrado y en `.gitignore`.
