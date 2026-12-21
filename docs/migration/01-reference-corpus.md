@@ -25,7 +25,7 @@ Datos SENSIBLES: solo esquema y datos sintéticos. `docs/migration/.corpus` → 
 | 6 | Nombres de variables de entorno | hecho | `07-integrations.md` |
 | 7 | Integraciones externas | hecho (versión inicial) | `07-integrations.md` |
 | 8 | Capturas | pendiente | Requiere URL + cuentas con datos sintéticos por rol (BL-2). Nunca con datos reales |
-| 9 | Fixtures sintéticos | pendiente | — |
+| 9 | Fixtures sintéticos | **hecho y validado** (2026-12-21) | `.corpus/fixtures/`: script de carga, verificación, README y `verificacion-2026-12-21.txt`. 6 usuarios sintéticos en 3 empresas, todos los estados de negocio, creados con las mismas RPC que la UI. Se cargan sin errores en un Supabase local con el esquema vivo, reproducible desde una base limpia. Huecos: 2FA, API keys, webhooks, certificados, B04, regalía y terminaciones (B-012) |
 | 10 | Inventario de dependencias de Lovable | hecho (versión inicial) | `20-lovable-exit.md` |
 | 11 | Este índice | en curso | — |
 
