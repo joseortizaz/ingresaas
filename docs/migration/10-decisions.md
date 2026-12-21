@@ -17,6 +17,27 @@
   - Al inicio de cada sesión, comprobar que en `main` no hay commits nuevos del bot: `git fetch && git log 9cfa3c4..origin/main --format='%h %an %s'`. Si aparece alguno, registrarlo como incidencia y evaluar si hay que volver a capturar.
 - **Contratos relacionados:** ninguno todavía.
 
+## ADR-005 — Corrección urgente de B-018 y B-019 (permisos de funciones y aislamiento de cobros y gastos)
+
+- **Fecha:** 2026-12-21 (Capa 2).
+- **Contexto:** la revisión de funciones SECURITY DEFINER (`15-security-review.md`) mostró que todas eran ejecutables sin cuenta (B-018) y que `editar_cobro`, `anular_cobro` y `registrar_gasto` no filtraban por empresa (B-019). Afecta a producción.
+- **Decisión:** usuario, mismo cauce que ADR-003: rama `fix/b018-b019-permisos-rpc`, PR y aprobación del usuario.
+- **Alcance:** migración `20261221130000_fix_permisos_rpc_y_cobros_tenant.sql`: revocar permisos y añadir chequeos de sesión y empresa (y de rol solo en `registrar_gasto`, donde coincide con la RLS). Sin cambios en la app ni en la lógica de negocio.
+- **Verificación:** 0 de 23 ataques permitidos (antes 12); regresión de flujos legítimos OK; fixtures completos cargados con los permisos nuevos; alta de usuario OK como `supabase_auth_admin`; HTTP anon → 401; idempotente. Evidencia: `.corpus/pruebas/b018-b019-despues.txt`.
+- **Consecuencias:**
+  - El corpus describe el comportamiento anterior. La réplica parte de las funciones corregidas.
+  - Se conserva a propósito B-021 (asiento de `editar_cobro`) y la falta de rol en cobros (B-014).
+  - En el proyecto Supabase de destino hay que decidir los privilegios por defecto (Capa 3).
+
+## ADR-004 — Facturación electrónica (e-CF) fuera de la réplica
+
+- **Fecha:** 2026-12-21 (Capa 2).
+- **Contexto:** el código de e-CF (F-010) existe, pero su migración (`20260925090000_infraestructura_ecf.sql`) no está aplicada en producción. La sección falla (404 en `ecf_secuencias`, B-007). Es una funcionalidad sin terminar (sin XML, firma ni cliente DGII).
+- **Decisión:** usuario. F-010 **no entra en la réplica**. Su contrato describe el comportamiento actual, y terminarla será una funcionalidad nueva después de la migración.
+- **Consecuencias:**
+  - U-015 queda resuelta solo para e-CF. El rate limiting de la API (B-006) sigue pendiente de decidir.
+  - La réplica conserva la sección tal como se comporta hoy, o la oculta si el usuario lo aprueba como mejora.
+
 ## ADR-003 — Corrección urgente de B-015 antes de cerrar la Capa 1
 
 - **Fecha:** 2026-12-21.

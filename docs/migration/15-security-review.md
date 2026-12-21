@@ -1,0 +1,53 @@
+# 15 — Revisión de seguridad
+
+Estado: **en curso** (Capa 2, adelantada por decisión del usuario el 2026-12-21). Solo esquema y datos sintéticos: pruebas en Supabase local con el esquema vivo y los fixtures, cada caso en una transacción deshecha. Nunca contra producción.
+
+Evidencia (corpus cifrado): `.corpus/pruebas/security-definer-estatico.txt`, `prueba-idor-rpc.sql`, `idor-rpc-resultado.txt`, `prueba-b015.sql` y `b015-despues.txt`.
+
+## 1. Hallazgo estructural
+- 62 funciones en `public`; **59 son `SECURITY DEFINER`** (se saltan la RLS).
+- **Las 59 son ejecutables por `anon`** (comprobado con `has_function_privilege` y en los `GRANT` del volcado). Son los privilegios por defecto de Supabase. En Supabase, cualquier función de `public` ejecutable por `anon` está publicada en `POST /rest/v1/rpc/<función>` con la clave pública de la app, que va en el bundle del navegador.
+- Por tanto, cada función que no comprueba la sesión ni la empresa queda expuesta a internet.
+
+## 2. Resultados de las pruebas (local, datos sintéticos)
+| # | Atacante | Función | Intento | Resultado | Severidad | Backlog |
+|---|---|---|---|---|---|---|
+| 1 | anónimo | `read_email_batch` | leer la cola de correos salientes | **PERMITIDO** (lee los mensajes: destinatarios, asuntos, contenido) | **crítica**: fuga de datos personales | B-018 |
+| 2 | anónimo | `enqueue_email` | encolar un correo arbitrario | **PERMITIDO** (lo enviaría el despachador como `noreply@ingresaas.net`) | **crítica**: suplantación, phishing | B-018 |
+| 3 | anónimo | `delete_email` | borrar correos de la cola | denegado (sin permiso sobre el esquema `pgmq`) | — | — |
+| 4 | anónimo | `get_super_admin_emails` | obtener los correos de los super admin | **PERMITIDO** (también por HTTP: 200) | media | B-018 |
+| 5 | anónimo | `crear_factura_api` | crear una factura en otra empresa | **PERMITIDO** (necesita los UUID de la empresa y del cliente) | **alta** | B-018 |
+| 6 | anónimo | `registrar_cobro_api` | registrar un cobro en una factura ajena | **PERMITIDO** (necesita los UUID de la empresa y de la factura) | **alta** | B-018 |
+| 7 | anónimo | `emit_webhook` | emitir un webhook falso de otra empresa | **PERMITIDO** (necesita el UUID de la empresa; el evento sale firmado con el secreto del cliente) | **alta** | B-018 |
+| 8 | anónimo | `siguiente_ncf_libre` | consumir NCF de otra empresa | **PERMITIDO** (también por HTTP: la secuencia B01 pasó de 7 a 9) | **alta**: huecos en la secuencia fiscal | B-018 |
+| 9 | anónimo | `generar_facturas_recurrentes` | disparar la facturación recurrente de todas las empresas | **PERMITIDO** | media | B-018 |
+| 10 | anónimo | `registrar_gasto` | asiento sobre un gasto ajeno | denegado *en esta prueba* ("ya tiene asiento"): la función no comprueba ni la sesión ni la empresa; sobre un gasto sin asiento se permitiría | media (por confirmar) | B-018 |
+| 11 | anónimo | `seed_tenant_defaults` | volver a sembrar una empresa | denegado por una restricción única (seguro por casualidad, no por diseño) | baja | B-018 |
+| 12 | anónimo | `get_cuenta_id` | leer IDs contables de otra empresa | **PERMITIDO** | baja | B-018 |
+| 13 | anónimo | `crear_factura` (control) | — | denegado ("No autenticado") | — | — |
+| 20 | otra empresa | `editar_cobro` | modificar un cobro ajeno | **PERMITIDO** (monto cambiado a 1,00) | **crítica**, igual que B-015 | B-019 |
+| 21 | otra empresa | `anular_cobro` | anular un cobro ajeno | **PERMITIDO** | **crítica**, igual que B-015 | B-019 |
+| 22–28 | otra empresa | `anular_factura`, `cerrar_factura`, `crear_conduce_desde_factura`, `registrar_movimiento_inventario`, `procesar_nomina`, `convertir_cotizacion_a_factura`, `registrar_gasto` | operar sobre datos de Alfa | denegados ("no encontrado"): filtran por empresa | — | — |
+| 29 | otra empresa | `recalcular_cuotas_factura` | recalcular cuotas ajenas | **PERMITIDO** (recálculo idempotente, sin cambio de datos) | baja | B-018 |
+| B-015 | anónimo / otra empresa | `registrar_pago_gasto` | pagar gastos ajenos | **PERMITIDO** en producción; arreglado en `main` (#21), **pendiente de aplicar** | crítica | B-015 |
+
+Otros hallazgos de rol (no de empresa) en B-014: `cerrar_nomina`, `anular_factura` y otras RPC no comprueban el rol.
+
+## 3. Quién llama legítimamente a cada función expuesta
+| Función | Llamador legítimo | ¿Se puede cerrar a `anon` y `authenticated`? |
+|---|---|---|
+| `enqueue_email`, `read_email_batch`, `delete_email`, `move_to_dlq`, `email_queue_dispatch` | servidor con `service_role` (`/lovable/email/*`, `send-internal.server.ts`), pg_cron | Sí |
+| `crear_factura_api`, `registrar_cobro_api`, `verify_api_key` | API pública v1 con `supabaseAdmin` (`service_role`) | Sí |
+| `emit_webhook`, `siguiente_ncf_libre`, `get_cuenta_id`, `recalcular_cuotas_factura`, `seed_tenant_defaults`, `seed_nomina_defaults`, `marcar_cuotas_vencidas`, `calcular_isr_mensual` | otras funciones SQL, disparadores, pg_cron (se ejecutan con los privilegios del dueño) | Sí |
+| `get_super_admin_emails` | ningún llamador en el código ni en SQL | Sí |
+| `generar_facturas_recurrentes` | botón "Ejecutar pendientes" (`authenticated`). Procesa las plantillas de **todas** las empresas | Solo cerrar a `anon` (el alcance entre empresas va al backlog) |
+| `registrar_gasto` | UI de gastos (`authenticated`) | No: necesita chequeo de empresa en el cuerpo, como B-015 |
+
+## 4. Corrección (ADR-005)
+Migración `20261221130000_fix_permisos_rpc_y_cobros_tenant.sql`, rama `fix/b018-b019-permisos-rpc`. Validada en local: 0 de 23 ataques permitidos; regresión de flujos legítimos OK; fixtures cargados con los permisos nuevos; alta de usuario OK; HTTP anon → 401. Solo quedan ejecutables por `anon` `current_tenant_id`, `has_role` e `is_super_admin` (RLS). También se comprobó `registrar_gasto` con un gasto sin asiento: antes lo permitía a anon y a otra empresa, ahora lo deniega. Evidencia: `.corpus/pruebas/b018-b019-despues.txt`. **Pendiente: que el usuario lo aplique en producción.**
+
+## 5. Pendiente
+- Revisar el resto de funciones `authenticated` en busca de parámetros de otra empresa (por ejemplo `actualizar_gasto` con una `_cuenta_pago_id` ajena, o `editar_cobro` con un `_banco_id` ajeno).
+- Privilegios por defecto (`ALTER DEFAULT PRIVILEGES … TO anon`): toda función nueva nacerá expuesta. Decidirlo para el proyecto Supabase de destino (Capa 3).
+- Storage (`certificados-digitales`, `tenant-assets`) y API pública v1: pendientes de prueba.
+- Checklist completo: `references/checklists/security-checklist.md` en la Capa 5.
