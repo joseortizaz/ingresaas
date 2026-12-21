@@ -84,7 +84,19 @@
 ### Gate
 - **Capa 1 (Captura) CERRADA: aprobación L3 del usuario el 2026-12-21.** La migración pasa a la **Capa 2 (Entender)**. Pendientes en producción, sin bloquear: U-013, U-016, B-016.
 
+### 2026-12-21 — Inicio de la Capa 2 (Entender)
+- Inicio de sesión: skill 0.4.0 = proyecto; 0 commits del bot; PR #22 fusionado; corpus montado.
+- Leídos `03-understand.md`, `audit-checklist`, `idor-checklist`, `security-checklist`, el patrón `confirm-resource-existence` y las plantillas.
+- Mapa de operaciones por archivo (`.corpus/capa1/operaciones-por-archivo.txt`). Las RPC que la extracción no detectó (`anular_factura`, `editar_cobro`, …) se comprobaron a mano: se usan, con nombre dinámico.
+- **Semilla del inventario funcional** `03-functional-inventory.md`: 54 funcionalidades en 10 módulos y las 67 rutas asignadas. **Pendiente: validar la taxonomía con el usuario antes de escribir contratos** (riesgo señalado por la guía).
+
+### 2026-12-21 — Taxonomía validada y revisión de SECURITY DEFINER
+- Usuario: 54 funcionalidades; e-CF fuera de la réplica (ADR-004); prioridad con la facturación primero; revisión de seguridad ya en la Capa 2.
+- Análisis estático de las 59 funciones SECURITY DEFINER y pruebas en local (fixtures, ROLLBACK) más dos casos por HTTP real (PostgREST como `anon`).
+- **Hallazgos críticos:** B-018 (todas ejecutables por `anon`: correo, facturas, cobros, webhooks y NCF de otras empresas sin cuenta) y B-019 (`editar_cobro` y `anular_cobro` entre empresas). B-020 (alcance de la facturación recurrente). Detalle en `15-security-review.md`.
+
 ### Siguiente
+- **Decisión del usuario: corrección urgente de B-018 y B-019** (como ADR-003) o slice.
 - Capa 2: leer `references/03-understand.md` antes de actuar. Prioridades conocidas: revisión IDOR de todas las funciones SECURITY DEFINER (B-014, B-015), `db-analysis-checklist` (FKs B-016, diferencias de esquema U-014), matriz rol × tabla × operación (U-017).
 - El usuario: abrir el PR de B-015, revisarlo, fusionarlo, aplicarlo en producción y confirmar con las dos consultas de comprobación (solo resultado).
 - ~~Capturas de cada ruta por rol~~ (hecho el 2026-12-21).
