@@ -114,9 +114,18 @@
   - Seguridad: **B-025** (correo transaccional con contenido del cliente: phishing).
 - Nuevos: B-022 a B-036; U-022 a U-027 (U-022, U-024 y U-026 resueltas). Evidencia: `.corpus/pruebas/verificacion-contratos-p1.txt`. Stack local detenido.
 
+### 2026-12-21 — Contratos P2 (Capa 2)
+- PR #25 (contratos P1) fusionado. Rama nueva `migracion/capa2-contratos-p2`.
+- **14 contratos P2** (F-026 a F-038, F-041). Verificación en lote en local (8 casos, W01–W08): todo confirmado.
+- **Sin regresión** de ADR-005 en gastos: editar sigue funcionando (W01).
+- **B-041 (urgente, con fecha):** desde el **1-ene-2027** el ISR de la nómina será 0 (no hay escalas del año nuevo y la UI no permite cargarlas; verificado 16 809,94 → 0).
+- Otros: B-048 (se paga al proveedor también la retención), ausencias sin efecto, regalía duplicable, terminaciones rotas (B-012), préstamos y ausencias con lista vacía (B-016).
+- Nuevos: B-037 a B-048. Evidencia: `.corpus/pruebas/verificacion-contratos-p2.txt`. Stack local detenido.
+
 ### Siguiente
 - **El usuario: aplicar en producción B-015 y B-018/B-019** (en ese orden) y enviar el resultado de las comprobaciones de los PR.
-- Contratos P2 (gastos, contabilidad, nómina) y P3; después, el mapa de dependencias, `06-database.md` (db-analysis-checklist), `02-architecture.md` (as-is) y la checklist de auditoría.
+- **El usuario: decidir B-041 antes del 1-ene-2027** (cargar las escalas ISR 2027 oficiales o un arreglo de código).
+- Contratos P3; después, el mapa de dependencias, `06-database.md` (db-analysis-checklist), `02-architecture.md` (as-is) y la checklist de auditoría.
 
 ### Incertidumbres abiertas tocadas
 U-001 … U-012 (todas nuevas).

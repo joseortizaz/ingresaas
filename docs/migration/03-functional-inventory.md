@@ -1,7 +1,7 @@
 # 03 — Inventario funcional (Capa 2)
 
 Estado: **taxonomía VALIDADA por el usuario el 2026-12-21**: 54 funcionalidades; e-CF fuera de la réplica; prioridad con la facturación primero. Siguiente paso: un contrato por funcionalidad.
-Contratos: **17/17 de P1 escritos y verificados en lote** (2026-12-21) en `04-behavioral-contracts/`. P2 y P3 pendientes.
+Contratos: **P1 (17) y P2 (14) escritos y verificados en lote** (2026-12-21) en `04-behavioral-contracts/`. P3 pendiente.
 
 Fuentes: código en `9cfa3c4` (sin cambios de código en `main` hasta `c9833c4`, salvo la migración de B-015), esquema vivo (`.corpus/schema/`), capturas (`.corpus/screenshots/2026-12-21/`), verificación de fixtures y `.corpus/capa1/operaciones-por-archivo.txt`.
 
@@ -50,7 +50,7 @@ Columnas reducidas respecto a la plantilla: entradas, precondiciones y comportam
 | ID | Funcionalidad | Rutas / entradas | Rol | Datos y operaciones | Observado | Prioridad |
 |---|---|---|---|---|---|---|
 | F-026 | Proveedores | `/proveedores` | admin, contador | `proveedores` (CRUD) | ✅ | P2 |
-| F-027 | Gastos (registrar, editar, pagar) | `/gastos` | admin, contador | `gastos`, RPC `registrar_gasto`, `actualizar_gasto`, `registrar_pago_gasto` | ⚠️ B-015 (arreglado en `main`; pendiente aplicarlo en producción) | P2 |
+| F-027 | Gastos (registrar, editar, pagar) | `/gastos` | admin, contador | `gastos`, RPC `registrar_gasto`, `actualizar_gasto`, `registrar_pago_gasto` | ⚠️ B-048 (sobrepago con retenciones), B-038 | P2 |
 | F-028 | Catálogo de cuentas | `/cuentas` | admin, contador | `cuentas_contables` | ✅ | P2 |
 | F-029 | Asientos contables (consulta) | `/asientos` | admin, contador | `asientos_contables`, `asiento_lineas` | ⚠️ B-013 (asiento descuadrado de nómina) | P2 |
 ## M06 — Nómina
@@ -58,11 +58,11 @@ Columnas reducidas respecto a la plantilla: entradas, precondiciones y comportam
 |---|---|---|---|---|---|---|
 | F-030 | Resumen de nómina | `/nomina` | admin, contador | `empleados`, `nominas` | ✅ | P2 |
 | F-031 | Empleados | `/nomina/empleados` | admin, contador | `empleados`, `departamentos`, `cargos` | ✅ | P2 |
-| F-032 | Configuración de nómina (TSS, ISR, departamentos, cargos) | `/nomina/configuracion` | admin, contador | `tss_tasas`, `isr_escalas`, `departamentos`, `cargos` | ✅ | P2 |
-| F-033 | Períodos de nómina (crear, procesar, cerrar con asiento, pagar) | `/nomina/periodos`, `/nueva`, `/$id` | admin, contador | `nominas`; RPC `procesar_nomina`, `cerrar_nomina`, `registrar_pago_nomina` | ⚠️ B-013, B-014 | P2 |
+| F-032 | Configuración de nómina (TSS, ISR, departamentos, cargos) | `/nomina/configuracion` | admin, contador | `tss_tasas`, `isr_escalas`, `departamentos`, `cargos` | ❌ **ISR 0 desde el 1-ene-2027** (B-041) | P2 |
+| F-033 | Períodos de nómina (crear, procesar, cerrar con asiento, pagar) | `/nomina/periodos`, `/nueva`, `/$id` | admin, contador | `nominas`; RPC `procesar_nomina`, `cerrar_nomina`, `registrar_pago_nomina` | ⚠️ B-013, B-014, B-041, B-045 | P2 |
 | F-034 | Préstamos a empleados | `/nomina/prestamos` | admin, contador | `prestamos_empleado` (descuento en nómina) | ❌ B-016 (la lista sale vacía) | P2 |
-| F-035 | Ausencias | `/nomina/ausencias` | admin, contador | `ausencias` | ❌ B-016 (la lista sale vacía) | P2 |
-| F-036 | Regalía pascual | `/nomina/regalia` | admin, contador | RPC `generar_regalia_pascual` | ◻️ | P2 |
+| F-035 | Ausencias | `/nomina/ausencias` | admin, contador | `ausencias` | ❌ B-016 (lista vacía); sin efecto en la nómina | P2 |
+| F-036 | Regalía pascual | `/nomina/regalia` | admin, contador | RPC `generar_regalia_pascual` | ⚠️ B-047 (duplicable) | P2 |
 | F-037 | Terminaciones y prestaciones | `/nomina/terminaciones` | admin, contador | RPC `calcular_prestaciones`, `registrar_terminacion` | ❌ B-012 (falla siempre) y B-016 | P2 |
 | F-038 | Reportes de nómina (IR-3, TSS SUIR+, DGT-3, CSV) | `/nomina/reportes` | admin, contador | RPC `generar_ir3`; exportación de archivos | ◻️ | P2 |
 ## M07 — Reportes
