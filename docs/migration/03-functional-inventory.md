@@ -1,6 +1,7 @@
 # 03 — Inventario funcional (Capa 2)
 
 Estado: **taxonomía VALIDADA por el usuario el 2026-12-21**: 54 funcionalidades; e-CF fuera de la réplica; prioridad con la facturación primero. Siguiente paso: un contrato por funcionalidad.
+Contratos: **17/17 de P1 escritos y verificados en lote** (2026-12-21) en `04-behavioral-contracts/`. P2 y P3 pendientes.
 
 Fuentes: código en `9cfa3c4` (sin cambios de código en `main` hasta `c9833c4`, salvo la migración de B-015), esquema vivo (`.corpus/schema/`), capturas (`.corpus/screenshots/2026-12-21/`), verificación de fixtures y `.corpus/capa1/operaciones-por-archivo.txt`.
 
@@ -29,19 +30,19 @@ Columnas reducidas respecto a la plantilla: entradas, precondiciones y comportam
 |---|---|---|---|---|---|---|
 | F-011 | Clientes | `/clientes` | admin, agente, contador | `clientes` (CRUD) | ✅ | P1 |
 | F-012 | Productos e inventario | `/productos` | admin, agente, contador | `productos`, RPC `registrar_movimiento_inventario` | ✅ | P1 |
-| F-013 | Emitir factura (contado/crédito, cuotas, descuento, cobro inicial) | `/facturas/nueva` | admin, agente, contador | RPC `crear_factura` (+ `registrar_cobro`); asiento, NCF, stock, webhook | ✅ (sin chequeo de rol, B-014) | P1 |
-| F-014 | Editar factura | `/facturas/nueva` (modo edición) | admin, agente, contador | RPC `actualizar_factura` | ◻️ | P1 |
+| F-013 | Emitir factura (contado/crédito, cuotas, descuento, cobro inicial) | `/facturas/nueva` | admin, agente, contador | RPC `crear_factura` (+ `registrar_cobro`); asiento, NCF, stock, webhook | ⚠️ B-014; **pago inicial roto** (U-026, PGRST203); B-023 | P1 |
+| F-014 | Editar factura | `/facturas/nueva` (modo edición) | admin, agente, contador | RPC `actualizar_factura` | ❌ **falla siempre** (B-024: FK y cuenta 4.1.01.01) | P1 |
 | F-015 | Consultar facturas (lista, detalle, PDF, envío por correo) | `/facturas`, `/facturas/$id` | admin, agente, contador | `facturas`, `factura_lineas`, `tenants`, jsPDF, correo | ✅ | P1 |
-| F-016 | Anular / cerrar factura | `/facturas`, `/facturas/$id` | admin, agente, contador | RPC `anular_factura`, `cerrar_factura` | ✅ (sin chequeo de rol, B-014) | P1 |
+| F-016 | Anular / cerrar factura | `/facturas`, `/facturas/$id` | admin, agente, contador | RPC `anular_factura`, `cerrar_factura` | ⚠️ B-014, B-027 (no toca los cobros) | P1 |
 | F-017 | Cotizaciones (crear, editar, estados, PDF) | `/cotizaciones`, `/cotizaciones/nueva` | admin, agente, contador | RPC `crear_cotizacion`, `actualizar_cotizacion`; `update` de estado | ✅ | P1 |
-| F-018 | Convertir cotización en factura | `/cotizaciones` | admin, agente, contador | RPC `convertir_cotizacion_a_factura` | ✅ | P1 |
+| F-018 | Convertir cotización en factura | `/cotizaciones` | admin, agente, contador | RPC `convertir_cotizacion_a_factura` | ⚠️ B-029 (sin stock; doble conversión) | P1 |
 | F-019 | Conduces (crear, editar, estados, desde factura, PDF) | `/conduces`, `/conduces/nueva`, `/facturas/$id` | admin, agente, contador | RPC `crear_conduce`, `actualizar_conduce`, `cambiar_estado_conduce`, `crear_conduce_desde_factura` | ✅ | P1 |
-| F-020 | Facturas recurrentes (plantillas y "Ejecutar pendientes") | `/recurrentes` | admin, agente | `facturas_recurrentes`, `factura_recurrente_lineas`, RPC `generar_facturas_recurrentes` | ❌ B-016 (la lista sale vacía) | P1 |
+| F-020 | Facturas recurrentes (plantillas y "Ejecutar pendientes") | `/recurrentes` | admin, agente | `facturas_recurrentes`, `factura_recurrente_lineas`, RPC `generar_facturas_recurrentes` | ❌ B-031 (generador sin facturas) y B-016 | P1 |
 ## M04 — Cobros y cuentas por cobrar
 | ID | Funcionalidad | Rutas / entradas | Rol | Datos y operaciones | Observado | Prioridad |
 |---|---|---|---|---|---|---|
-| F-021 | Registrar cobro | `/cobros` | admin, agente | RPC `registrar_cobro` | ✅ | P1 |
-| F-022 | Editar / anular cobro | `/cobros` | admin, agente | RPC `editar_cobro`, `anular_cobro` | ✅ (anular) | P1 |
+| F-021 | Registrar cobro | `/cobros` | admin, agente | RPC `registrar_cobro` | ⚠️ B-032 (cobro sobre anulada la pasa a pagada) | P1 |
+| F-022 | Editar / anular cobro | `/cobros` | admin, agente | RPC `editar_cobro`, `anular_cobro` | ⚠️ B-021 (editar pierde el asiento), B-033 | P1 |
 | F-023 | Recibo de cobro (detalle y PDF) | `/cobros/$id` | admin, agente | `cobros`, `tenants`, jsPDF | ✅ | P1 |
 | F-024 | Cuentas por cobrar (saldo, mora) | `/cuentas-por-cobrar` | admin, contador | vista `v_cuentas_por_cobrar` | ✅ | P1 |
 | F-025 | Cuotas vencidas, recordatorios y avisos de mora (automático) | cron del Worker `0 10 * * *` (`server.ts scheduled`), pg_cron `marcar-cuotas-vencidas` | sistema | `factura_cuotas`, correo (`aviso-mora`, `recordatorio-cuota`) | ◻️ | P1 |
@@ -67,7 +68,7 @@ Columnas reducidas respecto a la plantilla: entradas, precondiciones y comportam
 ## M07 — Reportes
 | ID | Funcionalidad | Rutas / entradas | Rol | Datos y operaciones | Observado | Prioridad |
 |---|---|---|---|---|---|---|
-| F-039 | Dashboard | `/dashboard` (el super admin se redirige a `/superadmin`) | todos | `facturas` (+ indicadores) | ✅ | P1 |
+| F-039 | Dashboard | `/dashboard` (el super admin se redirige a `/superadmin`) | todos | `facturas` (+ indicadores) | ⚠️ B-035 (cálculos) | P1 |
 | F-040 | Reportes DGII 606/607/608 (Excel y TXT) | `/reportes` | todos | `facturas`, `gastos`, `nominas`, `nomina_detalle`, `xlsx` | ◻️ | P1 |
 | F-041 | Ingresos y gastos (reporte interno, Excel) | `/reportes-internos` | administrador | `facturas`, `factura_lineas`, `gastos` | ✅ | P2 |
 ## M08 — Suscripción y plataforma
