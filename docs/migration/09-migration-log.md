@@ -54,8 +54,29 @@
 - Guardas: el layout protege solo en el cliente; el menú solo oculta; 7 de 41 páginas comprueban el rol; server functions y APIs bien protegidas; RLS por rol en 41/45 tablas. B-011, U-017, U-019.
 - Nuevas: B-009, B-010, B-011; U-017 … U-020.
 
+### 2026-12-21 — Capa 1: fixtures sintéticos
+- Escritos en `.corpus/fixtures/`: carga (`ingresaas-sintetico.sql`), verificación con solo conteos y RLS por rol, y README. Basados en el esquema vivo (enums, columnas, disparadores, firmas y validaciones de las RPC) y en los flujos de la UI.
+- Salvaguarda: el script aborta si hay usuarios no sintéticos o empresas.
+- **Sin validar**: Docker Desktop no está arrancado y no hay imágenes de Supabase descargadas. Supabase CLI 2.109.1 sí está instalado.
+- Hallazgo para U-017: varias RPC de escritura no comprueban el rol.
+
+### 2026-12-21 — Validación de fixtures
+- Supabase local aislado (carpeta temporal fuera del repo, `project_id` propio, puertos 554xx, solo base y auth). Ya había otro stack local corriendo (`csjvljemnidlljcorlht`), que no se tocó. Esquema vivo cargado: 45 tablas, 131 políticas, igual que en la restauración del usuario.
+- Fixtures cargados sin errores y verificados dos veces desde una base limpia. Salida en `.corpus/fixtures/verificacion-2026-12-21.txt`. Stack local detenido y borrado al terminar (datos solo sintéticos).
+- Correcciones al fixture: total del gasto con retención; se quitó la terminación.
+- **Hallazgos en la app:** B-012 (terminaciones fallan siempre), B-013 (asiento de nómina descuadrado con préstamos), B-014 (RPC sin chequeo de rol), **B-015 (crítico: `registrar_pago_gasto` sin chequeo de empresa)**, U-021 (super_admin lee datos de negocio de todas las empresas). Las pruebas de escritura se hicieron en transacciones deshechas.
+- U-017: la matriz de lectura por rol está medida.
+
+### 2026-12-21 — Corrección urgente de B-015 (ADR-003)
+- El usuario elige corregirlo ya (rama + PR + su aprobación).
+- Con la función de producción, en local, fallan 7 de 10 casos, incluido el **acceso anónimo** (la función tenía `GRANT` a `anon`) y los **montos negativos**.
+- Migración `20261221120000_fix_registrar_pago_gasto_tenant.sql` en la rama `fix/b015-registrar-pago-gasto` (`39b7571`), creada en un worktree aparte desde `main`. Subida a GitHub. 10/10 casos OK; flujos legítimos sin cambios; idempotente.
+- `gh` sin sesión: el usuario abre el PR con el texto preparado. Despliegue en producción a cargo del usuario (SQL Editor) más comprobación.
+- PR #19 (`migracion/capa1-inventario`) ya estaba fusionado. Los cambios de documentación de esta sesión irán en una rama nueva.
+
 ### Siguiente
-- Capa 1, lo que falta: cuentas sintéticas por rol (incluido `agente_facturacion`), capturas de cada ruta por rol, fixtures sintéticos. Después, cierre L3 de la Capa 1.
+- El usuario: abrir el PR de B-015, revisarlo, fusionarlo, aplicarlo en producción y confirmar con las dos consultas de comprobación (solo resultado).
+- Capa 1, lo que falta: capturas de cada ruta por rol. Con los fixtures ya validados se pueden hacer en local, con la app apuntando al Supabase local y sin tocar producción. Después, el cierre L3 de la Capa 1.
 
 ### Incertidumbres abiertas tocadas
 U-001 … U-012 (todas nuevas).
