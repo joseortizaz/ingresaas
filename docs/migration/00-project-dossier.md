@@ -65,6 +65,8 @@ Notas:
 | BL-2 | URL de producción y cuentas de prueba por rol | Capturas (Capa 1) | Confirmar URL; crear cuentas y un tenant con datos **sintéticos**, o aceptar capturas en entorno local |
 | BL-3 | Acceso a paneles (Lovable Cloud, Cloudflare, DNS de ingresaas.net) | Inventario de salida de Lovable | Confirmar qué paneles controla el usuario |
 
+Actualización 2026-12-20: **BL-1 resuelto** (`schema.sql` recibido). **BL-2 parcial**: la URL de producción es `https://ingresaas.net` y los roles están definidos, pero faltan las cuentas sintéticas. BL-3 sigue abierto.
+
 Ninguno impide aprobar la Capa 0 si el usuario **acepta el riesgo** y los provee durante la Capa 1.
 
 ## 8. Riesgos iniciales

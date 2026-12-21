@@ -35,3 +35,7 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# Corpus de migración (datos sensibles, volumen cifrado VeraCrypt; nunca commitear).
+# Sin "/" final: así también coincide si .corpus es un enlace (junction) y no una carpeta.
+docs/migration/.corpus
