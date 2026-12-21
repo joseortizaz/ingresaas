@@ -47,8 +47,15 @@
 - Enlace `docs/migration/.corpus` → `V:\ingresaas-corpus` creado. Escritura comprobada y git lo ignora.
 - `schema.sql` y `auth-triggers.txt` movidos a `.corpus/schema/` (SHA-256 idéntico); originales borrados del repo.
 
+### 2026-12-21 — Capa 1: LOC, dependencias y guardas
+- Inicio: skill 0.4.0 = proyecto; 0 commits del bot en `main`; PR #18 fusionado (solo docs); corpus montado. Rama nueva `migracion/capa1-inventario` desde `main`, sin upstream hacia `main`.
+- LOC por área → `01-reference-corpus.md`. En bruto: `.corpus/capa1/inventory.txt`.
+- Dependencias: 62 + 20 directas; `bun audit` con 132 avisos (6 críticos), clasificados por exposición con `bun why`. Hallazgo principal: `seroval` 1.5.6 fijado por `overrides` y usado en producción (B-009). No se instaló nada: no hay `node_modules`.
+- Guardas: el layout protege solo en el cliente; el menú solo oculta; 7 de 41 páginas comprueban el rol; server functions y APIs bien protegidas; RLS por rol en 41/45 tablas. B-011, U-017, U-019.
+- Nuevas: B-009, B-010, B-011; U-017 … U-020.
+
 ### Siguiente
-- Continuar la Capa 1 con lo que no necesita datos (LOC, dependencias y CVE, guardas de rutas). Después, cuentas sintéticas por rol y capturas.
+- Capa 1, lo que falta: cuentas sintéticas por rol (incluido `agente_facturacion`), capturas de cada ruta por rol, fixtures sintéticos. Después, cierre L3 de la Capa 1.
 
 ### Incertidumbres abiertas tocadas
 U-001 … U-012 (todas nuevas).
