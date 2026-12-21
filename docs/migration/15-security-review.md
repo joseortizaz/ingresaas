@@ -51,3 +51,21 @@ Migración `20261221130000_fix_permisos_rpc_y_cobros_tenant.sql`, rama `fix/b018
 - Privilegios por defecto (`ALTER DEFAULT PRIVILEGES … TO anon`): toda función nueva nacerá expuesta. Decidirlo para el proyecto Supabase de destino (Capa 3).
 - Storage (`certificados-digitales`, `tenant-assets`) y API pública v1: pendientes de prueba.
 - Checklist completo: `references/checklists/security-checklist.md` en la Capa 5.
+
+## 6. Toma de cuentas por "Agregar miembro" (B-049) — 2026-12-21
+- **Código:** `addMember` (`src/lib/team.functions.ts`). Con un correo ya registrado, `createUser` falla y el código **reutiliza la cuenta existente, le asigna la contraseña provisional elegida por el administrador**, mueve el perfil a su empresa y borra sus roles de otras empresas salvo `super_admin`.
+- **Requisito del atacante:** ser administrador de cualquier empresa (basta con el autorregistro, F-001) y conocer el correo de la víctima.
+- **Reproducción local** (UI normal de la app, datos sintéticos; evidencia `.corpus/pruebas/toma-cuenta-resultado.txt`):
+
+| Paso | Resultado |
+|---|---|
+| super.admin entra con su contraseña (antes) | 200 |
+| admin.beta → Perfil de Empresa → Equipo → Agregar miembro con el correo de super.admin y una contraseña propia | "Miembro creado. Comparte la contraseña provisional." |
+| super.admin con su contraseña (después) | **400** |
+| super.admin con la contraseña del atacante | **200** |
+| Roles de la cuenta tomada | **super_admin** + agente_facturacion |
+| Datos visibles con la cuenta tomada | **3 empresas, 11 facturas, 8 clientes** (todas) |
+
+- **Agravante:** `is_super_admin()` solo comprueba el rol, no `aal2`. Con 2FA activa, el atacante con aal1 sigue leyendo por la API todo lo que permiten las políticas `super_admin_*`.
+- **El resto de funciones de equipo** (`updateMemberRole`, `removeMember`, `resetMemberPassword`, `resetMemberMfa`) **sí** comprueban que el usuario objetivo sea de la misma empresa.
+- **Despliegue del arreglo:** es código del Worker, no SQL. Requiere publicar la app (hoy la despliega Lovable, U-002/U-020).
