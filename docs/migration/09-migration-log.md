@@ -36,12 +36,19 @@
 - **ADR-002:** `.corpus/` en un contenedor VeraCrypt (`V:`), enlazado con `mklink /J`. Entrada `docs/migration/.corpus` añadida a `.gitignore` y comprobada con un enlace de prueba (ya borrado).
 
 ### Pendiente
-- El usuario instala VeraCrypt, crea y monta el contenedor y crea el enlace. Después se trasladan `schema.sql` y `auth-triggers.txt` al corpus.
+- ~~Contenedor VeraCrypt y traslado del esquema~~ (hecho el 2026-12-21).
 - ~~BL-1 esquema vivo~~ (resuelto), BL-2 cuentas sintéticas (la URL ya está), BL-3 acceso a paneles.
-- Capa 1: LOC, dependencias y CVE, guardas de rutas, capturas, fixtures, `.corpus/` cifrado y en `.gitignore`.
+- Capa 1: LOC, dependencias y CVE, guardas de rutas por rol, capturas, fixtures sintéticos.
+- U-013: el usuario ejecuta la consulta de catálogo. U-016: probar la restauración de las 4 tablas excluidas.
+
+### 2026-12-21 — continuación
+- Comprobación de inicio: 0 commits del bot en `main` desde `9cfa3c4`; solo los PR #16 y #17 (documentación). El corpus sigue siendo válido.
+- Contenedor VeraCrypt montado por el usuario en `V:` (2 GB, **FAT32**: desviación registrada en ADR-002).
+- Enlace `docs/migration/.corpus` → `V:\ingresaas-corpus` creado. Escritura comprobada y git lo ignora.
+- `schema.sql` y `auth-triggers.txt` movidos a `.corpus/schema/` (SHA-256 idéntico); originales borrados del repo.
 
 ### Siguiente
-- Resolver U-003, U-009, U-011 y U-012 con el usuario; recibir la exportación solo de esquema; continuar la Capa 1.
+- Continuar la Capa 1 con lo que no necesita datos (LOC, dependencias y CVE, guardas de rutas). Después, cuentas sintéticas por rol y capturas.
 
 ### Incertidumbres abiertas tocadas
 U-001 … U-012 (todas nuevas).

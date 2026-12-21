@@ -36,3 +36,4 @@
   - `schema.sql` y `auth-triggers.txt` se mueven al corpus en cuanto exista.
   - Respaldo del contenedor: a criterio del usuario. Es un archivo cifrado y se puede copiar como tal.
   - Purga: se destruye tras la Capa 6, salvo que el usuario decida conservarlo (regla 6 de PII).
+- **Desviación (2026-12-21):** el contenedor se formateó en **FAT32**, no en NTFS. Funciona: el enlace, la escritura y la regla de git están verificados. Limitaciones: archivos de 4 GB como máximo (irrelevante aquí), sin permisos NTFS dentro del volumen y sin registro de transacciones, así que hay más riesgo de corrupción si se desmonta sin cerrar bien. Mitigación: desmontar siempre desde VeraCrypt ("Dismount") antes de apagar. El cifrado es el mismo. Reformatear en NTFS es opcional; el corpus es pequeño y se puede mover.
