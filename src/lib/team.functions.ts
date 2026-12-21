@@ -29,8 +29,11 @@ export const addMember = createServerFn({ method: "POST" })
     const isAdmin = (roles ?? []).some((r) => r.role === "administrador");
     if (!isAdmin) throw new Error("Solo administradores pueden agregar miembros");
 
-    // Crear o reutilizar usuario
-    let newUserId: string | null = null;
+    // Crear el usuario. NUNCA se reutiliza una cuenta existente (B-049): antes,
+    // si el correo ya existía, se le asignaba la contraseña provisional elegida
+    // por este administrador y se movía a su empresa, lo que permitía a
+    // cualquier administrador (basta con autorregistrarse) tomar cualquier
+    // cuenta de la plataforma, incluida la del super administrador.
     const { data: created, error: createErr } = await supabaseAdmin.auth.admin.createUser({
       email: data.email,
       email_confirm: true,
@@ -40,17 +43,21 @@ export const addMember = createServerFn({ method: "POST" })
       // dejar al miembro directo en esta empresa sin crear una empresa vacía.
       app_metadata: { invited_to_tenant: tenantId },
     });
-    if (createErr) {
-      // Si ya existe, buscarlo
-      const { data: list } = await supabaseAdmin.auth.admin.listUsers();
-      const existing = list?.users.find((u) => u.email?.toLowerCase() === data.email.toLowerCase());
-      if (!existing) throw new Error(createErr.message);
-      newUserId = existing.id;
-      // Asignar la contraseña provisional al usuario existente
-      await supabaseAdmin.auth.admin.updateUserById(newUserId, { password: data.password });
-    } else {
-      newUserId = created.user!.id;
+    if (createErr || !created?.user) {
+      // Supabase Auth: code "email_exists", "A user with this email address has
+      // already been registered". Otros errores (p. ej. contraseña débil) se
+      // muestran tal cual; en ningún caso se toca la cuenta existente.
+      const yaExiste =
+        createErr?.code === "email_exists" ||
+        /already (been )?registered|already exists/i.test(createErr?.message ?? "");
+      if (yaExiste) {
+        throw new Error(
+          "Ese correo ya tiene una cuenta en IngreSaaS. Por seguridad no se puede agregar a tu equipo; usa otro correo.",
+        );
+      }
+      throw new Error(createErr?.message ?? "No se pudo crear el usuario");
     }
+    const newUserId = created.user.id;
 
     // Forzar perfil al tenant correcto (handle_new_user pudo crear uno separado)
     await supabaseAdmin.from("profiles").upsert({
@@ -58,7 +65,10 @@ export const addMember = createServerFn({ method: "POST" })
       debe_cambiar_password: true,
     }, { onConflict: "id" });
 
-    // Si la cuenta ya existía en otra empresa, sus roles de allá ya no aplican
+    // Quitar los roles de otras empresas de la cuenta recién creada. Es
+    // NECESARIO: si handle_new_user() no vio invited_to_tenant al crearse la
+    // cuenta, creó una empresa propia ("Mi Empresa") y le dio el rol
+    // administrador allí; sin este borrado el miembro conservaría ese rol.
     await supabaseAdmin.from("user_roles").delete()
       .eq("user_id", newUserId).neq("tenant_id", tenantId).neq("role", "super_admin");
 
