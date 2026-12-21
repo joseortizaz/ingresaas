@@ -122,7 +122,15 @@
 - Otros: B-048 (se paga al proveedor también la retención), ausencias sin efecto, regalía duplicable, terminaciones rotas (B-012), préstamos y ausencias con lista vacía (B-016).
 - Nuevos: B-037 a B-048. Evidencia: `.corpus/pruebas/verificacion-contratos-p2.txt`. Stack local detenido.
 
+### 2026-12-21 — Contratos P3: hallazgo crítico B-049
+- PR #26 (contratos P2) fusionado. Rama nueva `migracion/capa2-contratos-p3`.
+- Al revisar F-008 (equipo) apareció y se **reprodujo en local** la toma de cualquier cuenta vía "Agregar miembro", incluida la del super admin (B-049). Contratos P3 en pausa hasta la decisión del usuario.
+- `profiles_update_self` parece impedir el cambio de `tenant_id` propio (lectura estática); queda por verificar en el lote P3.
+- Entorno local (app + Supabase) limpiado: servidor detenido, `.dev.vars` borrado, stack detenido, `routeTree.gen.ts` restaurado.
+- **Corrección urgente B-049 (ADR-006):** rama `fix/b049-addmember-cuenta-existente` (`e18b8de`), validada en local con la app de la rama (ataques rechazados, alta nueva correcta). En la validación apareció que el borrado de roles de otras empresas es necesario (empresa huérfana con rol administrador): se conservó. Nuevo: B-050.
+
 ### Siguiente
+- **El usuario: abrir el PR de B-049 (`fix/b049-addmember-cuenta-existente`), fusionarlo y PUBLICAR la app** (código del servidor).
 - **El usuario: aplicar en producción B-015 y B-018/B-019** (en ese orden) y enviar el resultado de las comprobaciones de los PR.
 - **El usuario: decidir B-041 antes del 1-ene-2027** (cargar las escalas ISR 2027 oficiales o un arreglo de código).
 - Contratos P3; después, el mapa de dependencias, `06-database.md` (db-analysis-checklist), `02-architecture.md` (as-is) y la checklist de auditoría.

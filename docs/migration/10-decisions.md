@@ -17,6 +17,16 @@
   - Al inicio de cada sesión, comprobar que en `main` no hay commits nuevos del bot: `git fetch && git log 9cfa3c4..origin/main --format='%h %an %s'`. Si aparece alguno, registrarlo como incidencia y evaluar si hay que volver a capturar.
 - **Contratos relacionados:** ninguno todavía.
 
+## ADR-006 — Corrección urgente de B-049 (toma de cuentas por "Agregar miembro")
+
+- **Fecha:** 2026-12-21 (Capa 2, durante los contratos P3).
+- **Contexto:** `addMember` asignaba la contraseña elegida por cualquier administrador a una cuenta existente y la movía a su empresa conservando `super_admin`. Reproducido en local: toma de la cuenta del super administrador desde una empresa recién registrada (B-049, `15-security-review.md` §6).
+- **Decisión:** usuario, mismo cauce que ADR-003 y ADR-005: rama `fix/b049-addmember-cuenta-existente`, PR y aprobación del usuario.
+- **Alcance:** solo `src/lib/team.functions.ts` → `addMember`. Si el correo existe, el alta se rechaza sin tocar la cuenta. Se conserva el borrado de roles de otras empresas de la cuenta nueva: al quitarlo en la validación apareció una escalada (rol administrador de la empresa huérfana).
+- **Verificación:** app local de la rama + Supabase local con fixtures: ataques rechazados con las contraseñas intactas; alta nueva correcta. Evidencia: `.corpus/pruebas/b049-despues.txt`.
+- **Despliegue:** **es código del servidor:** hay que publicar la app (hoy desde Lovable). Es una excepción puntual a ADR-001.
+- **Consecuencias:** ya no se puede incorporar una cuenta existente de otra empresa. Quedan en el backlog: aal2 en `is_super_admin`, empresas huérfanas (B-050) y la comprobación de administrador sin limitar a la empresa.
+
 ## ADR-005 — Corrección urgente de B-018 y B-019 (permisos de funciones y aislamiento de cobros y gastos)
 
 - **Fecha:** 2026-12-21 (Capa 2).
