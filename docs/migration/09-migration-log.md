@@ -20,13 +20,24 @@
 
 ### Control de versiones
 - Documentación en la rama `migracion/capa-0-1` (commit `0827700`), subida a GitHub. **PR #16** hacia `main`, abierto manualmente por el usuario y **fusionado con squash** como `39c2719` (2026-12-20). Solo cambia documentación; no hay cambios de código desde `9cfa3c4`, así que el corpus sigue siendo válido.
-- La anotación del PR y el ADR-001 llegaron después de la fusión y van en la rama `migracion/adr-001`.
+- La anotación del PR y el ADR-001 llegaron después de la fusión y fueron en la rama `migracion/adr-001` → **PR #17**, fusionado con squash como `b12c9d5`.
+- Los hallazgos del esquema, el B0 y el ADR-002 van en la rama `migracion/capa1-esquema`. `main` no tiene cambios de código desde `9cfa3c4`.
 
 ### Decisiones
 - **ADR-001:** edición en Lovable congelada durante la migración, por decisión del usuario. Resuelve U-009. El corpus sigue fijado en `9cfa3c4`.
 
+### Entregas del usuario (2026-12-20, continuación)
+- Esquema vivo sin filas (`schema.sql`) y disparadores de auth (`auth-triggers.txt`), verificados por Claude con conteos antes de leerlos. Resuelven BL-1.
+- URL de producción `https://ingresaas.net` (U-003), roles y conteos de asignaciones (U-011), B0 con restauración probada (U-012).
+- Hallazgos: 2 migraciones del repo no aplicadas en vivo (U-001, B-006, B-007). "Tabla sin RLS" = probablemente la vista `v_cuentas_por_cobrar` (U-013). El alta de usuarios crea empresa por autorregistro (B-008). Detalle en el informe al usuario.
+- Consulta de **solo catálogo** propuesta al usuario para cerrar U-013 (no lee filas de negocio):
+  `select n.nspname, c.relname, c.relkind, c.relrowsecurity from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname not in ('pg_catalog','information_schema','pg_toast') and n.nspname not like 'pg_temp%' and c.relkind in ('r','p','v','m','f') and not c.relrowsecurity order by 1,2;`
+
+- **ADR-002:** `.corpus/` en un contenedor VeraCrypt (`V:`), enlazado con `mklink /J`. Entrada `docs/migration/.corpus` añadida a `.gitignore` y comprobada con un enlace de prueba (ya borrado).
+
 ### Pendiente
-- BL-1 esquema vivo, BL-2 URL y cuentas sintéticas, BL-3 acceso a paneles.
+- El usuario instala VeraCrypt, crea y monta el contenedor y crea el enlace. Después se trasladan `schema.sql` y `auth-triggers.txt` al corpus.
+- ~~BL-1 esquema vivo~~ (resuelto), BL-2 cuentas sintéticas (la URL ya está), BL-3 acceso a paneles.
 - Capa 1: LOC, dependencias y CVE, guardas de rutas, capturas, fixtures, `.corpus/` cifrado y en `.gitignore`.
 
 ### Siguiente

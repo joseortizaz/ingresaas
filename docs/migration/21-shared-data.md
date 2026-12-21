@@ -26,7 +26,7 @@ Sin hacer. Primero con datos sintéticos o una copia, ejecutado por el usuario.
 
 | Respaldo | Proyecto | Fecha | Restauración probada | Nota |
 |---|---|---|---|---|
-| B0 (antes de la Capa 1) | IngreSaaS | por confirmar con el usuario | por confirmar | Hecho por el usuario, fuera del repo. Claude no lo abre |
+| B0 (antes de la Capa 1) | IngreSaaS | 2026-12-20, tras congelar la edición | Sí, 2026-12-20, en un proyecto de prueba (ya eliminado). Conteos coherentes. **Excluidas de la prueba:** `tenant_certificados_digitales`, `api_keys`, `webhook_endpoints`, `email_unsubscribe_tokens` (U-016) | Hecho por el usuario, fuera del repo. Claude no lo busca ni lo abre |
 | B0 | Academia Ceapsi | por confirmar | por confirmar | — |
 | Antes de salir de Lovable Cloud | ambos | — | — | — |
 | Simultáneo antes de la transferencia real | ambos | — | — | Con escrituras pausadas |

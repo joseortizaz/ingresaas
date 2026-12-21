@@ -15,6 +15,8 @@ Este proyecto está en **migración** con la skill `app-migration-and-reconstruc
   reales, volcados ni capturas con datos reales. No usar `query_database`/`execute_sql` contra producción.
 - Preguntar al usuario por la sensibilidad antes de abrir cualquier dato.
 - No leer `supabase/manual/` sin aprobación expresa.
+- `docs/migration/.corpus` es un enlace a un contenedor VeraCrypt (`V:`; ADR-002). Si no está montado, pedírselo
+  al usuario; nunca crear el corpus en una carpeta normal. Nunca quitarlo de `.gitignore`.
 - El respaldo B0 está fuera del repo: no buscarlo ni abrirlo.
 - `.env`: no mostrar ni copiar valores; solo nombres (ver `docs/migration/07-integrations.md`).
 - Conexión y transferencia con **Academia Ceapsi**: pendientes y fuera de la réplica
