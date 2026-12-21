@@ -95,11 +95,28 @@
 - Análisis estático de las 59 funciones SECURITY DEFINER y pruebas en local (fixtures, ROLLBACK) más dos casos por HTTP real (PostgREST como `anon`).
 - **Hallazgos críticos:** B-018 (todas ejecutables por `anon`: correo, facturas, cobros, webhooks y NCF de otras empresas sin cuenta) y B-019 (`editar_cobro` y `anular_cobro` entre empresas). B-020 (alcance de la facturación recurrente). Detalle en `15-security-review.md`.
 
+### 2026-12-21 — Corrección urgente de B-018 y B-019 (ADR-005)
+- Migración `20261221130000_fix_permisos_rpc_y_cobros_tenant.sql` en la rama `fix/b018-b019-permisos-rpc` (`adbeb72`), creada en un worktree desde `main`. **PR #23 fusionado.** Pendiente: que el usuario la aplique en producción.
+- Durante la validación apareció que `registrar_gasto` también estaba abierto (anon y otra empresa): se incluyó. El alcance se amplió a revocar `anon` en todas las funciones SECURITY DEFINER salvo las 3 de RLS.
+- Validación desde base limpia: 0 de 23 ataques; regresión OK; fixtures completos cargados después del arreglo; alta como `supabase_auth_admin` OK; HTTP anon → 401; idempotente.
+- Nuevo: B-021 (`editar_cobro` no recrea el asiento).
+
+### 2026-12-21 — Contratos P1 (Capa 2)
+- PR #24 (documentación de la Capa 2) fusionado; worktree del arreglo eliminado. Rama nueva `migracion/capa2-contratos`.
+- Usuario: el formato de los contratos es válido; verificar en lote al final de P1.
+- **17 contratos P1** en `04-behavioral-contracts/` (F-011 a F-025, F-039, F-040), con marcas [V]/[C]/[U].
+- **Verificación en lote** en local (esquema vivo + B-015 + B-018/B-019 + fixtures; 12 casos SQL y 1 por HTTP): todas las afirmaciones probadas se confirman. Hallazgos funcionales graves:
+  - **F-014 editar factura falla siempre** (FK `facturas_asiento_id_fkey` y cuenta `4.1.01.01`);
+  - **el pago inicial de F-013 falla siempre** (PGRST203 por las 3 versiones de `registrar_cobro`);
+  - **F-020 no emite facturas** y avanza las plantillas de todas las empresas;
+  - **la conversión de cotización no descuenta stock** y permite facturar dos veces;
+  - **un cobro sobre una factura anulada la pasa a pagada**.
+  - Seguridad: **B-025** (correo transaccional con contenido del cliente: phishing).
+- Nuevos: B-022 a B-036; U-022 a U-027 (U-022, U-024 y U-026 resueltas). Evidencia: `.corpus/pruebas/verificacion-contratos-p1.txt`. Stack local detenido.
+
 ### Siguiente
-- **Decisión del usuario: corrección urgente de B-018 y B-019** (como ADR-003) o slice.
-- Capa 2: leer `references/03-understand.md` antes de actuar. Prioridades conocidas: revisión IDOR de todas las funciones SECURITY DEFINER (B-014, B-015), `db-analysis-checklist` (FKs B-016, diferencias de esquema U-014), matriz rol × tabla × operación (U-017).
-- El usuario: abrir el PR de B-015, revisarlo, fusionarlo, aplicarlo en producción y confirmar con las dos consultas de comprobación (solo resultado).
-- ~~Capturas de cada ruta por rol~~ (hecho el 2026-12-21).
+- **El usuario: aplicar en producción B-015 y B-018/B-019** (en ese orden) y enviar el resultado de las comprobaciones de los PR.
+- Contratos P2 (gastos, contabilidad, nómina) y P3; después, el mapa de dependencias, `06-database.md` (db-analysis-checklist), `02-architecture.md` (as-is) y la checklist de auditoría.
 
 ### Incertidumbres abiertas tocadas
 U-001 … U-012 (todas nuevas).
