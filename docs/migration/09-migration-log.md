@@ -74,9 +74,20 @@
 - `gh` sin sesión: el usuario abre el PR con el texto preparado. Despliegue en producción a cargo del usuario (SQL Editor) más comprobación.
 - PR #19 (`migracion/capa1-inventario`) ya estaba fusionado. Los cambios de documentación de esta sesión irán en una rama nueva.
 
+### 2026-12-21 — Capturas por rol (Capa 1)
+- App local (`bun install --frozen-lockfile`, lock sin cambios; `vite dev` solo en 127.0.0.1) contra Supabase local (auth, PostgREST, Kong y BD) con el esquema vivo y los fixtures. `.dev.vars` temporal con valores **locales**, borrado al terminar.
+- Salvaguardas: se comprobó que el cliente apunta solo a `127.0.0.1:55421` (0 menciones de producción), y Playwright bloqueó todo host externo (0 intentos).
+- 225 capturas; los 6 usuarios entraron. Índice en `.corpus/screenshots/2026-12-21/README.md`.
+- Hallazgos: **B-016** (14 tablas sin FKs en vivo: 4 pantallas salen vacías por 400 `PGRST200`), B-017 (UX), B-007 confirmado (404 `ecf_secuencias` en Configuración), U-019 resuelto, U-021 confirmado visualmente; aislamiento entre empresas por URL correcto.
+- Limpieza: servidor de desarrollo y stack local detenidos; `src/routeTree.gen.ts` regenerado por el servidor (solo fines de línea) y restaurado; repo limpio. `node_modules` se queda (ignorado).
+
+### Gate
+- **Capa 1 (Captura) CERRADA: aprobación L3 del usuario el 2026-12-21.** La migración pasa a la **Capa 2 (Entender)**. Pendientes en producción, sin bloquear: U-013, U-016, B-016.
+
 ### Siguiente
+- Capa 2: leer `references/03-understand.md` antes de actuar. Prioridades conocidas: revisión IDOR de todas las funciones SECURITY DEFINER (B-014, B-015), `db-analysis-checklist` (FKs B-016, diferencias de esquema U-014), matriz rol × tabla × operación (U-017).
 - El usuario: abrir el PR de B-015, revisarlo, fusionarlo, aplicarlo en producción y confirmar con las dos consultas de comprobación (solo resultado).
-- Capa 1, lo que falta: capturas de cada ruta por rol. Con los fixtures ya validados se pueden hacer en local, con la app apuntando al Supabase local y sin tocar producción. Después, el cierre L3 de la Capa 1.
+- ~~Capturas de cada ruta por rol~~ (hecho el 2026-12-21).
 
 ### Incertidumbres abiertas tocadas
 U-001 … U-012 (todas nuevas).
