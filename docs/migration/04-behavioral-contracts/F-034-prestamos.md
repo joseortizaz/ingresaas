@@ -1,0 +1,26 @@
+# Contrato F-034 — Préstamos a empleados
+
+Módulo M06 Nómina · Prioridad P2 · Ruta `/nomina/prestamos` · Fuente: `nomina.prestamos.tsx`. Fixtures: 1 préstamo activo [V].
+Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]** incierto.
+
+> **Resumen:** la lista **sale vacía en producción**: el join con `empleados` falla (400 `PGRST200`) porque `prestamos_empleado` no tiene FK (B-016) [V]. Registrar sigue funcionando.
+
+## Actor y permisos
+- Administrador y contador [C].
+
+## Entradas
+- Empleado, monto (> 0: "Empleado y monto requeridos"), cuota, fecha de inicio, descontar en nómina (sí/no), notas → `insert` con `saldo = monto` → "Préstamo registrado" [C].
+
+## Comportamiento esperado
+1. Lista con empleado, monto, saldo, cuota y estado [C] (**rota**, ver resumen).
+2. "Cancelar" (activos) → `update estado = 'cancelado'` → "Préstamo cancelado" [C].
+3. La nómina descuenta la cuota y baja el saldo al **cerrarse** (F-033); el préstamo pasa a `pagado` al llegar a 0 [V].
+
+## Efectos secundarios
+- `prestamos_empleado` [C]. **Sin asiento al prestar el dinero** (la salida de caja no se contabiliza) [C].
+
+## Hallazgos (al backlog)
+- B-046: el préstamo no genera asiento de desembolso; junto con B-013, la contabilidad de préstamos está incompleta.
+
+## Verificación
+- En local: registrar y cancelar; comprobar el saldo tras cerrar una nómina; comprobar el 400 de la lista sin FK.
