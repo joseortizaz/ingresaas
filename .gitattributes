@@ -1,0 +1,16 @@
+# Finales de línea LF en el repositorio y en la copia de trabajo (también en Windows).
+# El repositorio ya guarda todo en LF; esto evita los CRLF locales que producían
+# miles de avisos falsos de Prettier.
+* text=auto eol=lf
+
+# Binarios
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.pdf binary

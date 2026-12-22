@@ -5,25 +5,32 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
+      # Misma versión de bun con la que se resolvió bun.lock (S1, migración).
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
+          bun-version: 1.4.5
 
-      # NOTA: si este workflow falla en "Install dependencies" la primera vez
-      # que corre, probablemente sea porque bun.lock quedó desactualizado tras
-      # agregar vitest a package.json en este mismo PR. Corré `bun install`
-      # localmente una vez y commiteá el bun.lock actualizado.
+      # --frozen-lockfile: falla si bun.lock no coincide con package.json
+      # (antes `bun install` podía actualizar el lock en silencio).
       - name: Install dependencies
-        run: bun install
+        run: bun install --frozen-lockfile
 
-      - name: Lint
-        run: bun run lint
+      - name: Type check
+        run: bunx tsc --noEmit
 
       - name: Test
         run: bun run test
@@ -39,3 +46,10 @@ jobs:
           SUPABASE_URL: https://placeholder.supabase.co
           SUPABASE_PUBLISHABLE_KEY: placeholder
           SUPABASE_PROJECT_ID: placeholder
+
+      # Lint informativo: hoy hay ~6 300 problemas heredados (formato de
+      # Prettier y `no-explicit-any`). Se corrigen en el slice C5; hasta
+      # entonces no bloquea para que tipos, pruebas y build sí lo hagan.
+      - name: Lint (informativo hasta C5)
+        run: bun run lint
+        continue-on-error: true

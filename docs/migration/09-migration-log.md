@@ -186,8 +186,24 @@
 - PR #32 (contratos P3, mapa de dependencias, base de datos) fusionado. El usuario aprueba el cierre de la Capa 2.
 - Siguiente capa: 3 (diseño). Gate L3 al entrar en la Capa 4.
 
+### 2026-12-21 — Capa 3 (diseño): decisiones y plan
+- PR de cierre de la Capa 2 (`migracion/capa2-cierre`) abierto por el usuario.
+- Decisiones del usuario: base desde el esquema vivo (ADR-008, resuelve U-015), Cloudflare Workers propio (ADR-009), Resend (ADR-010), **salir de Lovable primero y corregir después** (ADR-011). Propuestas de diseño: migración ejecutada por el usuario (ADR-012) y entornos local/pruebas/producción (ADR-013).
+- Escritos: `02-architecture.md` (objetivo), `08-migration-plan.md` (fase A: S1–S7 y R1–R4; fase B: C1–C5 y A1), `13-not-migrated.md` (F-010 y retiradas), `14-test-plan.md`, plan de seguridad (`15-security-review.md` §8), plan de salida por dependencia (`20-lovable-exit.md`), A1 en `21-shared-data.md`.
+- Cobertura: las 53 funcionalidades replicadas tienen exactamente un slice; F-010 en `13-not-migrated.md`.
+
+### 2026-12-21 — **Capa 3 CERRADA (L3 aprobada por el usuario)**
+- El usuario aprueba el diseño (ADR-008 a ADR-013, plan de slices, plan de pruebas, seguridad y salida de Lovable). Entrada en la Capa 4 con el slice S1.
+
+### 2026-12-21 — Capa 4 · S1 Fundaciones del repo (en verificación)
+- Hallazgo: ya existía un CI (`ea8ea46`, de "Balance Activo Assistant") que ejecutaba `bun install`, lint, pruebas y build; **fallaba siempre en lint** (6 302 problemas con finales LF: 5 963 de formato Prettier, 328 `no-explicit-any`), así que pruebas y build nunca corrían en CI. Corregida la auditoría de `02-architecture.md`.
+- Cambios (rama `migracion/s1-fundaciones`, worktree con LF): CI con bun 1.4.5 fijo, `bun install --frozen-lockfile`, `tsc --noEmit`, `vitest`, `vite build` bloqueantes y lint informativo hasta C5; permisos de solo lectura, concurrencia y tiempo máximo; `.gitattributes` (`* text=auto eol=lf`, binarios). Ningún archivo cambia de contenido al renormalizar (todo estaba ya en LF en git).
+- Verificación local en copia limpia con LF: YAML válido; instalación estricta, tipos (0 errores), 22 pruebas y build correctos.
+- Ajustes del plan (ADR-014): `main` debe seguir publicable desde Lovable hasta el corte, así que las claves de respaldo y `.env` pasan a S6; los fixtures y las pruebas SQL pasan a S2 (necesitan la base en el repo); el formateo de Prettier pasa a C5 (cambiaría los números de línea citados en los contratos). Aceptación razonada de avisos de dependencias en `15-security-review.md` §8.1.
+- Incidencia: un `git config core.autocrlf false` dentro del worktree cambió la configuración compartida; se restauró a `true` en el acto.
+
 ### Siguiente
-- **Capa 3 (diseño)**: decidir U-015 (partir del esquema vivo), arquitectura objetivo y plan de slices.
+- **S1: CI verde en el PR y aprobación L3 del slice.** Después, S2. Datos del usuario pendientes de `08-migration-plan.md` antes de S2 y S5.
 - **El usuario: PUBLICAR la app** para que llegue a producción B-049 (PR #27 ya fusionado; es código del servidor). Después, cambiar la contraseña del super admin y activarle la 2FA.
 - B-015, B-018/B-019 y B-041 **aplicadas en producción** (2026-12-21). B-061 también aplicada y probada en la app.
 
