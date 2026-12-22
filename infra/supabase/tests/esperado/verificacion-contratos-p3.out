@@ -1,0 +1,8 @@
+ id  |                      afirmacion                       |                                                     resultado                                                     
+-----+-------------------------------------------------------+-------------------------------------------------------------------------------------------------------------------
+ X01 | profiles_update_self impide cambiar de empresa        | rechazado: new row violates row-level security policy for table "profiles"
+ X02 | F-004 el indicador se quita sin cambiar la contraseña | filas actualizadas: 1 → debe_cambiar_password = false
+ X03 | F-005 qué protege la 2FA (aal1 con factor verificado) | admin.alfa aal1: facturas visibles 0 | crear_factura con aal1: PERMITIDO | super.admin aal1: facturas visibles 12
+ X04 | F-009 tope de NCF sin comprobar                       | tope 2, NCF asignado B0200000003
+(4 rows)
+

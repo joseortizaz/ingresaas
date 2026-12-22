@@ -1,0 +1,54 @@
+== 1. Filas por año y empresa (se esperan 4 de 2026 y 5 de 2027 en cada empresa)
+               razon_social               | anio | count 
+------------------------------------------+------+-------
+ [SINT] Comercial Alfa SRL                | 2026 |     4
+ [SINT] Comercial Alfa SRL                | 2027 |     5
+ [SINT] Plataforma IngreSaaS (superadmin) | 2026 |     4
+ [SINT] Plataforma IngreSaaS (superadmin) | 2027 |     5
+ [SINT] Servicios Beta EIRL               | 2026 |     4
+ [SINT] Servicios Beta EIRL               | 2027 |     5
+
+== 2. Continuidad de los tramos 2027 (cuota fija = acumulado del tramo anterior)
+ tramo |   desde    |   hasta    |  tasa  | cuota_fija | cuota_esperada 
+-------+------------+------------+--------+------------+----------------
+     1 |       0.00 |  480000.00 | 0.0000 |       0.00 |               
+     2 |  480000.01 |  685000.00 | 0.1500 |       0.00 |       0.000000
+     3 |  685000.01 |  910000.00 | 0.2000 |   30750.00 |   30750.000000
+     4 |  910000.01 | 4800000.00 | 0.2500 |   75750.00 |   75750.000000
+     5 | 4800000.01 |            | 0.2700 | 1048250.00 | 1048250.000000
+
+== 3. Cálculo con la escala 2027 (se simula el año 2027 moviendo 2027->2026 dentro de ROLLBACK)
+ mensual |    isr    | esperado  | ok 
+---------+-----------+-----------+----
+   40000 |      0.00 |      0.00 | t
+   45000 |    750.00 |    750.00 | t
+   70000 |   5145.83 |   5145.83 | t
+  112908 |  15581.17 |  15581.17 | t
+  120000 |  17354.17 |  17354.17 | t
+  500000 | 114354.17 | 114354.17 | t
+
+== 4. Cálculo 2026 sin cambios (112,908 -> 16,809.94)
+ isr_2026 
+----------
+ 16809.94
+
+== 5. Empresa nueva: seed_nomina_defaults siembra 2026 y 2027
+ seed_nomina_defaults 
+----------------------
+ 
+
+ anio | count 
+------+-------
+ 2026 |     4
+ 2027 |     5
+
+== 6. Permisos de seed_nomina_defaults (anon y authenticated: false)
+ anon | authenticated 
+------+---------------
+ f    | f
+
+== 7. Idempotencia: segunda aplicación no duplica (ver total abajo igual al de antes)
+ total_filas_2027 
+------------------
+               15
+

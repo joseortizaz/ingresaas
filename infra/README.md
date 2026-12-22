@@ -1,0 +1,27 @@
+# infra/ — Supabase propio de IngreSaaS (migración fuera de Lovable)
+
+Proyecto de Supabase CLI **separado** de `supabase/` a propósito (ADR-014, ADR-015): `supabase/` sigue siendo el
+de Lovable Cloud hasta el corte (S6) y Lovable no debe ver estas migraciones. En el corte, esta carpeta pasa a
+ser la única.
+
+## Contenido
+- `supabase/migrations/20261220000000_esquema_base.sql` — base desde el esquema vivo de producción
+  (ADR-008), generada a partir del volcado del 2026-12-20. Ajustes documentados en su cabecera.
+- `supabase/migrations/2026122112…15*.sql` — correcciones B-015, B-018/B-019, B-041 y B-061 (idénticas a las
+  aplicadas en producción).
+- `supabase/tests/` — fixtures **sintéticos** y pruebas SQL de contratos con sus salidas esperadas.
+
+## Uso local
+```bash
+supabase start --workdir infra -x logflare,vector,studio,imgproxy,edge-runtime,realtime,postgres-meta,mailpit,supavisor
+bash infra/supabase/tests/run.sh            # compara con supabase/tests/esperado/
+bash infra/supabase/tests/run.sh --update   # regenera las salidas esperadas (revisar el diff)
+supabase stop --workdir infra --no-backup
+```
+La contraseña de los usuarios sintéticos se pasa con `FIXTURES_PW` (si falta, se genera una al azar).
+Nunca cargar datos reales aquí.
+
+## Secretos del vault que espera la base (los crea el usuario en cada entorno)
+- `email_queue_service_role_key` — clave de servicio que usa la cola de correo para llamar al procesador.
+- `email_queue_process_url` — URL del procesador de la cola (antes, fija al proyecto de Lovable). Sin ella, la
+  cola no envía nada.

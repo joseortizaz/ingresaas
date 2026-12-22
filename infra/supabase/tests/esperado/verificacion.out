@@ -1,0 +1,89 @@
+== 1. Estados representativos (como postgres, sin RLS)
+                    que                     | count 
+--------------------------------------------+-------
+ asientos                                   |    21
+ asientos descuadrados                      |     1
+ cobro activo                               |     3
+ cobro anulado                              |     1
+ conduce anulado                            |     1
+ conduce borrador                           |     2
+ conduce despachado                         |     1
+ conduce entregado                          |     1
+ cotizacion aprobada                        |     1
+ cotizacion borrador                        |     1
+ cotizacion convertida                      |     1
+ cotizacion enviada                         |     1
+ cotizacion rechazada                       |     1
+ cotizacion vencida                         |     1
+ cuota pagada                               |     1
+ cuota pendiente                            |     2
+ cuota vencida                              |     1
+ empleado activo                            |     3
+ empleado suspendido                        |     1
+ empresas                                   |     3
+ factura B01/contado/anulada                |     1
+ factura B01/contado/pagada                 |     2
+ factura B01/credito/cerrada                |     1
+ factura B01/credito/pagada                 |     1
+ factura B01/credito/pendiente              |     3
+ factura B02/contado/pagada                 |     2
+ factura B15/credito/pendiente              |     1
+ gasto contado/pagado                       |     1
+ gasto credito/pendiente                    |     2
+ movimientos_inventario                     |    12
+ nomina borrador                            |     1
+ nomina pagada                              |     1
+ nomina_detalle                             |     6
+ prestamo activo                            |     1
+ productos bajo minimo                      |     2
+ roles administrador                        |     3
+ roles agente_facturacion                   |     2
+ roles contador                             |     1
+ roles super_admin                          |     1
+ suscripcion activa/nomina:activa           |     1
+ suscripcion pendiente/nomina:no_solicitado |     1
+ terminaciones                              |     0
+ usuarios                                   |     6
+ vista cxc al_dia                           |     3
+ vista cxc anulado                          |     1
+ vista cxc en_mora                          |     1
+ vista cxc saldado                          |     1
+ webhook_deliveries                         |     0
+(48 rows)
+
+== 2. Visibilidad por usuario (RLS): filas visibles en cada tabla
+             tabla             | admin_alfa | contador_alfa | agente_alfa | admin_beta | super_admin 
+-------------------------------+------------+---------------+-------------+------------+-------------
+ api_keys                      |          0 |             0 |           0 |          0 |           0
+ asientos_contables            |         20 |            20 |           0 |          1 |          21
+ clientes                      |          6 |             6 |           6 |          2 |           8
+ cobros                        |          4 |             4 |           4 |          0 |           4
+ conduces                      |          5 |             5 |           5 |          0 |           0
+ cotizaciones                  |          6 |             6 |           6 |          0 |           0
+ cuentas_contables             |         35 |            35 |           0 |         35 |          35
+ empleados                     |          4 |             4 |           0 |          0 |           0
+ facturas                      |         10 |            10 |          10 |          1 |          11
+ gastos                        |          3 |             3 |           0 |          0 |           0
+ logs_auditoria                |         19 |             0 |           0 |          2 |          22
+ nomina_detalle                |          6 |             6 |           0 |          0 |           0
+ nominas                       |          2 |             2 |           0 |          0 |           0
+ prestamos_empleado            |          1 |             1 |           0 |          0 |           0
+ productos                     |          5 |             5 |           5 |          0 |           0
+ profiles                      |          4 |             4 |           4 |          1 |           6
+ proveedores                   |          3 |             3 |           0 |          0 |           0
+ suscripciones                 |          1 |             0 |           0 |          1 |           2
+ tenant_certificados_digitales |          0 |             0 |           0 |          0 |           0
+ tenants                       |          1 |             1 |           1 |          1 |           3
+ terminaciones                 |          0 |             0 |           0 |          0 |           0
+ user_roles                    |          4 |             1 |           1 |          1 |           7
+ webhook_endpoints             |          0 |             0 |           0 |          0 |           0
+(23 rows)
+
+== 3. Aislamiento: filas de Alfa visibles para Beta (debe ser 0)
+                  prueba                   | filas 
+-------------------------------------------+-------
+ facturas de otra empresa vistas por Beta  |     0
+ clientes de otra empresa vistos por Beta  |     0
+ empleados de otra empresa vistos por Beta |     0
+(3 rows)
+

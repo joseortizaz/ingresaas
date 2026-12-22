@@ -17,6 +17,13 @@
   - Al inicio de cada sesión, comprobar que en `main` no hay commits nuevos del bot: `git fetch && git log 9cfa3c4..origin/main --format='%h %an %s'`. Si aparece alguno, registrarlo como incidencia y evaluar si hay que volver a capturar.
 - **Contratos relacionados:** ninguno todavía.
 
+## ADR-015 — Supabase propio en `infra/` y cola de correo sin la URL de Lovable
+
+- **Fecha:** 2026-12-22 (Capa 4, S2).
+- **Contexto:** (1) ADR-014 exige que `main` siga publicable desde Lovable; poner la migración base en `supabase/migrations` arriesga que Lovable la vea o la intente aplicar en producción. (2) El volcado mostró que `email_queue_dispatch` y `email_queue_wake` llaman a una **URL fija del proyecto de Lovable** con la clave de servicio leída del vault: una base propia que la conservara enviaría su clave de servicio a Lovable.
+- **Decisión:** (propuesta de diseño, dentro de S2) el Supabase propio vive en un proyecto de Supabase CLI aparte, `infra/supabase/` (`--workdir infra`), con su migración base, las 4 correcciones y las pruebas; `supabase/` y `drizzle/` no se tocan hasta el corte (archivar las migraciones históricas y retirar `drizzle/` pasan de S2 a S6). En la base, la URL del procesador de la cola se lee del secreto `email_queue_process_url` del vault; si no existe, no se envía nada. S4 sustituye el procesador por Resend.
+- **Consecuencias:** en S6, `infra/` pasa a ser el único proyecto de Supabase del repo. Nuevo secreto por entorno (`email_queue_process_url`). En producción (Lovable Cloud) nada cambia.
+
 ## ADR-014 — `main` sigue siendo publicable desde Lovable hasta el corte
 
 - **Fecha:** 2026-12-21 (Capa 4, planificación de S1).
