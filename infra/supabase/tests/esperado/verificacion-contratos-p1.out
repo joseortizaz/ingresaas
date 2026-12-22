@@ -1,0 +1,16 @@
+ id  |                           afirmacion                            |                                                                             resultado                                                                              
+-----+-----------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ V01 | F-014/U-024 editar factura falla (cuenta 4.1.01.01)             | falla: update or delete on table "asientos_contables" violates foreign key co
+ V02 | F-018 conversión sin stock y doble conversión                   | stock antes 196.000, después 196.000 (sin cambio=t); facturas creadas de la misma cotización: 2
+ V03 | F-020 generador sin facturas, alcance global (pulsado por Alfa) | devolvió 2; facturas antes 11 después 11; plantilla de BETA avanzó: t
+ V04 | F-011 agente no puede crear clientes                            | rechazado: new row violates row-level security policy for table "clientes"
+ V05 | F-012 agente crea productos y mueve stock                       | PERMITIDO (crea producto y mueve stock)
+ V06 | F-012 ajuste a 0 imposible; stock negativo                      | ajuste a 0 rechazado: Cantidad debe ser mayor a 0 | stock tras salida 9999: -9951.000
+ V07 | F-013 sin líneas; contado pagada con 0; factura.updated espurio | sin líneas: total 0.00 estado pagada monto_pagado 0.00 | webhooks generados al crear (con el UPDATE de la UI): 3 [factura.created,factura.updated,factura.updated]
+ V08 | F-021 cobro sobre anulada la pasa a pagada (con sobrepago)      | factura anulada → estado pagada, pagado 1680.00 de total 1180.00
+ V09 | F-022/B-021 editar cobro pierde el asiento                      | asiento tras editar: NULL (sin asiento)
+ V10 | F-016 anular no toca los cobros                                 | factura anulada; cobros activos que siguen: 2; monto_pagado 16800.00
+ V11 | F-016 cierre sin asiento propio; cerrada anulable               | asientos de la cerrada (antes de anular): 1; cerrada → anulada
+ V12 | F-017 transiciones sin validar en el servidor                   | filas convertida→borrador: 1
+(12 rows)
+

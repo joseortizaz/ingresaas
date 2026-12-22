@@ -1,0 +1,19 @@
+ n  |                      caso                       |           esperado           |                           resultado                           | veredicto | monto_pagado_tras | estado_tras | asiento_cuadra 
+----+-------------------------------------------------+------------------------------+---------------------------------------------------------------+-----------+-------------------+-------------+----------------
+  1 | admin.alfa paga su gasto (cuenta de Alfa)       | PERMITIDO                    | PERMITIDO                                                     | OK        |              1000 | pendiente   | t
+  2 | contador.alfa paga su gasto                     | PERMITIDO                    | PERMITIDO                                                     | OK        |              3000 | pagado      | t
+  3 | agente.alfa paga gasto de su empresa            | Sin permiso                  | denegado: Sin permiso para registrar pagos de gastos          | OK        |                   |             | 
+  4 | admin.beta paga gasto de ALFA (cuenta de Alfa)  | Gasto no encontrado          | denegado: Gasto no encontrado                                 | OK        |                   |             | 
+  5 | admin.beta paga gasto de ALFA (cuenta de Beta)  | Gasto no encontrado          | denegado: Gasto no encontrado                                 | OK        |                   |             | 
+  6 | admin.alfa paga con cuenta de BETA              | Cuenta de pago no encontrada | denegado: Cuenta de pago no encontrada                        | OK        |                   |             | 
+  7 | sesión sin usuario (rol authenticated, sin sub) | No autenticado               | denegado: No autenticado                                      | OK        |                   |             | 
+  8 | ANÓNIMO (rol anon, sin cuenta)                  | permission denied            | denegado: permission denied for function registrar_pago_gasto | OK        |                   |             | 
+  9 | admin.alfa monto negativo                       | Monto inválido               | denegado: Monto inválido                                      | OK        |                   |             | 
+ 10 | admin.alfa paga más que el saldo                | Pago excede saldo            | denegado: Pago excede saldo                                   | OK        |                   |             | 
+(10 rows)
+
+                        control                        | monto_pagado 
+-------------------------------------------------------+--------------
+ control: monto_pagado real del gasto tras las pruebas |            0
+(1 row)
+

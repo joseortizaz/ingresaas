@@ -1,0 +1,6 @@
+# Archivos locales de Supabase CLI (incluyen secretos del stack local): nunca al repo
+.branches
+.temp
+.env
+.env.*
+signin*.json

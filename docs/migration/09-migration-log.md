@@ -202,8 +202,19 @@
 - Ajustes del plan (ADR-014): `main` debe seguir publicable desde Lovable hasta el corte, así que las claves de respaldo y `.env` pasan a S6; los fixtures y las pruebas SQL pasan a S2 (necesitan la base en el repo); el formateo de Prettier pasa a C5 (cambiaría los números de línea citados en los contratos). Aceptación razonada de avisos de dependencias en `15-security-review.md` §8.1.
 - Incidencia: un `git config core.autocrlf false` dentro del worktree cambió la configuración compartida; se restauró a `true` en el acto.
 
+### 2026-12-21 — **S1 CERRADO (L3 aprobada por el usuario)**
+- PR #34 fusionado; CI verde en GitHub.
+
+### 2026-12-22 — Capa 4 · S2 Base de datos propia (en verificación)
+- Rama `migracion/s2-base-datos`. Proyecto de Supabase CLI aparte en `infra/` (ADR-015) para no tocar `supabase/` mientras Lovable publique `main` (ADR-014).
+- **Migración base** `20261220000000_esquema_base.sql` generada desde el volcado del esquema vivo (script local reproducible): sin metacomandos `\restrict`, sin objetos de plataforma, sin `rls_auto_enable`; **la cola de correo ya no llama a la URL fija del proyecto de Lovable** (secreto `email_queue_process_url`); añadidos extensiones, colas `pgmq`, disparador de alta, buckets y políticas de storage (de las migraciones, pendiente U-028) y `marcar-cuotas-vencidas` (pendiente U-005). Siguen las 4 correcciones ya aplicadas en producción.
+- **Verificación:** `supabase db reset` aplica todo sin errores; el diff de esquema con el volcado de producción solo muestra lo esperado (las 4 correcciones, la URL del vault, `rls_auto_enable`).
+- **Pruebas en el repo:** fixtures sintéticos (la contraseña llega por `psql -v pw`, ya no está en el archivo), 8 scripts SQL (P1–P3, B-015, B-018, B-041, B-061, IDOR) y salidas esperadas; `infra/supabase/tests/run.sh` compara y falla si algo cambia. Deterministas (dos pasadas iguales, avisos de `pgmq` silenciados). Nuevo trabajo `db-tests` en el CI con Supabase CLI 2.111.0.
+- Incidencia evitada: `git add` recogió `infra/supabase/.temp/` (secretos del stack local); se sacó antes de confirmar y se añadió `infra/supabase/.gitignore`.
+- Nueva dependencia de Lovable registrada en `20-lovable-exit.md` (URL en funciones SQL).
+
 ### Siguiente
-- **S1: CI verde en el PR y aprobación L3 del slice.** Después, S2. Datos del usuario pendientes de `08-migration-plan.md` antes de S2 y S5.
+- **S2:** CI verde en el PR (incluye `db-tests`); el usuario crea el proyecto Supabase de **pruebas** y se aplica `infra/` (`supabase link` + `db push`); datos estructurales U-005/U-028. Después, aprobación L3 de S2. Datos del usuario pendientes de `08-migration-plan.md` antes de S2 y S5.
 - **El usuario: PUBLICAR la app** para que llegue a producción B-049 (PR #27 ya fusionado; es código del servidor). Después, cambiar la contraseña del super admin y activarle la 2FA.
 - B-015, B-018/B-019 y B-041 **aplicadas en producción** (2026-12-21). B-061 también aplicada y probada en la app.
 

@@ -1,0 +1,30 @@
+ create 
+--------
+ 
+ 
+ 
+ 
+(4 rows)
+
+ n  |        quien        |                       flujo                       |    esperado     |                         resultado                          | veredicto 
+----+---------------------+---------------------------------------------------+-----------------+------------------------------------------------------------+-----------
+  1 | service_role        | enqueue_email                                     | OK              | OK                                                         | OK
+  2 | service_role        | read_email_batch                                  | OK              | OK                                                         | OK
+  3 | service_role        | crear_factura_api                                 | OK              | OK                                                         | OK
+  4 | service_role        | registrar_cobro_api                               | OK              | OK                                                         | OK
+  5 | service_role        | verify_api_key                                    | OK              | OK                                                         | OK
+ 10 | admin.alfa          | crear_factura (NCF, webhook y cuentas internos)   | OK              | OK                                                         | OK
+ 11 | admin.alfa          | registrar_cobro (recálculo de cuotas interno)     | OK              | OK                                                         | OK
+ 12 | admin.alfa          | editar_cobro propio                               | OK              | OK                                                         | OK
+ 13 | admin.alfa          | anular_cobro propio                               | OK              | OK                                                         | OK
+ 14 | agente.alfa         | editar_cobro propio (se conserva para agente)     | OK              | OK                                                         | OK
+ 15 | agente.alfa         | anular_cobro propio (se conserva para agente)     | OK              | OK                                                         | OK
+ 16 | admin.alfa          | editar_cobro con banco de OTRA empresa            | Banco no válido | error: Banco no válido                                     | OK
+ 17 | admin.alfa          | generar_facturas_recurrentes (botón)              | OK              | OK                                                         | OK
+ 18 | contador.alfa       | registrar_pago_gasto (B-015)                      | OK              | OK                                                         | OK
+ 20 | postgres            | marcar_cuotas_vencidas (pg_cron)                  | OK              | OK                                                         | OK
+ 21 | supabase_auth_admin | autorregistro (disparador + seed_tenant_defaults) | OK              | error: permission denied to set role "supabase_auth_admin" | FALLA
+ 30 | contador.alfa       | registrar_gasto propio (flujo de la UI)           | OK              | OK                                                         | OK
+ 31 | agente.alfa         | registrar_gasto (agente no ve gastos)             | Sin permiso     | error: Sin permiso para registrar gastos                   | OK
+(18 rows)
+

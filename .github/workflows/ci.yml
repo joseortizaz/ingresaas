@@ -53,3 +53,23 @@ jobs:
       - name: Lint (informativo hasta C5)
         run: bun run lint
         continue-on-error: true
+
+  # Pruebas de base de datos (S2): migración base desde el esquema vivo + correcciones,
+  # fixtures sintéticos y comparación con las salidas esperadas de los contratos.
+  db-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.111.0
+
+      - name: Start Supabase (infra)
+        run: >
+          supabase start --workdir infra
+          -x logflare,vector,studio,imgproxy,edge-runtime,realtime,postgres-meta,mailpit,supavisor
+
+      - name: Database tests
+        run: bash infra/supabase/tests/run.sh

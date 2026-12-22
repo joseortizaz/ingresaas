@@ -1,0 +1,12 @@
+ id  |                 afirmacion                 |                                   resultado                                    
+-----+--------------------------------------------+--------------------------------------------------------------------------------
+ W01 | F-027 editar gasto (contador) tras ADR-005 | OK: estado pendiente, pagado 4000.00, asiento t, cuadra t
+ W02 | F-027 contado pagado sin registro de pago  | gasto contado: estado pagado, monto_pagado 2360, filas en pagos_gasto 0
+ W03 | F-032/B-041 ISR 0 sin escalas del año      | ISR de E001 (120 000/mes): con escalas 16809.94 → sin escalas del año 15581.17
+ W04 | F-035 ausencias sin efecto en nómina       | neto E002 antes 30931.50, con 10 días sin goce 30931.50 (igual=t)
+ W05 | F-036 regalía duplicable                   | nóminas de regalía del año: 2; monto de Elena: 120000.00
+ W06 | F-031 agente no crea empleados             | rechazado: new row violates row-level security policy for table "empleados"
+ W07 | F-028 desactivar cuenta no tiene efecto    | factura emitida con la cuenta 4.1.01 desactivada: OK
+ W08 | F-027 pago hasta el total con retención    | pagado 11800 de total 11800 (neto tras retención 10800) → estado pagado
+(8 rows)
+

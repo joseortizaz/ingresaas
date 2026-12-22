@@ -1,0 +1,10 @@
+ id  |                             prueba                             |                       resultado                       
+-----+----------------------------------------------------------------+-------------------------------------------------------
+ D01 | agente cambia total/estado de factura emitida (UPDATE directo) | rechazado: permission denied for table facturas
+ D02 | agente cambia el NCF de una factura emitida                    | rechazado: permission denied for table facturas
+ D03 | agente inserta un cobro directo                                | rechazado: permission denied for table cobros
+ D04 | contador borra una factura emitida (DELETE directo)            | rechazado: permission denied for table facturas
+ D05 | contador borra líneas de asiento (DELETE directo)              | rechazado: permission denied for table asiento_lineas
+ D06 | agente guarda fecha_vencimiento (flujo de la UI)               | PERMITIDO (esperado)
+(6 rows)
+
