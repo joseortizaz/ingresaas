@@ -1,0 +1,69 @@
+# 08 — Plan de migración (Capa 3)
+
+Estado: **aprobado (L3, 2026-12-21)**. Decisiones de base: ADR-008 (esquema vivo), ADR-009 (Cloudflare propio), ADR-010 (Resend), ADR-011 (salir primero), ADR-012 (migración ejecutada por el usuario), ADR-013 (entornos).
+
+Orden según la skill: dependencias primero → criticidad → sencillez → riesgo (el corte, al final de la fase A).
+**Fase A** = réplica en infraestructura propia y corte con Lovable (sin cambios de comportamiento). **Fase B** = correcciones del backlog, ya fuera de Lovable. Cada slice se cierra con la checklist de abajo y aprobación L3 del usuario.
+
+## Orden de slices
+
+### Fase A — Salida de Lovable (réplica)
+
+| # | Slice | Alcance | Contratos | Verificación | Vuelta atrás | Estado |
+|---|---|---|---|---|---|---|
+| S1 | Fundaciones del repo | Arreglar el CI existente (fallaba siempre en lint y nunca llegaba a pruebas ni build): instalación estricta con `bun.lock`, `tsc`, `vitest` y `vite build` bloqueantes, lint informativo hasta C5; `.gitattributes` (LF). Ajustes (ADR-014 y dependencias): claves de respaldo y `.env` → S6; fixtures y pruebas SQL → S2; formateo de Prettier → C5 | — (infraestructura) | pasos del CI reproducidos en una copia limpia con LF; CI verde en el PR | revertir el PR | **en verificación** |
+| S2 | Base de datos propia | Migración base única desde el esquema vivo (ADR-008) con B-015, B-018/B-019, B-041 y B-061 incluidos; archivar migraciones históricas; retirar `drizzle/` (B-005); fixtures sintéticos y pruebas SQL de contratos al repo (`supabase/tests/`, contraseña local por variable) y al CI (desde S1); el usuario crea el proyecto Supabase de **pruebas**; aplicar y cargar fixtures | — (base de los contratos R1–R4) | `supabase db reset` local = esquema vivo (diff de esquema vacío salvo objetos de plataforma); verificaciones en lote P1–P3 con el mismo resultado que hoy | borrar y recrear el proyecto de pruebas; revertir el PR | pendiente |
+| S3 | Construcción y despliegue propios | Configuración de Vite explícita sin `@lovable.dev/vite-tanstack-config`; quitar `previewAuthStorage.ts`; `wrangler` propio (`ingresaas`) con el cron `0 10 * * *`; despliegue a **pruebas** desde Actions con secretos del usuario | F-006, F-052, F-053, F-054 | despliegue en pruebas; inicio de sesión y guardas por rol (Playwright); páginas públicas; respuesta real de cada ruta | producción sigue en Lovable; revertir el PR | pendiente |
+| S4 | Correo con Resend | Correos de autenticación por SMTP/hook de Resend; procesador de la cola `pgmq` con la API de Resend y las plantillas actuales; baja de correos; dominio de envío del usuario (DNS) | F-050, F-051 | envío real en pruebas a buzones de prueba para cada plantilla; baja y supresión; registro en `email_send_log` | pruebas únicamente; producción sigue con Lovable hasta S6 | pendiente |
+| R1 | Réplica verificada: acceso y empresa | Verificar en pruebas, sin cambiar comportamiento | F-001…F-009 | pruebas automáticas por rol (E2E + SQL) contra cada contrato; respuestas reales del servidor | no toca producción | pendiente |
+| R2 | Réplica verificada: ventas, cobros y DGII (P1) | ídem | F-011…F-025, F-039, F-040 | ídem; reportes 606/607/608 comparados con los generados hoy desde los mismos fixtures | no toca producción | pendiente |
+| R3 | Réplica verificada: gastos, contabilidad y nómina (P2) | ídem | F-026…F-038, F-041 | ídem; ISR 2026/2027 y asientos | no toca producción | pendiente |
+| R4 | Réplica verificada: planes, super admin, auditoría y API | ídem | F-042…F-049 | ídem; API pública v1 y webhooks contra un receptor de pruebas | no toca producción | pendiente |
+| S5 | Ensayo de migración de datos | Scripts de exportación/carga (usuarios con hash y TOTP o plan B; 45 tablas por orden de FK; buckets), probados con datos sintéticos; **el usuario** los ejecuta con los datos reales hacia el proyecto de **producción propio** todavía sin tráfico | F-001…F-009 (acceso de usuarios existentes) | conteos por tabla comparados por el usuario; inicio de sesión de una cuenta real del usuario; archivos presentes | vaciar el proyecto de producción propio y repetir | pendiente |
+| S6 | Corte | Quitar las claves de respaldo de `vite.config.ts` y sacar `.env` de git (desde S1, ADR-014); respaldo nuevo; volcado del esquema y diff; pausa de escrituras (aviso de mantenimiento); carga final; secretos; DNS de `ingresaas.net` y del dominio de correo al sistema propio; pruebas de humo del usuario | todos (humo) | lista de humo por rol; conteos; correos; cron | DNS de vuelta a Lovable (Lovable Cloud intacto y congelado); ventana corta: lo escrito tras el corte se perdería | pendiente |
+| S7 | Cierre de la salida de Lovable | Quitar referencias restantes (texto de `/seguridad`, `.lovable/`, URLs de `API.md`); checklist "Salida" de `20-lovable-exit.md`; despublicar en Lovable tras un periodo estable | F-053 | búsqueda de "lovable" solo en documentación histórica; instalación y build limpios en CI | republicar en Lovable mientras exista | pendiente |
+
+### Fase B — Correcciones del backlog (tras el corte)
+
+Cada una cambia comportamiento: antes de empezarla se actualizan los contratos afectados y se aprueba como slice (L3). Agrupación propuesta; el detalle se cierra al abrir cada slice.
+
+| # | Slice | Backlog | Contratos afectados | Verificación | Vuelta atrás |
+|---|---|---|---|---|---|
+| C1 | Seguridad pendiente | B-052 (aal2 en RPC y super admin), B-053, B-051, B-025, B-057, B-011 (guardas en servidor), B-014, B-050 | F-004…F-008, F-044, F-047…F-050 | pruebas por rol y anónimas; IDOR (`idor-checklist`) | migración inversa / revertir PR |
+| C2 | Facturación y cobros (P1) | B-024, B-032, B-029, B-031, B-020, B-021, B-016 (FK), B-054, B-048 de cobros | F-013…F-025 | contratos actualizados + pruebas SQL y E2E | migración inversa |
+| C3 | Gastos, contabilidad y nómina (P2) | B-012, B-013, B-048, B-060 (escala ISR del año siguiente y salvaguarda) | F-026…F-038 | ídem | migración inversa |
+| C4 | Resto y mejoras pedidas | B-059 (contraseña del super admin), B-017 y demás P3 | F-001…F-010, F-042…F-054 | ídem | revertir PR |
+| C5 | Calidad y deuda técnica | Formateo de Prettier y lint bloqueante en CI (desde S1), B-062 (índices), código muerto (`02-architecture.md`), `no-explicit-any`, dependencias con avisos (`seroval`, `xlsx`, `zod`), cobertura de pruebas | — | CI, `bun audit`, medición con conteos reales | revertir PR |
+| A1 | Conexión con Academia Ceapsi | B-001 | nuevo contrato de conexión | ensayo con datos sintéticos ejecutado por el usuario | `21-shared-data.md` |
+
+**A1 no se abre** hasta que IngreSaaS y Academia Ceapsi estén migrados por separado y el usuario lo apruebe (`references/shared-data-projects.md`). La fuente de verdad por entidad se decide como ADR al abrirlo.
+
+## Cobertura del inventario
+- F-001…F-009 → R1 · F-011…F-025, F-039, F-040 → R2 · F-026…F-038, F-041 → R3 · F-042…F-049 → R4 · F-050, F-051 → S4 · F-006, F-052, F-053, F-054 → S3 (F-006 se verifica en S3; R1 lo usa).
+- **F-010** (e-CF) → `13-not-migrated.md` (ADR-004).
+- Cada funcionalidad tiene exactamente un slice de réplica; F-006 se asigna a S3.
+
+## Criterios globales de terminado
+Además de `references/checklists/slice-done-checklist.md` (todos los puntos, con evidencia):
+- Solo datos sintéticos en pruebas, evidencias y repo; los datos reales los maneja el usuario (ADR-012).
+- En la fase A, ningún cambio de comportamiento: si algo difiere del contrato, se corrige la réplica o se registra en el backlog, nunca se "mejora" en silencio.
+- Cada escritura verificada por la respuesta real del servidor (estado y cuerpo).
+- CI verde (tipos, pruebas, build) en la rama del slice.
+- Contratos, inventario, `08-migration-plan.md` y `09-migration-log.md` con el mismo estado.
+- Aprobación L3 del usuario.
+
+## Estrategia de corte
+1. **Antes:** S1–S5 cerrados; ensayo de migración con conteos coincidentes; correos verificados en el dominio propio; aviso a los usuarios con fecha y hora de mantenimiento (hora de baja actividad).
+2. **Ventana:** respaldo nuevo de Lovable Cloud (el usuario) → volcado del esquema y diff con la base propia → pausa de escrituras (modo mantenimiento) → carga final → secretos y variables → DNS de `ingresaas.net` y del correo → pruebas de humo por rol → reanudar.
+3. **Después:** vigilancia de errores y del cron; Lovable Cloud queda intacto y congelado como vuelta atrás durante el periodo estable (propuesta: 30 días); después, S7 y despublicar.
+4. **Vuelta atrás:** apuntar de nuevo el DNS al Worker de Lovable. Solo es limpia en las primeras horas: lo escrito en el sistema nuevo tras el corte no vuelve solo a Lovable Cloud.
+
+## Datos que hacen falta del usuario
+| Dato | Para | Estado |
+|---|---|---|
+| Conteos por tabla y de usuarios / factores TOTP (consulta agregada) | dimensionar S5 y el plan de Supabase | pendiente |
+| ¿Lovable Cloud deja leer `auth.users`, `auth.identities`, `auth.mfa_factors` desde su editor SQL? (solo sí/no y conteos) | ADR-012 (U-004) | pendiente |
+| Políticas de storage y lista de buckets (estructura) | S2 (U-028) | pendiente |
+| Trabajos de pg_cron en vivo (`select jobname, schedule from cron.job`) | S2 (U-005) | pendiente |
+| Cuentas de Supabase (proyectos de pruebas y producción), Cloudflare y Resend | S2–S4 | pendiente |
+| Control de la zona DNS de `ingresaas.net` | S4, S6 (U-008) | pendiente |

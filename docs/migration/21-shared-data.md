@@ -12,7 +12,8 @@ Referencia: `references/shared-data-projects.md` (skill 0.4.0).
 
 ## Entidades compartidas
 
-Por definir con el usuario (en la Capa 3, como ADR de fuente de verdad por entidad).
+Por definir con el usuario **al abrir el slice A1** (`08-migration-plan.md`), como ADR de fuente de verdad por entidad.
+Capa 3 (2026-12-21): A1 queda planificado como slice aparte, **después** de migrar IngreSaaS y Academia Ceapsi por separado y solo con aprobación L3. Nada de A1 entra en la fase A.
 
 ## Contrato de la conexión
 

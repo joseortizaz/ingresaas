@@ -1,6 +1,6 @@
 # 02 — Arquitectura (Capa 2)
 
-Estado: **sección actual (as-is) en borrador para revisión** (2026-12-21). La sección objetivo (to-be) se escribe en la Capa 3.
+Estado: **sección actual (as-is) en borrador para revisión** (2026-12-21). Sección objetivo (to-be) escrita en la Capa 3 (borrador para la aprobación L3).
 Fuentes: código de `main` (`67afc9b`; sin cambios de código desde `9cfa3c4` salvo B-049 y las migraciones SQL de B-015, B-018/B-019, B-041 y B-061), esquema vivo, `05-dependency-map.md`, `06-database.md`, `01-reference-corpus.md` (LOC, dependencias, guardas).
 
 ## Actual (as-is)
@@ -83,16 +83,78 @@ Cada usuario tiene una empresa en `profiles.tenant_id`; `current_tenant_id()` la
 | Servicios de Lovable a sustituir | ok | `20-lovable-exit.md` (inventario y, desde hoy, funcionalidades por dependencia) |
 | Buckets de storage y reglas de acceso | **incierto** | 2 buckets; políticas no exportadas (U-028) |
 | **Calidad** | | |
-| Tests, build y lint | **hallazgo** | `vitest`: 3 archivos, **22 tests, todos pasan** (solo `dgii`, `format`, `cuotas-api`; ninguno de páginas ni SQL). `tsc --noEmit`: 0 errores. `vite build`: correcto. `eslint`: 24 303 problemas, de los que 23 964 son formato de Prettier (finales de línea CRLF y estilo), **328 `no-explicit-any`**, 1 `no-non-null-asserted-optional-chain` (`team.functions.ts:137`), 10 avisos en `components/ui` |
+| Tests, build y lint | **hallazgo** | **CI existente** (`.github/workflows/ci.yml`, commit `ea8ea46`) que fallaba siempre en el paso de lint, así que pruebas y build nunca corrían en CI (corregido en S1). `vitest`: 3 archivos, **22 tests, todos pasan** (solo `dgii`, `format`, `cuotas-api`; ninguno de páginas ni SQL). `tsc --noEmit`: 0 errores. `vite build`: correcto. `eslint`: 24 303 problemas, de los que 23 964 son formato de Prettier (finales de línea CRLF y estilo), **328 `no-explicit-any`**, 1 `no-non-null-asserted-optional-chain` (`team.functions.ts:137`), 10 avisos en `components/ui` |
 | Secretos en código o historial | hallazgo (registrado) | `.env` versionado con nombres en `07-integrations.md` (valores no copiados); claves públicas de respaldo en `vite.config.ts`; sal fija de cifrado de certificados (no es secreta, pero no se puede cambiar; B-003) |
 
 ## Objetivo (to-be)
-Pendiente de la Capa 3. Entradas ya disponibles: backlog (B-001…B-062), `20-lovable-exit.md`, `05-dependency-map.md` §6, `06-database.md` §8 y §10.
+
+Borrador para la aprobación L3 (2026-12-21). Criterio de la skill: **un paso mejor que el actual**, no una reescritura. Camino A (adoptar y endurecer). Decisiones: ADR-008 a ADR-013.
+
+```
+Navegador (igual: React 19, TanStack Router/Query, supabase-js con almacenamiento de sesión por defecto)
+   ▼
+Cloudflare Worker "ingresaas" en la cuenta del usuario (desplegado desde GitHub Actions)
+   ├── SSR, server functions, API pública v1, cron 0 10 * * *   (igual)
+   └── Procesador de correo → API de Resend                     (sustituye /lovable/email/*)
+   ▼
+Supabase propio (pruebas y producción) — base = esquema vivo + correcciones (ADR-008)
+   ├── RLS, RPC, disparadores, pg_cron, pgmq, pg_net, vault    (igual)
+   └── Auth: SMTP de Resend para los correos de autenticación
+   ▼
+Resend (dominio de envío propio) · endpoints de webhooks de clientes · Turnstile
+```
 
 ### Conservar
+| Área | Motivo |
+|---|---|
+| TanStack Start + React 19 + TanStack Router/Query | Funciona; cambiarlo no acerca la independencia de Lovable |
+| Supabase (Postgres, RLS, RPC, Auth, Storage) | Toda la lógica de negocio está en SQL; ADR-008 conserva el esquema vivo |
+| Modelo multiempresa (`profiles.tenant_id`, `current_tenant_id()`, `has_role()`) | Verificado: aísla empresas (X01, pruebas IDOR) |
+| Cloudflare Workers y su cron | Mismo entorno de ejecución (ADR-009) |
+| Cola de correo `pgmq` + plantillas React Email | Se cambia solo el proveedor (ADR-010) |
+| API pública v1 y webhooks salientes | Parte de la réplica (R4) |
+| Comportamiento de las 53 funcionalidades replicadas, **incluidos los fallos conocidos** | Réplica ≠ mejora (ADR-011); se corrigen en la fase B |
+
 ### Cambiar
+| Área | De → a | Slice |
+|---|---|---|
+| Backend | Lovable Cloud → Supabase propio (pruebas y producción) | S2, S5, S6 |
+| Base de datos de partida | 58 migraciones históricas → migración base única desde el esquema vivo | S2 |
+| Construcción | `@lovable.dev/vite-tanstack-config` → configuración de Vite explícita | S3 |
+| Despliegue | Publicación desde Lovable → GitHub Actions a Cloudflare propio | S1, S3 |
+| Correo | API de Lovable + `notify.ingresaas.net` delegado → Resend + DNS del usuario | S4 |
+| Configuración | Claves de respaldo incrustadas en `vite.config.ts` → variables obligatorias por entorno | S1 |
+| Remitente y textos | "balanceactivo" → IngreSaaS (sin tocar la sal de certificados) | S4, S7 |
+
 ### Quitar
+| Elemento | Slice |
+|---|---|
+| `previewAuthStorage.ts` (broker de sesión de la vista previa de Lovable) | S3 |
+| Rutas `/lovable/email/*`, `@lovable.dev/email-js`, `@lovable.dev/webhooks-js` | S4 |
+| `drizzle/` y sus dependencias | S2 |
+| Referencias a Lovable en textos y documentación (`/seguridad`, `.lovable/`, `API.md`) | S7 |
+| Código muerto (componentes sin uso, `/mfa-challenge`, módulos e-CF sin importar) | C5 (no cambia comportamiento, se deja para después) |
+
 ### Añadir
+| Elemento | Motivo | Slice |
+|---|---|---|
+| CI efectivo (tipos, pruebas, pruebas SQL, build) | El CI existente se detenía siempre en lint; solo había 22 tests | S1, S2 |
+| Pruebas SQL y E2E por contrato con fixtures sintéticos | Red de seguridad para la réplica y para la fase B | S1, R1–R4 |
+| Entorno de pruebas propio | Ensayar sin tocar producción (ADR-013) | S2, S3 |
+| Scripts de migración de datos ejecutados por el usuario | ADR-012 | S5 |
+| Modo mantenimiento para el corte | Pausar escrituras durante la carga final | S6 |
 
 ## Justificación
+- La independencia de Lovable exige cambiar backend, construcción, despliegue y correo; nada más. Mantener el resto reduce el riesgo y permite comparar la réplica con el original funcionalidad por funcionalidad.
+- Salir primero (ADR-011) evita aplicar las correcciones dos veces y a través de Lovable con la edición congelada.
+- Partir del esquema vivo (ADR-008) garantiza que la base propia es la que de verdad funciona hoy.
+
 ## Riesgos
+| Riesgo | Mitigación |
+|---|---|
+| No poder copiar usuarios con su contraseña y TOTP desde Lovable Cloud (U-004) | Plan B de ADR-012 (restablecimiento con aviso); comprobarlo pronto en S5 |
+| Diferencias de esquema entre el volcado del 20-dic y producción el día del corte | Nuevo volcado y diff de esquema en S6 |
+| Correo de autenticación mal configurado (usuarios sin poder recuperar contraseña) | S4 verificado en pruebas antes del corte; DNS preparado con antelación |
+| Pérdida de lo escrito si hay que volver atrás tras el corte | Ventana de vuelta atrás corta y definida; corte en hora de baja actividad |
+| Fallos conocidos que siguen en la réplica (B-024, B-031, B-012…) | Documentados en contratos y pruebas (`conocido: B-xxx`); fase B priorizada |
+| Volumen real desconocido (plan de Supabase, índices B-062) | Conteos del usuario antes de S5 |

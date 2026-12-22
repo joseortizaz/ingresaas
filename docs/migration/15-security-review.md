@@ -84,3 +84,39 @@ Las políticas de INSERT/UPDATE/DELETE de `facturas`, `cobros` y asientos permit
 | Guardar `fecha_vencimiento` (flujo de la UI) | agente | permitido | permitido |
 
 Evidencia: `.corpus/pruebas/escritura-directa-resultado.txt` y `.corpus/pruebas/b061-resultado.txt`.
+
+## 8. Plan de seguridad y datos personales (Capa 3) — 2026-12-21
+
+Según `references/checklists/security-checklist.md` y `pii-and-sensitive-data.md`. Estado hoy y slice que lo cierra; la revisión integral es la Capa 5.
+
+| Punto | Estado hoy | Plan | Slice |
+|---|---|---|---|
+| RLS en toda tabla expuesta, probada por rol y anónimo | RLS en las 45; probada con fixtures; escritura directa corregida (B-061) | Pruebas SQL por rol y anónimas en CI | S1, R1–R4 |
+| Autorización en el servidor, no solo en la UI | Guardas solo en el cliente (B-011); RPC sin chequeo de rol (B-014) | Réplica: igual (documentado); corrección en C1 | C1 |
+| IDOR (cambiar un id) | Probado: aislamiento entre empresas correcto tras B-015/B-019 | `idor-checklist` en R1–R4 | R1–R4 |
+| Un usuario no puede asignarse un rol | Políticas de `user_roles` correctas; B-049 corregido (pendiente de publicar) | Prueba en CI | R1 |
+| Sin claves de servicio en el cliente, bundle ni historial | `.env` versionado con valores (07-integrations); claves públicas de respaldo en `vite.config.ts` | Quitar respaldos (S1); **rotar todas las claves al crear los servicios propios** (las de Lovable Cloud dejan de usarse en el corte) | S1, S6 |
+| `.env*` ignorado y claves expuestas rotadas | `.env` en git | `.gitignore` + claves nuevas en Supabase/Cloudflare/Resend propios | S1, S6 |
+| CORS y URLs de redirección restringidas | Sin revisar en Lovable Cloud | Configurar en el Supabase propio (solo `ingresaas.net` y pruebas) | S2, S6 |
+| Validación de entrada en el servidor | Parcial (zod en la API; RPC sin validar importes, B-032/B-048) | Réplica igual; C2/C3 | C2, C3 |
+| Sin HTML sin sanear | Correo transaccional acepta contenido del cliente (B-025) | C1 | C1 |
+| Subidas limitadas por tipo, tamaño y política | Políticas de storage desconocidas (U-028) | Exportar y replicar en S2; revisar en C1 | S2, C1 |
+| Límite de peticiones en inicio de sesión y endpoints costosos | Turnstile en alta/login; límite de la API nunca aplicado (`api_rate_limit_counters` ausente) | Límites de Supabase Auth; API en C1 | S2, C1 |
+| Datos personales fuera de logs, URLs y mensajes de error | `email_send_log` guarda destinatarios; `ERROR_WEBHOOK_URL` | Revisar en C1; retención de logs | C1 |
+| Respaldos y restauración probada | B0 probado (salvo 4 tablas) | Respaldo nuevo antes de S5 y de S6; restauración probada en el Supabase propio | S5, S6 |
+| Avisos de dependencias resueltos o aceptados | 132 avisos (`01-reference-corpus.md`) | Aceptación razonada en S1; actualización en C5 | S1, C5 |
+| Datos reales fuera de Claude Code | Cumplido | ADR-012: el usuario ejecuta la migración y comparte solo conteos | S5, S6 |
+
+### 8.1 Avisos de dependencias: aceptación razonada (S1, 2026-12-21)
+
+Base: `bun audit` de la Capa 1 (132 avisos en 29 paquetes; `01-reference-corpus.md`). Durante la fase A no se actualizan dependencias (cambiaría el comportamiento y la publicación desde Lovable, ADR-014); se actualizan en C5.
+
+| Paquete | Exposición | Decisión hasta C5 | Motivo |
+|---|---|---|---|
+| `seroval` 1.5.6 (crítico) | Producción (Worker/SSR) | **Riesgo aceptado temporalmente; prioridad 1 en C5** (o antes como corrección urgente si aparece explotación) | Lo fija un `overrides` del bot; cambiarlo exige probar TanStack Start completo |
+| `xlsx` 0.18.5 | Producción (solo escritura de reportes) | Aceptado | Los fallos afectan a la lectura de archivos; la app solo escribe |
+| `zod` 3.x | API pública | Aceptado hasta C1/C5 | Agotamiento de memoria con colecciones enormes; mitigación: límites de tamaño en C1 |
+| `dompurify` vía `jspdf` | Navegador | Aceptado | `jspdf.html()` no se usa |
+| `vite`, `vitest`, `eslint`, `esbuild`, `wrangler`/`miniflare` y demás | Solo desarrollo y build | Aceptado | No se despliegan; el servidor de desarrollo no se expone en red |
+| `engine.io`/`socket.io-parser` vía `react-email` | Herramienta | Aceptado (U-018) | El servidor de vista previa no se despliega |
+

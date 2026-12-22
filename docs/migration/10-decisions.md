@@ -17,6 +17,59 @@
   - Al inicio de cada sesión, comprobar que en `main` no hay commits nuevos del bot: `git fetch && git log 9cfa3c4..origin/main --format='%h %an %s'`. Si aparece alguno, registrarlo como incidencia y evaluar si hay que volver a capturar.
 - **Contratos relacionados:** ninguno todavía.
 
+## ADR-014 — `main` sigue siendo publicable desde Lovable hasta el corte
+
+- **Fecha:** 2026-12-21 (Capa 4, planificación de S1).
+- **Contexto:** producción se publica desde Lovable a partir de `main` hasta el corte (S6); B-049 sigue pendiente de publicar y las correcciones urgentes (ADR-011) usan ese cauce. Lovable construye con su propia configuración y con el `.env` versionado y las claves de respaldo de `vite.config.ts`.
+- **Decisión:** (propuesta de diseño, ajuste del plan aprobado) ningún cambio fusionado en `main` antes de S6 puede romper la publicación desde Lovable. Por eso: quitar las claves de respaldo de `vite.config.ts` y sacar `.env` de git pasan de S1 a **S6**; sustituir `@lovable.dev/vite-tanstack-config` (S3) debe dejar la construcción de Lovable funcionando o hacerse en una rama que se fusiona en el corte.
+- **Consecuencias:** las claves expuestas se rotan en S6 al crear los servicios propios (las de Lovable Cloud dejan de usarse); S3 se diseña con esta restricción.
+
+## ADR-013 — Entornos: local, pruebas propio y producción propio
+
+- **Fecha:** 2026-12-21 (Capa 3).
+- **Contexto:** hoy solo existe producción en Lovable Cloud y un entorno local de validación con datos sintéticos. Salir primero (ADR-011) exige ensayar todo antes del corte.
+- **Decisión:** (propuesta de diseño) tres entornos: **local** (Supabase CLI + fixtures sintéticos, ya en uso), **pruebas** (proyecto Supabase propio + Worker de Cloudflare propio, solo datos sintéticos) y **producción** (proyecto Supabase propio + Worker propio en `ingresaas.net`). Lovable Cloud sigue intacto y congelado hasta el corte y como vuelta atrás durante el periodo estable.
+- **Consecuencias:** dos proyectos Supabase y dos Workers en las cuentas del usuario; las migraciones se aplican primero en pruebas; los secretos los crea el usuario en cada entorno. Coste: plan gratuito o Pro de Supabase según volumen (conteos pendientes).
+
+## ADR-012 — Migración de usuarios, datos y archivos la ejecuta el usuario
+
+- **Fecha:** 2026-12-21 (Capa 3).
+- **Contexto:** datos SENSIBLES (dossier §2): Claude Code no puede leer filas reales (`pii-and-sensitive-data.md`). Hay que mover usuarios con sus contraseñas y factores TOTP, 45 tablas y 2 buckets.
+- **Decisión:** (propuesta de diseño) Claude Code prepara y prueba los scripts con datos sintéticos; **el usuario los ejecuta** con los datos reales y comparte solo conteos y códigos de error. Usuarios: se prefiere copiar `auth.users`, `auth.identities` y `auth.mfa_factors` con sus hashes (los usuarios conservan contraseña y 2FA); si Lovable Cloud no lo permite (U-004), plan B: restablecimiento de contraseña obligatorio con aviso por correo y nueva activación de la 2FA. Archivos: descarga y subida de los buckets (U-007). Orden de carga por FK con disparadores desactivados (`06-database.md` §10).
+- **Consecuencias:** un ensayo completo en pruebas antes del corte (slice S6); conteos comparados por el usuario; tablas excluidas de B0 tratadas aparte (claves de API y secretos de webhook se regeneran; certificados e-CF fuera de la réplica).
+
+## ADR-011 — Estrategia: salir de Lovable primero, corregir después
+
+- **Fecha:** 2026-12-21 (Capa 3).
+- **Contexto:** hay ~60 elementos en el backlog. Corregirlos antes del corte obligaría a aplicarlos a través de Lovable (SQL + publicación), con la edición congelada (ADR-001).
+- **Opciones:** 1) salir primero; 2) corregir primero; 3) en paralelo.
+- **Decisión:** usuario, **opción 1**. Primero se lleva la app tal cual (réplica, con las correcciones ya aplicadas en producción) a Supabase + Cloudflare + Resend propios, verificando cada funcionalidad con su contrato, y se corta con Lovable. Después, el backlog se corrige por slices en la infraestructura propia.
+- **Consecuencias:** durante la réplica no se arreglan fallos funcionales conocidos (B-024, B-031, B-012…): se conservan como están y los contratos lo reflejan. **Excepción:** un fallo de seguridad grave sigue el cauce de corrección urgente (ADR-003/005/006/007), aplicado en producción mientras siga en Lovable Cloud.
+
+## ADR-010 — Correo con Resend
+
+- **Fecha:** 2026-12-21 (Capa 3).
+- **Contexto:** todo el correo (autenticación y transaccional) sale por la API de Lovable (`@lovable.dev/email-js`, `notify.ingresaas.net` delegado a Lovable).
+- **Opciones:** Resend; Amazon SES; SMTP de Supabase + otro proveedor.
+- **Decisión:** usuario, **Resend**. Correos de autenticación: SMTP de Resend configurado en Supabase Auth (o hook de envío) con las plantillas actuales; transaccionales: la cola `pgmq` existente se conserva y el procesador envía por la API de Resend con las plantillas React Email que ya usa la app.
+- **Consecuencias:** dominio de envío propio verificado por DNS (SPF, DKIM, DMARC) bajo control del usuario (U-008); se eliminan las 6 rutas `/lovable/email/*` y los paquetes `@lovable.dev/email-js` y `webhooks-js`; el remitente pasa a IngreSaaS (B-003, sin tocar la sal de certificados).
+
+## ADR-009 — Alojamiento en Cloudflare Workers propio
+
+- **Fecha:** 2026-12-21 (Capa 3).
+- **Contexto:** la app ya corre como Worker de Cloudflare (`tanstack-start-app`), publicado por Lovable, con un cron diario.
+- **Opciones:** Cloudflare propio; Vercel.
+- **Decisión:** usuario, **Cloudflare Workers en la cuenta del usuario**, mismo entorno de ejecución y mismo cron.
+- **Consecuencias:** se sustituye `@lovable.dev/vite-tanstack-config` por una configuración de Vite explícita (plugin de Cloudflare, sin `componentTagger`), `wrangler` propio con nombre `ingresaas`, despliegue desde GitHub Actions; dominio `ingresaas.net` en la zona DNS del usuario (U-002, U-003).
+
+## ADR-008 — La base de datos propia parte del esquema vivo (U-015)
+
+- **Fecha:** 2026-12-21 (Capa 3).
+- **Contexto:** las 58 migraciones del repo + drizzle no reproducen la base de producción (tablas e-CF nunca aplicadas, funciones creadas por la plataforma, `rls_auto_enable` ausente; `06-database.md` §8).
+- **Opciones:** 1) esquema vivo como base; 2) reproducir las migraciones históricas.
+- **Decisión:** usuario, **opción 1**. Se crea una **migración base única** a partir del volcado del esquema vivo (sin objetos de la plataforma) que ya incluye B-015, B-018/B-019, B-041 y B-061; las migraciones históricas se archivan (no se borran: `supabase/migrations/_historico/` o similar) y `drizzle/` se retira (B-005).
+- **Consecuencias:** `supabase db reset` reproduce producción; las migraciones nuevas parten de esa base; el volcado debe repetirse justo antes del corte por si cambió algo (diferencias comparadas por esquema, nunca por datos).
+
 ## ADR-007 — Corrección urgente de B-061 (escritura directa en tablas fiscales y contables)
 
 - **Fecha:** 2026-12-21 (Capa 2, análisis de la base de datos).
