@@ -213,6 +213,13 @@
 - Incidencia evitada: `git add` recogió `infra/supabase/.temp/` (secretos del stack local); se sacó antes de confirmar y se añadió `infra/supabase/.gitignore`.
 - Nueva dependencia de Lovable registrada en `20-lovable-exit.md` (URL en funciones SQL).
 
+### 2026-12-22 — S2: datos estructurales del usuario y complemento `despachar-webhooks`
+- PR #35 (S2) fusionado con CI verde (`build-and-test` y `db-tests`). El usuario creó el proyecto Supabase `ingresaas-pruebas`.
+- Consultas de estructura en Lovable Cloud (sin datos): pg_cron vivo = `marcar-cuotas-vencidas` (5 4 * * *) y **`despachar-webhooks` (* * * * *)**, que no estaba en el volcado ni en las migraciones: llama a `https://ingresaas.net/api/public/v1/deliver` con credencial del vault (resuelve U-005). Storage: buckets `tenant-assets` y `certificados-digitales` (privados) y sus 4 políticas coinciden con `infra/` (resuelve U-028). Un tercer bucket privado, `database_export_20_12_26`, es una exportación de la base del usuario: fuera de la app, no se migra ni se abre; se recomienda al usuario retirarlo de Lovable Cloud cuando tenga su copia verificada.
+- Como #35 ya estaba fusionado (y podía estar aplicado en pruebas), `despachar-webhooks` va en una **migración nueva** `20261222120000_cron_despachar_webhooks.sql` (rama `migracion/s2b-cron-webhooks`) en vez de modificar la base. Secretos por entorno `webhook_dispatch_url` y `webhook_dispatch_secret`; sin URL no envía nada.
+- Verificación local: migraciones aplicadas; pruebas de base de datos iguales; el trabajo corre cada minuto sin enviar nada sin secreto y encola la llamada con él. Nueva prueba `cron-trabajos` que fija la lista de trabajos.
+- El generador de la base vuelve a reproducir byte a byte la base fusionada.
+
 ### Siguiente
 - **S2:** CI verde en el PR (incluye `db-tests`); el usuario crea el proyecto Supabase de **pruebas** y se aplica `infra/` (`supabase link` + `db push`); datos estructurales U-005/U-028. Después, aprobación L3 de S2. Datos del usuario pendientes de `08-migration-plan.md` antes de S2 y S5.
 - **El usuario: PUBLICAR la app** para que llegue a producción B-049 (PR #27 ya fusionado; es código del servidor). Después, cambiar la contraseña del super admin y activarle la 2FA.

@@ -25,3 +25,6 @@ Nunca cargar datos reales aquí.
 - `email_queue_service_role_key` — clave de servicio que usa la cola de correo para llamar al procesador.
 - `email_queue_process_url` — URL del procesador de la cola (antes, fija al proyecto de Lovable). Sin ella, la
   cola no envía nada.
+- `webhook_dispatch_url` — URL de `POST /api/public/v1/deliver` del Worker de ese entorno (trabajo
+  `despachar-webhooks`, cada minuto). Sin ella, no envía nada.
+- `webhook_dispatch_secret` — mismo valor que `WEBHOOK_DISPATCH_SECRET` del Worker (header `x-dispatch-secret`).

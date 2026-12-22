@@ -1,0 +1,6 @@
+        jobname         | schedule  | active 
+------------------------+-----------+--------
+ despachar-webhooks     | * * * * * | t
+ marcar-cuotas-vencidas | 5 4 * * * | t
+(2 rows)
+
