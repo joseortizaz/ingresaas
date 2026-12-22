@@ -1,7 +1,7 @@
 # 03 — Inventario funcional (Capa 2)
 
 Estado: **taxonomía VALIDADA por el usuario el 2026-12-21**: 54 funcionalidades; e-CF fuera de la réplica; prioridad con la facturación primero. Siguiente paso: un contrato por funcionalidad.
-Contratos: **P1 (17) y P2 (14) escritos y verificados en lote** (2026-12-21) en `04-behavioral-contracts/`. P3 pendiente.
+Contratos: **los 54 escritos** (P1 17, P2 14, P3 23); P1, P2 y P3 verificados en lote (2026-12-21) en `04-behavioral-contracts/`.
 
 Fuentes: código en `9cfa3c4` (sin cambios de código en `main` hasta `c9833c4`, salvo la migración de B-015), esquema vivo (`.corpus/schema/`), capturas (`.corpus/screenshots/2026-12-21/`), verificación de fixtures y `.corpus/capa1/operaciones-por-archivo.txt`.
 
@@ -15,15 +15,15 @@ Columnas reducidas respecto a la plantilla: entradas, precondiciones y comportam
 | F-001 | Registro de empresa (autorregistro) | `/signup` | anónimo | `auth.signUp` → disparador `handle_new_user` (crea empresa, perfil, rol administrador, `seed_tenant_defaults`) | ⚠️ B-008 | P3 |
 | F-002 | Inicio de sesión (+ captcha Turnstile + reto 2FA) | `/login`, `/mfa-challenge` (redirige a `/login`) | anónimo | `signInWithPassword`, `mfa.challengeAndVerify` | ✅ (sin captcha ni 2FA probados) | P3 |
 | F-003 | Recuperar contraseña | `/login` (olvidé), `/reset-password` | anónimo | `resetPasswordForEmail`, `updateUser` | ◻️ | P3 |
-| F-004 | Cambio obligatorio de contraseña | `/cambiar-password` | usuario con `debe_cambiar_password` | `profiles.debe_cambiar_password` | ✅ | P3 |
-| F-005 | Verificación en dos pasos (TOTP) | `/mfa` | todos | Supabase MFA; `current_tenant_id()` exige aal2 | ◻️ | P3 |
+| F-004 | Cambio obligatorio de contraseña | `/cambiar-password` | usuario con `debe_cambiar_password` | `profiles.debe_cambiar_password` | ⚠️ B-051 (indicador evitable) | P3 |
+| F-005 | Verificación en dos pasos (TOTP) | `/mfa` | todos | Supabase MFA; `current_tenant_id()` exige aal2 | ⚠️ B-052 (aal1 escribe por RPC); super admin sin aal2 | P3 |
 | F-006 | Sesión y guardas del área privada | layout `_authenticated` → `AppShell`, cerrar sesión | todos | guardas solo en el cliente | ⚠️ B-011, B-017 | P3 |
 ## M02 — Empresa, equipo y configuración
 | ID | Funcionalidad | Rutas / entradas | Rol | Datos y operaciones | Observado | Prioridad |
 |---|---|---|---|---|---|---|
 | F-007 | Perfil de empresa (datos, logo, firma) | `/perfil-empresa` (pestaña Empresa) | admin edita; contador y agente ven | `tenants`, storage `tenant-assets` | ◻️ | P3 |
-| F-008 | Gestión del equipo | `/perfil-empresa` (pestaña Equipo) | administrador | server fns `team.*` (alta, cambio de rol, baja, reset de contraseña, reset de 2FA) | ◻️ | P3 |
-| F-009 | Configuración fiscal (NCF, ITBIS, bancos, recordatorios) | `/configuracion` | administrador | `tenants`, `ncf_secuencias`, `bancos` | ⚠️ | P3 |
+| F-008 | Gestión del equipo | `/perfil-empresa` (pestaña Equipo) | administrador | server fns `team.*` (alta, cambio de rol, baja, reset de contraseña, reset de 2FA) | ✅ tras ADR-006 (antes ❌ B-049); B-050, B-053 | P3 |
+| F-009 | Configuración fiscal (NCF, ITBIS, bancos, recordatorios) | `/configuracion` | administrador | `tenants`, `ncf_secuencias`, `bancos` | ⚠️ B-054 (configuración sin efecto; tope NCF) | P3 |
 | F-010 | Facturación electrónica e-CF (estado, certificado, secuencias e-NCF) | `/configuracion` (sección e-CF), `POST /api/internal/ecf-certificado` | administrador | `tenant_certificados_digitales`, storage `certificados-digitales`, `ecf_secuencias` | ❌ B-007 (tablas inexistentes en vivo) | fuera de la réplica |
 ## M03 — Ventas
 | ID | Funcionalidad | Rutas / entradas | Rol | Datos y operaciones | Observado | Prioridad |

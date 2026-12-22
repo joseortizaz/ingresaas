@@ -129,11 +129,56 @@
 - Entorno local (app + Supabase) limpiado: servidor detenido, `.dev.vars` borrado, stack detenido, `routeTree.gen.ts` restaurado.
 - **Corrección urgente B-049 (ADR-006):** rama `fix/b049-addmember-cuenta-existente` (`e18b8de`), validada en local con la app de la rama (ataques rechazados, alta nueva correcta). En la validación apareció que el borrado de roles de otras empresas es necesario (empresa huérfana con rol administrador): se conservó. Nuevo: B-050.
 
+### 2026-12-21 — Contratos P3 (Capa 2)
+- PR #27 (arreglo B-049) y #28 (documentación) fusionados; worktree eliminado. Rama nueva `migracion/capa2-contratos-p3b`.
+- **23 contratos P3** (F-001 a F-010, F-042 a F-054): **los 54 contratos del inventario están escritos**.
+- Verificación en lote (X01–X04):
+  - **un usuario no puede cambiar su empresa** (la RLS de `profiles` lo impide, bien);
+  - el indicador de cambio obligatorio de contraseña se puede quitar sin cambiarla (B-051);
+  - **con 2FA y sesión aal1 se escribe por las RPC** (B-052) y el super admin lee todas las empresas;
+  - el tope de NCF no se comprueba (B-054).
+- Nuevos: B-051 a B-058; U-028 (políticas de storage). Evidencia: `.corpus/pruebas/verificacion-contratos-p3.txt`. Stack local detenido.
+
+### 2026-12-21 — Información del usuario
+- Las dos cuentas de super admin tienen 2FA activa. **Ojo:** la 2FA no protege la lectura de datos del super admin por la API con sesión aal1 (`is_super_admin` no mira aal; verificado X03), así que tras publicar B-049 conviene igualmente cambiar sus contraseñas.
+- Pedido: cambio de contraseña en el panel del super admin (B-059).
+- El proyecto aún no está en una cuenta Supabase propia: los arreglos SQL (B-015, B-018/B-019) se aplican en la base de producción gestionada por Lovable Cloud.
+
+### 2026-12-21 — B-041: escala ISR 2027 (opción A)
+- El usuario aportó la escala ISR 2027 de personas físicas extraída del portal de la DGII. Es suficiente para la opción A: 5 tramos con desde, hasta, tasa y cuota fija, aritméticamente coherentes (30 750 / 75 750 / 1 048 250). Contrastada con prensa (Ley 30-26, vigente desde el 1-ene-2027, sin retroactividad); no se encontró el texto oficial en dgii.gov.do. Las tasas de sociedades (27 % y 30 % transitoria) no afectan a la nómina.
+- Migración `supabase/migrations/20261221140000_isr_escala_2027.sql` en la rama `fix/b041-escala-isr-2027` (worktree en el scratchpad): inserta la escala 2027 en todas las empresas (idempotente) y `seed_nomina_defaults` siembra 2026 y 2027 con año explícito; permisos de B-018 conservados.
+- Validada en local con datos sintéticos tras B-015 y B-018/B-019: 5 tramos 2027 por empresa, cálculos 2027 correctos (112 908 → 15 581,17; 120 000 → 17 354,17), 2026 sin cambios (16 809,94), empresa nueva con 2026 y 2027, idempotente. Evidencia: `.corpus/pruebas/b041-resultado.txt`.
+- Nuevo: B-060 (la escala de 2028 y la salvaguarda de la opción B).
+
+### 2026-12-21 — Aplicación en producción: fallo de B-018 y corrección
+- PR #29 (B-041) fusionado. Al aplicar B-018/B-019 en Lovable Cloud falló: `42883: function public.rls_auto_enable() does not exist` (está en el volcado del 20-dic, no en producción; probablemente de la plataforma). El editor ejecuta todo en una transacción: no se aplicó nada.
+- Corrección: los bucles de permisos omiten con un aviso las funciones ausentes (`to_regprocedure`). Validada en local eliminando la función (3 funciones abiertas a anon, comprobación de empresa true, ISR 2027 true; `.corpus/pruebas/b018-sin-rls-auto-enable.txt`). Rama `fix/b018-funciones-ausentes` (`a5c39e8`), PR abierto por el usuario. SQL corregido entregado al usuario para aplicarlo.
+- Lección: el volcado del esquema puede diferir de producción en objetos de la plataforma; los scripts para producción deben tolerar su ausencia (propuesta para la skill).
+
+### 2026-12-21 — Mapa de dependencias (Capa 2)
+- `05-dependency-map.md` (borrador): funcionalidad → funcionalidad (curado desde los contratos), → componentes, → base de datos (cliente, RPC y escrituras transitivas), → servicios externos; FK, disparadores, funciones SQL y trabajos programados. Extracción automática con un script local sobre el código de `main` y el esquema vivo.
+- Observaciones: `facturas` toca 17 funcionalidades; 13 funciones SQL escriben asientos con lógicas de cuentas distintas; efectos ocultos por disparador (stock, webhooks, cuotas). Sal fija `balanceactivo-cert-passphrase` anotada en B-003 (no renombrar).
+
+### 2026-12-21 — Base de datos (Capa 2)
+- `06-database.md` (borrador) según la db-analysis-checklist: 45 tablas, 131 políticas explicadas en 24 patrones, índices, funciones, auth, storage (U-028 abierta), diferencias migraciones/vivo, columnas sensibles y plan de migración de datos (orden por FK; conteos agregados pendientes del usuario).
+- **Hallazgo B-061 (alta, verificado en local):** las políticas permiten escribir directamente en facturas, cobros y asientos sin pasar por las RPC: el agente cambia total, estado y NCF de una factura emitida; el contador borra facturas y asientos. Evidencia: `.corpus/pruebas/escritura-directa-resultado.txt`. Stack local detenido.
+- Nuevo: B-062 (índices). Las migraciones del repo no reconstruyen la base viva: el Supabase propio partirá del esquema vivo.
+
+### 2026-12-21 — Corrección urgente de B-061 (ADR-007)
+- PR #30 (B-018 tolerante a funciones ausentes) fusionado. El usuario pidió la corrección urgente de B-061.
+- Búsqueda de escrituras directas en el código: la única en las tablas afectadas es `facturas.nueva.tsx:155` (`fecha_vencimiento`); las de `factura_cuotas` son del servidor con `service_role`.
+- Migración `20261221150000_fix_escritura_directa_tablas_fiscales.sql` (rama `fix/b061-escritura-directa`): retira INSERT/UPDATE/DELETE/TRUNCATE a `anon` y `authenticated` en 7 tablas y conserva `UPDATE (fecha_vencimiento)` en `facturas`.
+- Validada en local (SQL y HTTP): ataques → 403 `42501`; `fecha_vencimiento` y lectura funcionan; P1–P3 idénticos antes y después; idempotente. Evidencia: `.corpus/pruebas/b061-resultado.txt`. Stack local detenido.
+
+### 2026-12-21 — Aplicado en producción (Lovable Cloud, informado por el usuario)
+- PR #31 (B-061) fusionado.
+- Comprobaciones del usuario: B-018 aplicada (3 funciones SECURITY DEFINER abiertas a anon), B-015/B-019 aplicadas (comprobación de empresa en las 4 funciones: true), **B-041 aplicada** (todas las empresas con la escala 2027 y 5 tramos: true / 0). Un primer intento falló por copiar texto explicativo junto al SQL; no se aplicó nada en ese intento.
+- **B-061 aplicada**: comprobación de privilegios correcta (false/false/false/true). Pruebas del usuario en la app correctas: factura a crédito, cobro y su anulación, anulación de factura, gasto y su pago.
+
 ### Siguiente
-- **El usuario: abrir el PR de B-049 (`fix/b049-addmember-cuenta-existente`), fusionarlo y PUBLICAR la app** (código del servidor).
-- **El usuario: aplicar en producción B-015 y B-018/B-019** (en ese orden) y enviar el resultado de las comprobaciones de los PR.
-- **El usuario: decidir B-041 antes del 1-ene-2027** (cargar las escalas ISR 2027 oficiales o un arreglo de código).
-- Contratos P3; después, el mapa de dependencias, `06-database.md` (db-analysis-checklist), `02-architecture.md` (as-is) y la checklist de auditoría.
+- Resto de la Capa 2: `02-architecture.md` (as-is), checklist de auditoría y dependencias de Lovable por funcionalidad en `20-lovable-exit.md`; después, el cierre L2 de la Capa 2.
+- **El usuario: PUBLICAR la app** para que llegue a producción B-049 (PR #27 ya fusionado; es código del servidor). Después, cambiar la contraseña del super admin y activarle la 2FA.
+- B-015, B-018/B-019 y B-041 **aplicadas en producción** (2026-12-21). B-061 también aplicada y probada en la app.
 
 ### Incertidumbres abiertas tocadas
 U-001 … U-012 (todas nuevas).
