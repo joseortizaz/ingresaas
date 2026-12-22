@@ -8,6 +8,7 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
   1. **pg_cron** en la base, todos los días a las **04:05 UTC** (00:05 en RD): `marcar_cuotas_vencidas()`.
   2. **Cron del Worker de Cloudflare**, todos los días a las **10:00 UTC** (06:00 en RD): `ejecutarRecordatoriosDeCuotas()` con privilegios de servidor.
 - Depende de que el hosting ejecute el cron del Worker (U-002: ¿lo despliega Lovable?) [U].
+- **[C] S3 (2026-12-22): aunque el hosting dispare el cron, el Worker construido no llama a `scheduled` de `src/server.ts`** (Nitro solo dispara el hook `cloudflare:scheduled`, que nadie registra). Los recordatorios y avisos de mora del Worker no se envían (B-063). La réplica conserva este comportamiento (ADR-011).
 
 ## Configuración (por empresa, F-009)
 - `tenants.recordatorios_cuotas_activos` (por defecto `true`) y `tenants.dias_aviso_cuota` (por defecto 5) [C].

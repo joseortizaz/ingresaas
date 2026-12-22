@@ -58,9 +58,9 @@ Ninguna dependencia de Lovable se conserva. Decisiones: ADR-008 a ADR-013.
 | Backend Lovable Cloud | Supabase propio (pruebas y producción) | S2, S6 | Esquema (estructura) y datos de las 45 tablas | Diff de esquema; conteos por tabla; contratos R1–R4 | DNS a Lovable; Lovable Cloud intacto |
 | Usuarios de auth y TOTP | Auth del Supabase propio | S5, S6 | `auth.users`, `auth.identities`, `auth.mfa_factors` con hashes (o plan B) | Conteos; inicio de sesión de una cuenta real y con 2FA | Seguir en Lovable Cloud |
 | Storage | Storage del Supabase propio | S2 (políticas), S5/S6 (archivos) | Archivos de `tenant-assets` (y `certificados-digitales` si los hay) | Conteos de objetos; logo y firma en PDF | Seguir en Lovable Cloud |
-| `previewAuthStorage.ts` | Almacenamiento por defecto de supabase-js | S3 | — | Sesión y guardas por rol (E2E) | Revertir PR |
+| `previewAuthStorage.ts` | `src/lib/almacenamiento-sesion.ts` (localStorage) por alias en la construcción propia (S3); el archivo se borra en S6 | S3 | — | Sesión y guardas por rol (E2E) | Revertir PR |
 | Correo de Lovable | Resend (SMTP para auth + API para transaccionales) | S4 | Lista de supresiones y tokens de baja (`suppressed_emails`, `email_unsubscribe_tokens`) | Envío real de cada plantilla en pruebas; baja | Producción sigue con Lovable hasta S6 |
-| `@lovable.dev/vite-tanstack-config` | Configuración de Vite explícita | S3 | — | Build en CI y despliegue en pruebas | Revertir PR |
+| `@lovable.dev/vite-tanstack-config` | Configuración de Vite explícita (`vite.config.propio.ts`, S3; sustituye a `vite.config.ts` en S6) | S3 | — | Build en CI y despliegue en pruebas | Revertir PR |
 | Claves de respaldo en `vite.config.ts` | Variables obligatorias por entorno | S1 | — | Build falla sin variables; app local funciona con ellas | Revertir PR |
 | Hosting en Lovable | Worker `ingresaas` en Cloudflare propio | S3, S6 | Nombres de secretos (valores los crea el usuario) | Respuesta real de rutas y cron | DNS a Lovable |
 | `ERROR_WEBHOOK_URL` | Configurada por el usuario (o sin ella) | S3 | — | Error provocado en pruebas | — |
