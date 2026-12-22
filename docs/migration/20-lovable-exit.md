@@ -26,6 +26,24 @@ Inventario **iniciado** en Capa 1 (2026-12-20, commit `9cfa3c4`). Sustituciones 
 | Hosting, dominio, DNS | Sí | `ingresaas.net`, `balanceactivo.lovable.app`, URL de preview en `API.md`; nombre de worker `tanstack-start-app` | Cloudflare propio + DNS bajo control del usuario | pendiente (U-002, U-003) |
 | Documentación con URLs de Lovable | Sí | `API.md` (URL alternativa y de preview), `.lovable/plan.md` | Actualizar tras el corte | pendiente |
 
+## Funcionalidades por dependencia (Capa 2, 2026-12-21)
+
+Qué funcionalidades del inventario dejan de funcionar si se quita cada dependencia sin sustituirla. Fuente: `05-dependency-map.md` (extracción del código) y los contratos.
+
+| Dependencia de Lovable | Funcionalidades afectadas | Cómo | Orden sugerido para la Capa 3 |
+|---|---|---|---|
+| Backend Lovable Cloud (Postgres, PostgREST, RPC) | Todas salvo F-052, F-053, F-054 | Toda la lógica de negocio está en SQL y RLS | Primero: Supabase propio con el esquema vivo + migraciones nuevas |
+| Usuarios de auth y factores TOTP | F-001…F-008, F-044 y todas las privadas (sesión) | `supabase.auth`; `auth.admin.*` en server functions | Junto con el backend (U-004) |
+| Storage de Lovable Cloud | F-007 (logo y firma), F-015…F-019 y F-023 (logo y firma en PDF), F-010 (certificados, fuera de la réplica) | buckets `tenant-assets`, `certificados-digitales` | Junto con el backend (U-007, U-028) |
+| `previewAuthStorage.ts` (broker de sesión de la vista previa) | Todas las que usan el cliente de Supabase (privadas, F-001…F-005, F-051) | el cliente guarda la sesión con él | Al cambiar el hosting: almacenamiento por defecto de supabase-js |
+| Correo de Lovable (`@lovable.dev/email-js`, `@lovable.dev/webhooks-js`, `LOVABLE_API_KEY`, `LOVABLE_SEND_URL`, `notify.ingresaas.net`) | **F-050**, y a través de él F-001 (confirmación), F-003 (recuperación), F-008 (invitación), F-015 (factura por correo), F-025 (recordatorios y mora), F-051 (baja) | 6 rutas `/lovable/email/*`, cola `pgmq`, cron `process-email-queue` | Antes del corte: proveedor propio + DNS (U-008, B-003, B-025) |
+| `@lovable.dev/vite-tanstack-config` | Construcción de toda la app (hoy construye en local sin Lovable) | plugin de Cloudflare, inyección de variables, `componentTagger` | Antes del primer despliegue propio |
+| Claves de Lovable Cloud de respaldo en `vite.config.ts` | Todas (si faltan variables en el despliegue) | URL, clave pública e id incrustados | Al cambiar el backend |
+| Hosting y publicación en Lovable (Worker `tanstack-start-app`) | Todas; F-025 (cron del Worker), F-048/F-049 (API y despacho de webhooks), F-008/F-044/F-047 (server functions) | despliegue y secretos en Lovable | Cloudflare propio (U-002) |
+| `ERROR_WEBHOOK_URL` (configurada en Lovable) | Transversal (observabilidad) | `observability.ts`; sin ella no hace nada | Opcional |
+| Texto público que menciona Lovable (`/seguridad`) | F-053 | contenido | Tras el corte |
+| `.lovable/`, `API.md` con URLs de Lovable | Ninguna (documentación) | — | Tras el corte |
+
 ## Salida (se verifica tras el corte)
 
 Sin iniciar. Ver la checklist de la skill.
