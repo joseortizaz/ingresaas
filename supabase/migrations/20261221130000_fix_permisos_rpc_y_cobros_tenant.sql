@@ -38,6 +38,10 @@ BEGIN
     -- sin llamador en el código ni en SQL
     'public.get_super_admin_emails()'
   ] LOOP
+    IF to_regprocedure(f) IS NULL THEN
+      RAISE NOTICE 'Se omite % (no existe en esta base)', f;
+      CONTINUE;
+    END IF;
     EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated', f);
     EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', f);
   END LOOP;
@@ -300,6 +304,10 @@ BEGIN
     'public.handle_new_user()',
     'public.rls_auto_enable()'
   ] LOOP
+    IF to_regprocedure(f) IS NULL THEN
+      RAISE NOTICE 'Se omite % (no existe en esta base)', f;
+      CONTINUE;
+    END IF;
     EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon', f);
     EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO authenticated, service_role', f);
   END LOOP;
