@@ -220,8 +220,19 @@
 - Verificación local: migraciones aplicadas; pruebas de base de datos iguales; el trabajo corre cada minuto sin enviar nada sin secreto y encola la llamada con él. Nueva prueba `cron-trabajos` que fija la lista de trabajos.
 - El generador de la base vuelve a reproducir byte a byte la base fusionada.
 
+### 2026-12-22 — **S2 CERRADO (L3 aprobada por el usuario)**
+- PR #36 fusionado. Las 6 migraciones de `infra/` aplicadas en `ingresaas-pruebas` y sincronizadas (`migration list`). Esquema remoto = local (45 tablas, 131 políticas, 23 índices, 11 disparadores, 1 vista); única diferencia, `rls_auto_enable`, que crea la plataforma de Supabase en proyectos nuevos (explica por qué estaba en el volcado).
+
+### 2026-12-22 — Capa 4 · S3 Construcción y despliegue propios (en verificación)
+- Rama `migracion/s3-despliegue-propio`. Sin tocar `vite.config.ts` ni `package.json`/`bun.lock` (ADR-014): todos los plugins necesarios ya eran dependencias directas.
+- `vite.config.propio.ts`: reproduce lo que hace `@lovable.dev/vite-tanstack-config` fuera de su entorno (Tailwind, alias, TanStack Start con protección de importaciones, Nitro `cloudflare-module`, React, VITE_*, lightningcss, deduplicación) sin `componentTagger` ni diagnósticos del editor; **sin claves de respaldo** (las VITE_SUPABASE_* son obligatorias; sin ellas el build falla); nombre del Worker por entorno (`CF_WORKER_NAME`, por defecto `ingresaas-pruebas`). `previewAuthStorage.ts` sustituido por alias por `src/lib/almacenamiento-sesion.ts` (localStorage, como el original fuera de la vista previa de Lovable), con prueba unitaria.
+- CI: paso nuevo «Build (configuración propia)». Despliegue: `.github/workflows/desplegar.yml` (manual, solo desde `main`, entorno de GitHub `pruebas`).
+- **Verificación local** (Worker construido + `wrangler dev` + Supabase local de `infra/` + fixtures): capturas por rol (225 páginas, 6 usuarios + anónimo) contra la **misma construcción con la configuración de Lovable** en idénticas condiciones: 219 de 225 páginas idénticas; las 6 diferencias son la recarga cancelada del icono `/icon-512.png` en `/dashboard` tras iniciar sesión (sin impacto funcional; una sonda dedicada no la reproduce en ninguna de las dos construcciones). Evidencia: `.corpus/pruebas/s3-resultado.txt`. Ningún host externo contactado. API pública sin clave → 401. El broker de sesión de Lovable ya no está en el bundle.
+- **Hallazgo B-063:** el cron diario del Worker no ejecuta los recordatorios (Nitro solo dispara un hook que nadie registra); igual en la construcción de Lovable. Contrato F-025 actualizado. Se conserva en la réplica (ADR-011).
+- Nota: `.env` ya no está versionado (solo `.env.example`; sigue en el historial, `07-integrations.md`).
+
 ### Siguiente
-- **S2:** CI verde en el PR (incluye `db-tests`); el usuario crea el proyecto Supabase de **pruebas** y se aplica `infra/` (`supabase link` + `db push`); datos estructurales U-005/U-028. Después, aprobación L3 de S2. Datos del usuario pendientes de `08-migration-plan.md` antes de S2 y S5.
+- **S3:** CI verde en el PR; el usuario prepara Cloudflare (cuenta, token, entorno `pruebas` en GitHub, secretos del Worker) y se despliega a pruebas; verificación por rol contra el despliegue. Después, aprobación L3 de S3.
 - **El usuario: PUBLICAR la app** para que llegue a producción B-049 (PR #27 ya fusionado; es código del servidor). Después, cambiar la contraseña del super admin y activarle la 2FA.
 - B-015, B-018/B-019 y B-041 **aplicadas en producción** (2026-12-21). B-061 también aplicada y probada en la app.
 

@@ -1,0 +1,61 @@
+name: Desplegar (Cloudflare propio)
+
+# Despliegue del Worker de IngreSaaS en la cuenta Cloudflare del usuario (S3, ADR-009/013).
+# Solo manual y solo desde main. El entorno de GitHub ("pruebas") guarda:
+#   variables: VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, VITE_SUPABASE_PROJECT_ID, CF_WORKER_NAME
+#   secretos:  CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
+# Los secretos del Worker en ejecución (SUPABASE_SERVICE_ROLE_KEY, WEBHOOK_DISPATCH_SECRET, ...) se crean
+# una vez en Cloudflare (wrangler secret put o panel), nunca en el repo.
+# "produccion" se añade en el corte (S6).
+
+on:
+  workflow_dispatch:
+    inputs:
+      entorno:
+        description: Entorno de despliegue
+        type: choice
+        options: [pruebas]
+        default: pruebas
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desplegar-${{ inputs.entorno }}
+  cancel-in-progress: false
+
+jobs:
+  desplegar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: ${{ inputs.entorno }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build (configuración propia)
+        run: bunx vite build --config vite.config.propio.ts
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_SUPABASE_PROJECT_ID: ${{ vars.VITE_SUPABASE_PROJECT_ID }}
+          CF_WORKER_NAME: ${{ vars.CF_WORKER_NAME }}
+
+      - name: Comprobar nombre del Worker
+        run: |
+          nombre=$(node -p "require('./.output/server/wrangler.json').name")
+          echo "Worker: $nombre"
+          [ "$nombre" = "${{ vars.CF_WORKER_NAME }}" ] || { echo "El nombre no coincide con CF_WORKER_NAME"; exit 1; }
+
+      - name: Deploy
+        run: node_modules/.bin/wrangler deploy --config .output/server/wrangler.json
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
