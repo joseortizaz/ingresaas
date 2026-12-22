@@ -1,7 +1,7 @@
 # 03 — Inventario funcional (Capa 2)
 
 Estado: **taxonomía VALIDADA por el usuario el 2026-12-21**: 54 funcionalidades; e-CF fuera de la réplica; prioridad con la facturación primero. Siguiente paso: un contrato por funcionalidad.
-Contratos: **los 54 escritos** (P1 17, P2 14, P3 23); P1, P2 y P3 verificados en lote (2026-12-21) en `04-behavioral-contracts/`.
+**Capa 2 cerrada (L2 aprobada, 2026-12-21).** Contratos: **los 54 escritos** (P1 17, P2 14, P3 23); P1, P2 y P3 verificados en lote (2026-12-21) en `04-behavioral-contracts/`.
 
 Fuentes: código en `9cfa3c4` (sin cambios de código en `main` hasta `c9833c4`, salvo la migración de B-015), esquema vivo (`.corpus/schema/`), capturas (`.corpus/screenshots/2026-12-21/`), verificación de fixtures y `.corpus/capa1/operaciones-por-archivo.txt`.
 

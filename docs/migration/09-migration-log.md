@@ -175,8 +175,19 @@
 - Comprobaciones del usuario: B-018 aplicada (3 funciones SECURITY DEFINER abiertas a anon), B-015/B-019 aplicadas (comprobación de empresa en las 4 funciones: true), **B-041 aplicada** (todas las empresas con la escala 2027 y 5 tramos: true / 0). Un primer intento falló por copiar texto explicativo junto al SQL; no se aplicó nada en ese intento.
 - **B-061 aplicada**: comprobación de privilegios correcta (false/false/false/true). Pruebas del usuario en la app correctas: factura a crédito, cobro y su anulación, anulación de factura, gasto y su pago.
 
+### 2026-12-21 — Arquitectura, auditoría y salida de Lovable por funcionalidad (Capa 2)
+- PR #31 (B-061) fusionado; PR de documentación P3 (`migracion/capa2-contratos-p3b`) abierto por el usuario. B-061 aplicada y probada en producción.
+- `02-architecture.md`: sección actual (as-is) y resultados de la audit-checklist. Tests: 3 archivos, 22 tests, todos pasan; `tsc` sin errores; `vite build` correcto en local; `eslint`: 24 303 problemas (23 964 de formato Prettier, 328 `no-explicit-any`). Código muerto: 28 componentes shadcn, 3 módulos e-CF, `drizzle/`, `/mfa-challenge`.
+- `20-lovable-exit.md`: funcionalidades afectadas por cada dependencia de Lovable y orden sugerido.
+- Incertidumbres resueltas: U-001, U-014, U-017. Propuestas para la skill: SP-004 a SP-006.
+- **Todos los artefactos de la Capa 2 están escritos**: listos para la revisión y el cierre L2.
+
+### 2026-12-21 — **Capa 2 CERRADA (L2 aprobada por el usuario)**
+- PR #32 (contratos P3, mapa de dependencias, base de datos) fusionado. El usuario aprueba el cierre de la Capa 2.
+- Siguiente capa: 3 (diseño). Gate L3 al entrar en la Capa 4.
+
 ### Siguiente
-- Resto de la Capa 2: `02-architecture.md` (as-is), checklist de auditoría y dependencias de Lovable por funcionalidad en `20-lovable-exit.md`; después, el cierre L2 de la Capa 2.
+- **Capa 3 (diseño)**: decidir U-015 (partir del esquema vivo), arquitectura objetivo y plan de slices.
 - **El usuario: PUBLICAR la app** para que llegue a producción B-049 (PR #27 ya fusionado; es código del servidor). Después, cambiar la contraseña del super admin y activarle la 2FA.
 - B-015, B-018/B-019 y B-041 **aplicadas en producción** (2026-12-21). B-061 también aplicada y probada en la app.
 
