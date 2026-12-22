@@ -69,3 +69,18 @@ Migración `20261221130000_fix_permisos_rpc_y_cobros_tenant.sql`, rama `fix/b018
 - **Agravante:** `is_super_admin()` solo comprueba el rol, no `aal2`. Con 2FA activa, el atacante con aal1 sigue leyendo por la API todo lo que permiten las políticas `super_admin_*`.
 - **El resto de funciones de equipo** (`updateMemberRole`, `removeMember`, `resetMemberPassword`, `resetMemberMfa`) **sí** comprueban que el usuario objetivo sea de la misma empresa.
 - **Despliegue del arreglo:** es código del Worker, no SQL. Requiere publicar la app (hoy la despliega Lovable, U-002/U-020).
+
+## 7. Escritura directa en tablas fiscales y contables (B-061) — 2026-12-21
+
+Las políticas de INSERT/UPDATE/DELETE de `facturas`, `cobros` y asientos permitían a los roles de la empresa escribir por PostgREST sin pasar por las RPC. Verificado en local (SQL y HTTP con la clave pública):
+
+| Caso | Rol | Antes | Después (ADR-007) |
+|---|---|---|---|
+| Cambiar total y estado de una factura emitida | agente | permitido | 403 `42501` |
+| Cambiar el NCF de una factura emitida | agente | permitido | 403 `42501` |
+| Insertar un cobro sin asiento | agente | permitido | 403 `42501` |
+| Borrar una factura emitida (cascada a cobros) | contador | permitido | 403 `42501` |
+| Borrar líneas de asiento | contador | permitido | 403 `42501` |
+| Guardar `fecha_vencimiento` (flujo de la UI) | agente | permitido | permitido |
+
+Evidencia: `.corpus/pruebas/escritura-directa-resultado.txt` y `.corpus/pruebas/b061-resultado.txt`.

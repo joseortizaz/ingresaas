@@ -1,0 +1,17 @@
+# Contrato F-046 — Auditoría
+
+Módulo M08 · Prioridad P3 · Ruta `/auditoria` · Fuente: `auditoria.tsx`.
+Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]** incierto.
+
+## Actor
+- Solo administrador (página: 'Solo administrador.'; RLS de `logs_auditoria`) [V].
+
+## Comportamiento esperado
+- Últimos **200** registros de `logs_auditoria` (fecha, usuario, acción, tabla, detalle) [C].
+
+## Qué se audita (y qué no)
+- Sí: registro de empresa, creación, edición, anulación y cierre de facturas, cobros (registro, edición y anulación), edición de gastos, cierre de nómina, alta de miembros y eliminación de empresas [C].
+- **No:** clientes, productos, gastos nuevos, pagos de gastos, cotizaciones, conduces, configuración fiscal, secuencias NCF, envíos de correo, inicios de sesión [C] (B-056).
+
+## Verificación
+- Captura `admin.alfa/auditoria.png` (19 registros en los fixtures) [V].

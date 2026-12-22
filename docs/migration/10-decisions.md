@@ -17,6 +17,15 @@
   - Al inicio de cada sesión, comprobar que en `main` no hay commits nuevos del bot: `git fetch && git log 9cfa3c4..origin/main --format='%h %an %s'`. Si aparece alguno, registrarlo como incidencia y evaluar si hay que volver a capturar.
 - **Contratos relacionados:** ninguno todavía.
 
+## ADR-007 — Corrección urgente de B-061 (escritura directa en tablas fiscales y contables)
+
+- **Fecha:** 2026-12-21 (Capa 2, análisis de la base de datos).
+- **Contexto:** las políticas RLS permitían INSERT/UPDATE/DELETE directos por PostgREST en `facturas`, `cobros`, asientos y tablas relacionadas. Reproducido en local: el agente cambia total, estado y NCF de una factura emitida e inserta cobros sin asiento; el contador borra facturas emitidas y líneas de asiento (B-061, `06-database.md` §4).
+- **Decisión:** usuario, mismo cauce que ADR-003, ADR-005 y ADR-006: rama `fix/b061-escritura-directa`, PR y aprobación del usuario.
+- **Alcance:** solo privilegios (migración `20261221150000_fix_escritura_directa_tablas_fiscales.sql`): se retiran INSERT, UPDATE, DELETE y TRUNCATE a `anon` y `authenticated` en `facturas`, `factura_lineas`, `factura_cuotas`, `cobros`, `asientos_contables`, `asiento_lineas`, `movimientos_inventario`; se conserva `UPDATE (fecha_vencimiento)` en `facturas`, la única escritura directa de la UI (`facturas.nueva.tsx`). Lectura, políticas, RPC (SECURITY DEFINER), disparadores y servidor (`service_role`) no cambian. Sin cambios de código.
+- **Verificación:** local con fixtures, por SQL y por HTTP con la clave pública: los 5 ataques devuelven `42501 permission denied` (HTTP 403); guardar `fecha_vencimiento` y leer siguen funcionando; las verificaciones en lote P1, P2 y P3 dan el mismo resultado antes y después; aplicar dos veces no da error. Evidencia: `.corpus/pruebas/b061-resultado.txt`.
+- **Despliegue:** SQL en el editor de Lovable Cloud, después de B-015, B-018/B-019 y B-041. No requiere publicar la app.
+- **Consecuencias:** cualquier escritura en esas tablas debe pasar por una RPC. Riesgo residual: cualquier rol de la empresa puede cambiar `fecha_vencimiento`; el administrador puede editar `ncf_secuencias` (configuración, fuera de este alcance); cotizaciones, conduces y recurrentes conservan escritura directa (no son documentos fiscales emitidos).
 ## ADR-006 — Corrección urgente de B-049 (toma de cuentas por "Agregar miembro")
 
 - **Fecha:** 2026-12-21 (Capa 2, durante los contratos P3).

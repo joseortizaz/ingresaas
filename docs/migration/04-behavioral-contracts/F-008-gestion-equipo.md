@@ -1,0 +1,22 @@
+# Contrato F-008 — Gestión del equipo
+
+Módulo M02 Empresa · Prioridad P3 · Ruta `/perfil-empresa` (pestaña Equipo) · Fuente: `team.functions.ts` (server functions con `requireSupabaseAuth` y `supabaseAdmin`).
+Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]** incierto.
+
+## Actor
+- Administrador. La comprobación de rol es `roles.some(r => r.role === 'administrador')` **en cualquier empresa**, no en la actual [C] (B-053).
+
+## Acciones (todas registran en `logs_auditoria` salvo indicación)
+| Acción | Comportamiento | Restricciones |
+|---|---|---|
+| Agregar miembro (`addMember`) | crea la cuenta en Auth con una contraseña provisional, `invited_to_tenant`, perfil en la empresa con `debe_cambiar_password`, borra roles de otras empresas de la cuenta nueva y asigna el rol | **Desde ADR-006:** si el correo ya existe → 'Ese correo ya tiene una cuenta en IngreSaaS…' [V]. **Antes (en producción hasta publicar #27):** tomaba la cuenta existente (B-049) [V] |
+| Cambiar rol (`updateMemberRole`) | borra los roles del miembro en la empresa e inserta el nuevo | miembro de la misma empresa ('Miembro de otro tenant') [C] |
+| Quitar miembro (`removeMember`) | borra roles y perfil; borra la cuenta si no le queda perfil | no a sí mismo; no a un super_admin; misma empresa [C] |
+| Restablecer contraseña (`resetMemberPassword`) | fija una contraseña y `debe_cambiar_password` | misma empresa [C] |
+| Quitar 2FA (`resetMemberMfa`) | borra los factores del miembro | misma empresa [C] |
+
+## Efectos secundarios
+- Cada alta crea una **empresa huérfana** "Mi Empresa" (B-050) [V].
+
+## Verificación
+- `.corpus/pruebas/toma-cuenta-resultado.txt` (antes) y `b049-despues.txt` (después) [V].
