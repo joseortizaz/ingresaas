@@ -49,3 +49,7 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Verificación
 - En local: crear, editar, desde factura (normal y anulada), todas las transiciones válidas e inválidas, con los tres roles y con un usuario de otra empresa; stock sin cambios.
+
+## Verificación R2 (2026-12-23)
+- [V] "Crear conduce" desde la factura → 200, "Conduce creado en borrador", abre `/conduces/nueva`, `CON-` + 6 dígitos ligado a la factura; Despachar → 204, `despachado`.
+- Suite `e2e/r2-ventas-cobros.mjs`: **19/19 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y 6/6 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r2-resultado.txt`.

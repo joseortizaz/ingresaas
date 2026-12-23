@@ -44,3 +44,7 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Verificación
 - Con los fixtures del mes: generar los cinco reportes como administrador y comparar las **cifras** con las calculadas en SQL; guardar los TXT y Excel de referencia en el corpus y compararlos **byte a byte** con la réplica.
+
+## Verificación R2 (2026-12-23)
+- [V] 607: resumen y TXT `DGII_607_<RNC>_<AAAAMM>.txt` con cabecera `607|RNC|periodo|N|Σ subtotal`, N líneas y CRLF, igual al cálculo desde la base; 608 con su resumen; el agente obtiene un 606 vacío sin aviso. Igual en pruebas.
+- Suite `e2e/r2-ventas-cobros.mjs`: **19/19 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y 6/6 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r2-resultado.txt`.

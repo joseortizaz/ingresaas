@@ -255,8 +255,15 @@
 
 ### 2026-12-23 — **R1 CERRADO (L3 aprobada por el usuario)**
 
+### 2026-12-23 — Capa 4 · R2 Réplica verificada: ventas, cobros y DGII (en verificación)
+- Rama `migracion/r2-ventas-cobros` (sobre R1, pendiente de fusionar). Suite `e2e/r2-ventas-cobros.mjs`: 19 casos contra F-011…F-024, F-039 y F-040 (interfaz, respuestas reales y efectos en la base), con los fallos conocidos marcados (B-014, B-016, B-020, B-021, B-022, B-023, B-024, B-029, B-031, B-032, B-066). Mejoras en `e2e/lib.mjs`: línea del fallo, captura de la página (`DIR_FALLOS`), `SOLO`.
+- Resultados: **19/19 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y **6/6 en modo humo contra pruebas**. Evidencia: `.corpus/pruebas/r2-resultado.txt`.
+- **Hallazgos:** B-066 (la página del recibo `/cobros/$id` nunca se ve: ruta hija sin `<Outlet />`; igual en el original, y el contrato F-023 decía lo contrario: corregido); causa de B-029 confirmada (`crear_cotizacion` no guarda `producto_id`). F-025 sin prueba de extremo a extremo (procesos programados): cubierto por la base y por S3 (B-063).
+
+### 2026-12-23 — **R2 CERRADO (L3 aprobada por el usuario)**
+
 ### Siguiente
-- **R2** (ventas, cobros y DGII: F-011…F-025, F-039, F-040).
+- **R3** (gastos, contabilidad y nómina: F-026…F-038, F-041).
 - **El usuario: PUBLICAR la app** para que llegue a producción B-049 (PR #27 ya fusionado; es código del servidor). Después, cambiar la contraseña del super admin y activarle la 2FA.
 - B-015, B-018/B-019 y B-041 **aplicadas en producción** (2026-12-21). B-061 también aplicada y probada en la app.
 

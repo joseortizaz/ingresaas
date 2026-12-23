@@ -62,3 +62,7 @@ En la RPC, `anular_factura` solo rechaza las ya anuladas (**una cerrada se puede
 - [V] V10: anular una factura con cobros deja **2 cobros activos** y `monto_pagado` intacto.
 - [V] V11: la factura cerrada no tiene asiento de cierre (solo el original) y **se puede anular** por la RPC.
 - Evidencia: `.corpus/pruebas/verificacion-contratos-p1.txt` (local, esquema vivo + B-015 + B-018/B-019, fixtures, ROLLBACK).
+
+## Verificación R2 (2026-12-23)
+- [V] El agente anula (RPC sin chequeo de rol, B-014): motivo vacío rechazado, 204, "Factura anulada", asiento de reversión; cerrar → 204, "Factura cerrada", sin asiento de cierre.
+- Suite `e2e/r2-ventas-cobros.mjs`: **19/19 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y 6/6 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r2-resultado.txt`.

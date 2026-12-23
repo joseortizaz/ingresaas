@@ -45,3 +45,7 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 ## Verificación en lote (2026-12-21)
 - [V] V02: el stock **no cambia** al convertir (196 → 196) y la **misma cotización se facturó dos veces** por la RPC.
 - Evidencia: `.corpus/pruebas/verificacion-contratos-p1.txt` (local, esquema vivo + B-015 + B-018/B-019, fixtures, ROLLBACK).
+
+## Verificación R2 (2026-12-23)
+- [V] Facturar una aprobada → 200, "Cotización convertida a factura"; factura B02 de contado `pagada`; cotización `convertida`; el stock del producto **no cambia** (la línea no guarda el producto, B-029).
+- Suite `e2e/r2-ventas-cobros.mjs`: **19/19 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y 6/6 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r2-resultado.txt`.

@@ -50,3 +50,7 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 ## Verificación en lote (2026-12-21)
 - [V] V09: tras `editar_cobro`, `cobros.asiento_id` = **NULL** (B-021 confirmado).
 - Evidencia: `.corpus/pruebas/verificacion-contratos-p1.txt` (local, esquema vivo + B-015 + B-018/B-019, fixtures, ROLLBACK).
+
+## Verificación R2 (2026-12-23)
+- [V] Editar (204, "Cobro actualizado") deja el cobro **sin asiento** (B-021); anular (204, "Cobro anulado") devuelve la factura a `pendiente` con pagado 0.
+- Suite `e2e/r2-ventas-cobros.mjs`: **19/19 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y 6/6 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r2-resultado.txt`.
