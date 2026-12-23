@@ -14,6 +14,7 @@ Paquete aparte (no toca el `bun.lock` de la app, ADR-014). Requiere Chrome insta
 |---|---|---|
 | `r1-acceso-empresa.mjs` | R1 | F-001…F-009 |
 | `r2-ventas-cobros.mjs` | R2 | F-011…F-025, F-039, F-040 |
+| `r3-gastos-nomina.mjs` | R3 | F-026…F-038, F-041 |
 
 Opciones comunes: `SOLO=F013,F016` ejecuta solo los casos que empiezan así; `DIR_FALLOS=<carpeta>` guarda una captura de la
 página de cada caso que falla (fuera del repo).

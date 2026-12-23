@@ -38,3 +38,7 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Verificación
 - Captura `proveedores.png` por rol (el agente ve la lista vacía) [V]; crear, editar y duplicar en local.
+
+## Verificación R3 (2026-12-23)
+- [V] El contador crea (201, "Proveedor creado") y edita (204, "Proveedor actualizado"); validación de razón social y documento. El agente, por URL, recibe la lista vacía (RLS).
+- Suite `e2e/r3-gastos-nomina.mjs`: **18/18 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y 6/6 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r3-resultado.txt`.

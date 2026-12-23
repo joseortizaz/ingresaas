@@ -25,3 +25,7 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Verificación
 - Con los fixtures: comparar ingresos, gastos y rentabilidad del mes con SQL; exportar y guardar el Excel de referencia.
+
+## Verificación R3 (2026-12-23)
+- [V] El contador ve el aviso "Esta sección está disponible únicamente para administradores de la empresa."; el administrador carga las facturas (200) y las cuatro pestañas.
+- Suite `e2e/r3-gastos-nomina.mjs`: **18/18 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y 6/6 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r3-resultado.txt`.

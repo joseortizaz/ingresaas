@@ -31,3 +31,7 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 ## Verificación en lote (2026-12-21)
 - [V] W05: se generaron **2 nóminas de regalía** para el mismo año; monto de Elena (120 000 de salario) = 120 000 (12 meses).
 - Evidencia: `.corpus/pruebas/verificacion-contratos-p2.txt` (local, esquema vivo + B-015 + B-018/B-019, fixtures, ROLLBACK).
+
+## Verificación R3 (2026-12-23)
+- [V] "Generar regalía" → 200, "Regalía Pascual generada" y **abre la nómina de regalía nueva** (borrador); se puede generar **dos veces el mismo año**.
+- Suite `e2e/r3-gastos-nomina.mjs`: **18/18 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y 6/6 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r3-resultado.txt`.

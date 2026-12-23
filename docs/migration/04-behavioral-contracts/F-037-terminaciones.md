@@ -25,3 +25,7 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Verificación
 - En local: reproducir el error de `calcular_prestaciones` (hecho el 2026-12-21 al cargar los fixtures) [V].
+
+## Verificación R3 (2026-12-23)
+- [V] La lista falla con HTTP 400 (B-016); "Calcular prestaciones" → `calcular_prestaciones` HTTP 404 con el error de `extract` (B-012) y "Registrar terminación" sigue deshabilitado.
+- Suite `e2e/r3-gastos-nomina.mjs`: **18/18 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y 6/6 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r3-resultado.txt`.
