@@ -241,8 +241,22 @@
 - **Prueba de extremo a extremo local** (hook activado temporalmente, Resend simulado): recuperación de contraseña y factura llegan a Resend con remitente IngreSaaS, enlace de verificación, baja en un clic y etiqueta; `email_send_log` en `sent`; webhook de queja → supresión; firmas falsas → 401. Evidencia: `.corpus/pruebas/s4-correo-e2e.txt`.
 - **Hallazgos:** (1) faltaban en la base los disparadores que llaman a `email_queue_wake()` en las tablas de `pgmq` (los crea la plataforma): sin ellos la cola no se procesa. El usuario aportó su definición; migración `20261222130000_disparadores_cola_correo.sql` idéntica a producción y prueba nueva (U-030 resuelta). (2) `wrangler dev` local da 503 intermitentes a la petición que sigue a una llamada de `pg_net`; también con la construcción de Lovable: no lo introduce S4; se comprueba en Cloudflare real. (3) U-029: ¿pie de baja visible en los correos de Lovable?
 
+### 2026-12-23 — S4 verificado en pruebas · **S4 CERRADO (L3)**
+- PR #38 fusionado; migración de los disparadores aplicada en `ingresaas-pruebas`; el usuario configuró Resend (modo de prueba, remitente `onboarding@resend.dev`), el hook "Send Email" y los secretos.
+- Incidencias resueltas con diagnóstico de solo lectura: (1) 403 en el procesador por clave distinta en el vault (primero se guardó el texto de ejemplo de la instrucción); (2) Resend 403 por remitente `ingresaas.net` sin verificar → `EMAIL_FROM`; (3) enlace de recuperación a `localhost:3000` → Site URL y URL permitidas de Auth; (4) límite de correos de Auth de Supabase; (5) la baja en un clic apuntaba al dominio de producción (`EMAIL_UNSUBSCRIBE_BASE_URL`; la petición llegó a producción con un token inexistente allí, sin efecto).
+- Verificado con correo real: recuperación (F-003), alta y confirmación (F-001), factura por correo (F-015) y baja (F-051, comprobada contra pruebas). En Cloudflare real **no hubo 503** (el problema era solo de `wrangler dev`).
+- Nuevo B-064 (no se pueden borrar cuentas con auditoría). Los pendientes de correo de producción pasan a la preparación de S6 (`08-migration-plan.md`).
+
+### 2026-12-23 — Capa 4 · R1 Réplica verificada: acceso y empresa (en verificación)
+- Rama `migracion/r1-acceso-empresa`. Suite `e2e/r1-acceso-empresa.mjs` (paquete aparte, ADR-014): 23 casos contra F-001…F-009 (interfaz, respuestas reales del servidor y efectos en la base), con los fallos conocidos marcados (B-050, B-054, B-064).
+- Resultados: **23/23 con la construcción propia y 23/23 con la de Lovable** en local (entorno reiniciado en cada ronda) y **15/15 en modo humo contra pruebas**. Evidencia: `.corpus/pruebas/r1-resultado.txt`.
+- Ajustes en `infra/supabase/config.toml` (solo local): TOTP activado (como en producción) y el Worker local en las URL permitidas de Auth.
+- Aclaraciones en los contratos: razón social obligatoria en la UI (F-001), rol por defecto "Agente de Facturación" (F-008), quitar acceso no borra la cuenta (F-008, B-064), aviso del cambio obligatorio oculto por la recarga (F-004, B-065).
+
+### 2026-12-23 — **R1 CERRADO (L3 aprobada por el usuario)**
+
 ### Siguiente
-- **S4:** el usuario prepara Resend (dominio, clave, webhook) y Supabase (hook) y los secretos; verificación en pruebas con correos reales a buzones del usuario. Después, aprobación L3 de S4.
+- **R2** (ventas, cobros y DGII: F-011…F-025, F-039, F-040).
 - **El usuario: PUBLICAR la app** para que llegue a producción B-049 (PR #27 ya fusionado; es código del servidor). Después, cambiar la contraseña del super admin y activarle la 2FA.
 - B-015, B-018/B-019 y B-041 **aplicadas en producción** (2026-12-21). B-061 también aplicada y probada en la app.
 

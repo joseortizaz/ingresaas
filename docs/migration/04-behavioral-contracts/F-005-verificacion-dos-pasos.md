@@ -19,3 +19,8 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 ## Verificación en lote (2026-12-21)
 - [V] X03: con un factor verificado y sesión **aal1**: el administrador **no ve facturas** (0), pero **`crear_factura` funciona** (B-052); el **super admin ve las facturas de todas las empresas** (12).
 - Evidencia: `.corpus/pruebas/verificacion-contratos-p3.txt` (local, esquema vivo + B-015 + B-018/B-019, fixtures, ROLLBACK).
+
+## Verificación R1 (2026-12-23)
+- [V] Activar con TOTP (secreto manual + código) → "Verificación en dos pasos activada" (1 factor verificado); nuevo inicio de sesión pide el código; código incorrecto → "Código incorrecto. Inténtalo de nuevo."; correcto → panel; desactivar → "…desactivada". La verificación ocurre al completar los 6 dígitos.
+- [V] Requiere TOTP activado en Supabase Auth (en `infra/supabase/config.toml` estaba desactivado; activado en R1 como en producción).
+- Misma suite (`e2e/r1-acceso-empresa.mjs`) **23/23 con la construcción propia y con la de Lovable** (local) y 15/15 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r1-resultado.txt`.

@@ -21,3 +21,9 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Verificación
 - Alta como `supabase_auth_admin` en local: empresa, rol, 35 cuentas y 4 secuencias NCF creadas [V] (ADR-005).
+
+## Verificación R1 (2026-12-23)
+- [V] Alta desde la UI: aviso "Empresa creada. Bienvenido.", panel; empresa con `origen = autoregistro`, rol administrador, `registro_empresa` en auditoría, 35 cuentas, NCF B01/B02/B04/B15, TSS y escalas ISR **2026 (4 tramos) y 2027 (5 tramos)** (desde B-041), sin suscripción.
+- [V] Aclaración: en la UI la **razón social es obligatoria** (`required`); "Mi Empresa" sale cuando la cuenta se crea sin esos metadatos (API o "Agregar miembro" de F-008, B-050).
+- [V] En pruebas (S4): correo de confirmación por el hook nativo + Resend y cuenta confirmada.
+- Misma suite (`e2e/r1-acceso-empresa.mjs`) **23/23 con la construcción propia y con la de Lovable** (local) y 15/15 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r1-resultado.txt`.

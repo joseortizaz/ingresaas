@@ -20,3 +20,8 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Verificación
 - `.corpus/pruebas/toma-cuenta-resultado.txt` (antes) y `b049-despues.txt` (después) [V].
+
+## Verificación R1 (2026-12-23)
+- [V] Alta de miembro (server function 200, "Miembro creado…"): misma empresa, `debe_cambiar_password`, **rol por defecto del formulario: Agente de Facturación**, empresa huérfana "Mi Empresa" (B-050). Correo existente rechazado (ADR-006). Cambio de rol, restablecer contraseña.
+- [V] **Quitar acceso borra perfil y roles pero no la cuenta de Auth:** `deleteUser` falla por `logs_auditoria` (B-064) y `removeMember` oculta el error.
+- Misma suite (`e2e/r1-acceso-empresa.mjs`) **23/23 con la construcción propia y con la de Lovable** (local) y 15/15 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r1-resultado.txt`.
