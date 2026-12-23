@@ -1,0 +1,6 @@
+             tgname             |            tabla            |                                                                    definicion                                                                    
+--------------------------------+-----------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------
+ email_queue_wake_auth          | pgmq.q_auth_emails          | CREATE TRIGGER email_queue_wake_auth AFTER INSERT ON pgmq.q_auth_emails FOR EACH STATEMENT EXECUTE FUNCTION email_queue_wake()
+ email_queue_wake_transactional | pgmq.q_transactional_emails | CREATE TRIGGER email_queue_wake_transactional AFTER INSERT ON pgmq.q_transactional_emails FOR EACH STATEMENT EXECUTE FUNCTION email_queue_wake()
+(2 rows)
+

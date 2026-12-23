@@ -17,6 +17,17 @@
   - Al inicio de cada sesión, comprobar que en `main` no hay commits nuevos del bot: `git fetch && git log 9cfa3c4..origin/main --format='%h %an %s'`. Si aparece alguno, registrarlo como incidencia y evaluar si hay que volver a capturar.
 - **Contratos relacionados:** ninguno todavía.
 
+## ADR-016 — Correo propio: proveedor por entorno y hook nativo de Supabase
+
+- **Fecha:** 2026-12-22 (Capa 4, S4). Desarrolla ADR-010.
+- **Contexto:** el procesador de la cola solo dependía de Lovable en la llamada de envío; los correos de autenticación llegan por un webhook firmado por Lovable y las supresiones por otro. Producción debe seguir enviando por Lovable hasta el corte (ADR-014).
+- **Decisión:** (propuesta de diseño, dentro de S4)
+  1. **Proveedor por entorno:** `src/lib/email/proveedor.server.ts` envía por Resend si el Worker tiene `RESEND_API_KEY` y por Lovable si no. Producción no tiene esa clave: no cambia. Remitente propio con `EMAIL_FROM` (IngreSaaS, B-003); baja en un clic con `List-Unsubscribe` hacia `/email/unsubscribe`.
+  2. **Autenticación por el hook nativo "Send Email" de Supabase** (`/api/auth/email-hook`, firma Standard Webhooks) en vez de SMTP: conserva las plantillas React, los asuntos y la cola tal cual.
+  3. **Supresiones por webhooks de Resend** (`/api/email/resend-webhook`, firma Svix) con la misma escritura que la ruta de Lovable.
+  Las rutas `/lovable/email/*` siguen para producción y se retiran en S7.
+- **Consecuencias:** nuevos secretos del Worker: `RESEND_API_KEY`, `EMAIL_FROM`, `SEND_EMAIL_HOOK_SECRET`, `RESEND_WEBHOOK_SECRET` (y `EMAIL_UNSUBSCRIBE_BASE_URL` opcional). Dos rutas públicas nuevas, protegidas por firma (`15-security-review.md`).
+
 ## ADR-015 — Supabase propio en `infra/` y cola de correo sin la URL de Lovable
 
 - **Fecha:** 2026-12-22 (Capa 4, S2).

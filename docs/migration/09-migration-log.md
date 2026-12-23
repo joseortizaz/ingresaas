@@ -231,8 +231,18 @@
 - **Hallazgo B-063:** el cron diario del Worker no ejecuta los recordatorios (Nitro solo dispara un hook que nadie registra); igual en la construcción de Lovable. Contrato F-025 actualizado. Se conserva en la réplica (ADR-011).
 - Nota: `.env` ya no está versionado (solo `.env.example`; sigue en el historial, `07-integrations.md`).
 
+### 2026-12-22 — S3: despliegue en pruebas verificado · **S3 CERRADO (L3)**
+- PR #37 fusionado; el usuario creó la cuenta y el entorno `pruebas` y desplegó `ingresaas-pruebas` en Cloudflare.
+- El Worker desplegado solo contacta consigo mismo y con `ingresaas-pruebas` (ningún host de Lovable). Fixtures sintéticos cargados en `ingresaas-pruebas` con `supabase db query --linked` (conversión a SQL plano validada en local). Capturas por rol contra el despliegue: 219/225 idénticas a la construcción de Lovable; las 6 diferencias son peticiones canceladas por la redirección tras iniciar sesión. Evidencia: `.corpus/pruebas/s3-resultado.txt`.
+- Nota operativa: `supabase link` en la copia principal guarda versiones remotas en `infra/supabase/.temp` que rompen `supabase start` local; los arranques locales se hacen desde una copia sin enlazar.
+
+### 2026-12-22 — Capa 4 · S4 Correo con Resend (en curso)
+- Rama `migracion/s4-correo-resend` (ADR-016). Proveedor por entorno (`RESEND_API_KEY` → Resend; si no, Lovable como hoy), hook nativo "Send Email" de Supabase (`/api/auth/email-hook`) con las mismas plantillas y cola, webhooks de Resend para supresiones (`/api/email/resend-webhook`); verificación Standard Webhooks propia. Cambio mínimo en el procesador (solo la llamada de envío y la comprobación de `LOVABLE_API_KEY`). 13 pruebas unitarias nuevas (37 en total).
+- **Prueba de extremo a extremo local** (hook activado temporalmente, Resend simulado): recuperación de contraseña y factura llegan a Resend con remitente IngreSaaS, enlace de verificación, baja en un clic y etiqueta; `email_send_log` en `sent`; webhook de queja → supresión; firmas falsas → 401. Evidencia: `.corpus/pruebas/s4-correo-e2e.txt`.
+- **Hallazgos:** (1) faltaban en la base los disparadores que llaman a `email_queue_wake()` en las tablas de `pgmq` (los crea la plataforma): sin ellos la cola no se procesa. El usuario aportó su definición; migración `20261222130000_disparadores_cola_correo.sql` idéntica a producción y prueba nueva (U-030 resuelta). (2) `wrangler dev` local da 503 intermitentes a la petición que sigue a una llamada de `pg_net`; también con la construcción de Lovable: no lo introduce S4; se comprueba en Cloudflare real. (3) U-029: ¿pie de baja visible en los correos de Lovable?
+
 ### Siguiente
-- **S3:** CI verde en el PR; el usuario prepara Cloudflare (cuenta, token, entorno `pruebas` en GitHub, secretos del Worker) y se despliega a pruebas; verificación por rol contra el despliegue. Después, aprobación L3 de S3.
+- **S4:** el usuario prepara Resend (dominio, clave, webhook) y Supabase (hook) y los secretos; verificación en pruebas con correos reales a buzones del usuario. Después, aprobación L3 de S4.
 - **El usuario: PUBLICAR la app** para que llegue a producción B-049 (PR #27 ya fusionado; es código del servidor). Después, cambiar la contraseña del super admin y activarle la 2FA.
 - B-015, B-018/B-019 y B-041 **aplicadas en producción** (2026-12-21). B-061 también aplicada y probada en la app.
 

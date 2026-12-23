@@ -120,3 +120,10 @@ Base: `bun audit` de la Capa 1 (132 avisos en 29 paquetes; `01-reference-corpus.
 | `vite`, `vitest`, `eslint`, `esbuild`, `wrangler`/`miniflare` y demás | Solo desarrollo y build | Aceptado | No se despliegan; el servidor de desarrollo no se expone en red |
 | `engine.io`/`socket.io-parser` vía `react-email` | Herramienta | Aceptado (U-018) | El servidor de vista previa no se despliega |
 
+## 9. Rutas nuevas de la infraestructura propia (revisar en la Capa 5)
+
+| Ruta | Slice | Protección | Qué hace | Probado |
+|---|---|---|---|---|
+| `POST /api/auth/email-hook` | S4 | Firma Standard Webhooks con `SEND_EMAIL_HOOK_SECRET` (tolerancia 5 min, comparación en tiempo constante) | Encola correos de autenticación (cola auth_emails) | Firma válida, alterada, vieja, otro secreto (unitarias); firma falsa → 401 (local) |
+| `POST /api/email/resend-webhook` | S4 | Firma Svix con `RESEND_WEBHOOK_SECRET` | Escribe en `suppressed_emails` y `email_send_log` (solo rebote permanente y queja) | Ídem; queja firmada → supresión (local) |
+| `POST /lovable/email/queue/process` (existente) | S4 | Bearer con la clave de servicio (sin cambios) | Envía por Resend si hay `RESEND_API_KEY` | Extremo a extremo local |
