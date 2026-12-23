@@ -34,3 +34,7 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Verificación
 - Con los fixtures: calcular a mano los cuatro indicadores (incluida la factura anulada de este mes) y compararlos con la pantalla y la captura de referencia.
+
+## Verificación R2 (2026-12-23)
+- [V] "Ventas del mes" e "ITBIS por pagar" en pantalla = sumas de las facturas del mes leídas por la propia página. Igual en pruebas. (En estos datos no había anuladas del mes en el momento de la comprobación: la inclusión de anuladas queda [C].)
+- Suite `e2e/r2-ventas-cobros.mjs`: **19/19 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y 6/6 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r2-resultado.txt`.

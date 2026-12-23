@@ -42,3 +42,7 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Verificación
 - En local: con los fixtures, ejecutar `marcar_cuotas_vencidas()` y comparar; ejecutar `ejecutarRecordatoriosDeCuotas()` con la fecha simulada y comprobar las marcas y los mensajes encolados (cola `pgmq` sintética, sin envío real).
+
+## Verificación R2 (2026-12-23)
+- [C] Sin prueba de extremo a extremo (procesos programados): el trabajo `marcar-cuotas-vencidas` está en la base (prueba `cron-trabajos`), los fixtures dejan una cuota `vencida`, y el cron del Worker no ejecuta los recordatorios (S3, B-063).
+- Suite `e2e/r2-ventas-cobros.mjs`: **19/19 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y 6/6 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r2-resultado.txt`.

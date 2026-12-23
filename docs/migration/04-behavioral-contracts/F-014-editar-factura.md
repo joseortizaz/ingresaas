@@ -64,3 +64,7 @@ Dos fallos independientes; cualquiera de ellos basta:
 ## Verificación en lote (2026-12-21)
 - [V] V01: edición de una factura B02 pagada → error `facturas_asiento_id_fkey`; sin ese FK, error `cuenta_id` NULL por `4.1.01.01`.
 - Evidencia: `.corpus/pruebas/verificacion-contratos-p1.txt`.
+
+## Verificación R2 (2026-12-23)
+- [V] Editar → `actualizar_factura` HTTP 409 con el error crudo `facturas_asiento_id_fkey`; la factura no cambia (B-024).
+- Suite `e2e/r2-ventas-cobros.mjs`: **19/19 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y 6/6 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r2-resultado.txt`.

@@ -29,3 +29,7 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Verificación
 - Comparar el recibo y el PDF con la captura de referencia, para un cobro activo y uno anulado.
+
+## Verificación R2 (2026-12-23)
+- [V] **Corrección del contrato:** la página `/cobros/$id` **nunca se ve**. La ruta cuelga de `/cobros`, que no renderiza rutas hijas (sin `<Outlet />`): la dirección cambia y se sigue viendo la lista. La captura de referencia `admin.alfa/cobros__ID-cobro.png` de la Capa 1 ya mostraba la lista, no el recibo (B-066). El recibo existe en el diálogo tras registrar el cobro (F-021) y como PDF desde la lista (`REC-…-<NCF>.pdf`).
+- Suite `e2e/r2-ventas-cobros.mjs`: **19/19 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y 6/6 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r2-resultado.txt`.

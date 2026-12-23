@@ -29,3 +29,7 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Verificación
 - Con los fixtures: comparar conteos y saldo en mora con la verificación (al_dia 3, en_mora 1, anulado 1, saldado 1); mover la fecha del sistema para comprobar que cambian los días de mora.
+
+## Verificación R2 (2026-12-23)
+- [V] Vista `v_cuentas_por_cobrar` 200 con los cuatro estados (`al_dia`, `en_mora`, `saldado`, `anulado`) y las tarjetas de resumen. Igual en pruebas.
+- Suite `e2e/r2-ventas-cobros.mjs`: **19/19 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y 6/6 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r2-resultado.txt`.

@@ -54,3 +54,7 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Verificación
 - Lista y detalle por rol contra las capturas; descargar el PDF de cada estado y compararlo visualmente; correo en local hacia una cola `pgmq` sintética (comprobar el payload encolado); probar B-025 en local con una cuenta sintética recién creada.
+
+## Verificación R2 (2026-12-23)
+- [V] Lista (200); otra empresa por URL → "Factura no encontrada"; PDF `<NCF>.pdf`; correo → ruta transaccional 200 `{success, queued}`, "Factura enviada por correo", `email_send_log` en `pending` (con correo propio, S4, llega por Resend).
+- Suite `e2e/r2-ventas-cobros.mjs`: **19/19 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y 6/6 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r2-resultado.txt`.

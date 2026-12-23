@@ -17,18 +17,25 @@ export function exigir(...vars) {
   if (faltan.length) throw new Error("Faltan variables: " + faltan.join(", "));
 }
 
+// Esperas de respuesta que quedan pendientes cuando un caso ya falló no deben tumbar la suite.
+process.on("unhandledRejection", () => {});
+
 // ---------- resultados ----------
 const resultados = [];
 export function registrar(id, contrato, ok, detalle) {
   resultados.push({ id, contrato, ok: !!ok, detalle: String(detalle ?? "") });
   process.stdout.write(ok ? "." : "F");
 }
+const SOLO = (process.env.SOLO || "").split(",").map((x) => x.trim()).filter(Boolean);
 export async function caso(id, contrato, fn) {
+  if (SOLO.length && !SOLO.some((p) => id.startsWith(p))) return;
   try {
     const r = await fn();
     registrar(id, contrato, r?.ok ?? true, r?.detalle ?? "");
   } catch (e) {
-    registrar(id, contrato, false, "excepción: " + (e?.message || e).toString().slice(0, 200));
+    const linea = (e?.stack || "").split("\n").find((l) => /r\d-[a-z-]+\.mjs:\d+/.test(l))?.match(/(r\d-[a-z-]+\.mjs:\d+)/)?.[1] ?? "";
+    if (process.env.DIR_FALLOS && ultimaPagina && !ultimaPagina.isClosed()) await ultimaPagina.screenshot({ path: `${process.env.DIR_FALLOS}/${id}.png`, fullPage: true }).catch(() => {});
+    registrar(id, contrato, false, `excepción (${linea}): ` + (e?.message || e).toString().split("\n")[0].slice(0, 200));
   }
 }
 export function resumen(nombre) {
@@ -40,6 +47,7 @@ export function resumen(nombre) {
 
 // ---------- navegador ----------
 let browser;
+let ultimaPagina = null;
 export async function navegador() {
   browser ??= await chromium.launch({ channel: "chrome", headless: true });
   return browser;
@@ -52,6 +60,7 @@ export async function contexto() {
   const ctx = await b.newContext({ viewport: { width: 1366, height: 900 }, locale: "es-DO", timezoneId: "America/Santo_Domingo" });
   const permitidos = new Set([new URL(cfg.BASE).hostname, new URL(cfg.API).hostname]);
   ctx.bloqueados = new Set();
+  ctx.on("page", (p) => { ultimaPagina = p; });
   await ctx.route("**/*", (r) => {
     const h = new URL(r.request().url()).hostname;
     if (permitidos.has(h)) return r.continue();

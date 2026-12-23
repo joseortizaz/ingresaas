@@ -60,3 +60,7 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 - [V] V08: un cobro por total + 500 sobre una factura **anulada** la dejó en **`pagada`** con pagado 1680 de un total de 1180.
 - [V] U-026 confirmada por HTTP: la llamada de 4 parámetros devuelve PGRST203 (HTTP 300); la de 6, HTTP 200.
 - Evidencia: `.corpus/pruebas/verificacion-contratos-p1.txt` (local, esquema vivo + B-015 + B-018/B-019, fixtures, ROLLBACK).
+
+## Verificación R2 (2026-12-23)
+- [V] Cobrar 1000 de una factura a crédito → `registrar_cobro` de 6 parámetros 200, "Cobro registrado", diálogo "Recibo de pago"; factura `pendiente` con pagado 1000; cobro `activo` con asiento.
+- Suite `e2e/r2-ventas-cobros.mjs`: **19/19 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y 6/6 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r2-resultado.txt`.

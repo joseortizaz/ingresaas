@@ -84,3 +84,8 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 - [V] V07: factura **sin líneas** → total 0, estado `pagada`; contado con `monto_pagado = 0`; al crear salen **3 webhooks** (`factura.created`, `factura.updated`, `factura.updated`): uno de `crear_factura` (`UPDATE asiento_id`) y otro del `UPDATE` de vencimiento de la UI.
 - [V] U-026 (por HTTP): el **pago inicial falla siempre** → PGRST203, HTTP 300; la factura queda creada sin el cobro y la UI muestra "Factura creada, pero no se pudo registrar el pago inicial…". El contrato pasa de [U] a **[V]**.
 - Evidencia: `.corpus/pruebas/verificacion-contratos-p1.txt` (local, esquema vivo + B-015 + B-018/B-019, fixtures, ROLLBACK).
+
+## Verificación R2 (2026-12-23)
+- [V] El agente emite B02 de contado (200): NCF `B02` + 8 dígitos, `pagada` con `monto_pagado` 0, 1000 + 180 = 1180, asiento, vencimiento nulo; webhooks `factura.created` y `factura.updated` espurio (B-023).
+- [V] Crédito B01 con pago inicial y 2 cuotas: la factura se crea, las cuotas suman total − inicial, y el **pago inicial falla** (`registrar_cobro` de 4 parámetros → HTTP 300, PGRST203) con el aviso "…no se pudo registrar el pago inicial" (B-032). Nota: el pago inicial se indica **antes** de distribuir las cuotas (la distribución usa total − inicial).
+- Suite `e2e/r2-ventas-cobros.mjs`: **19/19 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y 6/6 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r2-resultado.txt`.

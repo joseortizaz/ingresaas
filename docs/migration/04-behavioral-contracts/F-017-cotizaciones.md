@@ -57,3 +57,8 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 ## Verificación en lote (2026-12-21)
 - [V] V12: el agente cambió una cotización `convertida` a `borrador` con un `UPDATE` directo (la RLS lo permite).
 - Evidencia: `.corpus/pruebas/verificacion-contratos-p1.txt` (local, esquema vivo + B-015 + B-018/B-019, fixtures, ROLLBACK).
+
+## Verificación R2 (2026-12-23)
+- [V] Crear (200, "Cotización creada", `COT-` + 6 dígitos, borrador); Enviar y Aprobar ("Estado actualizado").
+- [V] **Causa de B-029:** `crear_cotizacion` no guarda `producto_id` en `cotizacion_lineas` (la columna existe), aunque la línea se elija desde un producto.
+- Suite `e2e/r2-ventas-cobros.mjs`: **19/19 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y 6/6 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r2-resultado.txt`.

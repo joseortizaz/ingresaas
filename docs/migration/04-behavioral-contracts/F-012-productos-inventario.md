@@ -76,3 +76,7 @@ Además: `motivo` opcional; la fecha es la de hoy (la UI no la envía) [C].
 - [V] V05: el agente **crea productos** (RLS) y **mueve stock** (RPC sin chequeo de rol).
 - [V] V06: ajuste a 0 → "Cantidad debe ser mayor a 0"; una salida de 9999 deja el stock en **−9951**.
 - Evidencia: `.corpus/pruebas/verificacion-contratos-p1.txt` (local, esquema vivo + B-015 + B-018/B-019, fixtures, ROLLBACK).
+
+## Verificación R2 (2026-12-23)
+- [V] El agente crea productos (201) y registra entrada y salida (RPC 200, "Movimiento registrado"); el stock queda negativo (−5) sin aviso; el stock inicial no deja movimiento (B-022).
+- Suite `e2e/r2-ventas-cobros.mjs`: **19/19 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y 6/6 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r2-resultado.txt`.
