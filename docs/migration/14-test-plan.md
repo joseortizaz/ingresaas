@@ -15,7 +15,7 @@ Estado: borrador para la aprobación L3 (2026-12-21).
 | Unitarias | Vitest (22 tests hoy: `dgii`, `format`, `cuotas-api`) | Cálculos y utilidades de `src/lib` (DGII, formatos, PDF, plantillas) | CI y local |
 | Base de datos | Scripts SQL de contratos (`supabase/tests/`, a partir de las verificaciones en lote P1–P3 y las pruebas de seguridad del corpus, reescritas sin datos reales) sobre `supabase db reset` + fixtures | RLS por rol y anónimo, RPC, disparadores, ISR/TSS, asientos, aislamiento entre empresas, escritura directa (B-061), funciones cerradas a `anon` (B-018) | CI (Supabase CLI en Docker) y local |
 | API | Pruebas HTTP contra la API local/pruebas | API pública v1, server functions, rutas del Worker, correo (cola) | CI y pruebas |
-| Extremo a extremo | Playwright (scripts de capturas como base) por rol: administrador, contador, agente, nuevo, super admin | Flujos de cada contrato y guardas de rutas; comparación con las capturas del corpus | local y pruebas |
+| Extremo a extremo | Playwright en `e2e/` (paquete aparte; R1: `r1-acceso-empresa.mjs`) por rol: administrador, contador, agente, nuevo, super admin | Flujos de cada contrato y guardas de rutas; comparación con las capturas del corpus | local y pruebas |
 | Humo de corte | Lista manual por rol, ejecutada por el usuario | Inicio de sesión, factura, cobro, gasto, nómina, correo, cron | producción propia en S6 |
 
 ## Matriz por slice

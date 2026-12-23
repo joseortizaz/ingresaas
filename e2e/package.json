@@ -1,0 +1,12 @@
+{
+  "name": "ingresaas-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Pruebas de extremo a extremo de la réplica (Capa 4, R1–R4). Paquete aparte: no toca el bun.lock de la app (ADR-014).",
+  "scripts": {
+    "r1": "node r1-acceso-empresa.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "1.66.1"
+  }
+}

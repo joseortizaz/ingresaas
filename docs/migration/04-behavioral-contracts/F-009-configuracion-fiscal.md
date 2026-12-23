@@ -24,3 +24,7 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 ## Verificación en lote (2026-12-21)
 - [V] X04: con el tope de B02 en 2, la siguiente factura recibió **B0200000003**: el tope no se comprueba.
 - Evidencia: `.corpus/pruebas/verificacion-contratos-p3.txt` (local, esquema vivo + B-015 + B-018/B-019, fixtures, ROLLBACK).
+
+## Verificación R1 (2026-12-23)
+- [V] RNC no válido rechazado; guardar (PATCH 204, "Configuración guardada"; las tasas no tienen efecto, B-054); tope de NCF B02 guardado al salir del campo ("Secuencia NCF actualizada"); banco creado y desactivado. El contador ve "Solo el administrador puede ver esta sección." (también en pruebas).
+- Misma suite (`e2e/r1-acceso-empresa.mjs`) **23/23 con la construcción propia y con la de Lovable** (local) y 15/15 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r1-resultado.txt`.

@@ -13,3 +13,8 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Verificación
 - En local con Mailpit del stack de Supabase (no se usó en las capturas) [U].
+
+## Verificación R1 (2026-12-23)
+- [V] Formulario "¿Olvidaste tu contraseña?" → correo (Mailpit en local) → `/reset-password` → validaciones (<8, no coinciden) → "Contraseña actualizada" → `/login` → entra con la nueva.
+- [V] En pruebas (S4) con correo real; requiere la Site URL y las URL permitidas de Supabase Auth (si no, el enlace lleva a `localhost:3000`).
+- Misma suite (`e2e/r1-acceso-empresa.mjs`) **23/23 con la construcción propia y con la de Lovable** (local) y 15/15 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r1-resultado.txt`.

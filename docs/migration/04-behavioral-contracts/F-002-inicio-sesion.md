@@ -17,3 +17,7 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Verificación
 - Capturas `anonimo/login.png` e inicio de sesión de los 6 usuarios en la captura de rutas [V].
+
+## Verificación R1 (2026-12-23)
+- [V] Los 5 usuarios con rol entran en su destino (super admin → `/superadmin`, tras pasar por `/dashboard`); credenciales erróneas → HTTP 400 y aviso "Invalid login credentials". Igual en pruebas.
+- Misma suite (`e2e/r1-acceso-empresa.mjs`) **23/23 con la construcción propia y con la de Lovable** (local) y 15/15 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r1-resultado.txt`.

@@ -15,3 +15,7 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Verificación
 - Captura `perfil-empresa.png` por rol [V]; subida en local con storage (no levantado en las pruebas).
+
+## Verificación R1 (2026-12-23)
+- [V] El administrador edita (PATCH `tenants` 204, "Datos guardados") y sube el logo (storage 200, "Logo actualizada", ruta en la carpeta de su empresa). El contador ve los 5 campos deshabilitados y sin Guardar.
+- Misma suite (`e2e/r1-acceso-empresa.mjs`) **23/23 con la construcción propia y con la de Lovable** (local) y 15/15 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r1-resultado.txt`.
