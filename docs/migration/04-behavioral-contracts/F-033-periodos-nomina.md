@@ -45,3 +45,7 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 - [V] W03: ISR 0 sin escalas del año (B-041).
 - [V] W04: 10 días de ausencia **sin goce** no cambian el neto (30 931,50 → 30 931,50).
 - Evidencia: `.corpus/pruebas/verificacion-contratos-p2.txt` (local, esquema vivo + B-015 + B-018/B-019, fixtures, ROLLBACK).
+
+## Verificación R3 (2026-12-23)
+- [V] Ciclo completo por la UI como contador: crear (201, "Nómina creada en borrador", abre el detalle) → procesar (200, "Nómina procesada": los 4 empleados activos mensuales, ISR > 0 con la escala 2026) → cerrar (200, "Nómina cerrada y asiento generado"; el asiento queda **descuadrado exactamente por los préstamos**, 2 000, B-013) → pagar (200, "Pago registrado", `pagada`).
+- Suite `e2e/r3-gastos-nomina.mjs`: **18/18 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y 6/6 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r3-resultado.txt`.

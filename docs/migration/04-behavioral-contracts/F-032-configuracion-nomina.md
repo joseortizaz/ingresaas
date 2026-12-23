@@ -37,3 +37,7 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 ## Verificación en lote (2026-12-21)
 - [V] W03 (**B-041 confirmado**): el ISR mensual de un salario de 120 000 pasa de **16 809,94 a 0,00** cuando no hay escalas del año en curso (simulado moviendo las escalas al año anterior).
 - Evidencia: `.corpus/pruebas/verificacion-contratos-p2.txt` (local, esquema vivo + B-015 + B-018/B-019, fixtures, ROLLBACK).
+
+## Verificación R3 (2026-12-23)
+- [V] Escalas ISR **2026 (4 tramos) y 2027 (5 tramos)** en la tabla de solo lectura (la de 2027 desde la corrección de B-041, aplicada en producción). "Guardar tasas" → 204, "Tasas actualizadas".
+- Suite `e2e/r3-gastos-nomina.mjs`: **18/18 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y 6/6 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r3-resultado.txt`.

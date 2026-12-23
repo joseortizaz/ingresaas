@@ -61,3 +61,9 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 - [V] W02: un gasto de contado queda `pagado` con `monto_pagado = total` y **0 filas** en `pagos_gasto`.
 - [V] W08: se puede pagar al proveedor **hasta el total (11 800)** aunque haya 1 000 de ISR retenido (neto 10 800): se **le pagan de más** al proveedor las retenciones que corresponden a la DGII (B-048).
 - Evidencia: `.corpus/pruebas/verificacion-contratos-p2.txt` (local, esquema vivo + B-015 + B-018/B-019, fixtures, ROLLBACK).
+
+## Verificación R3 (2026-12-23)
+- [V] Contado → `registrar_gasto` 200, "Gasto registrado", `pagado` con `monto_pagado = total`, asiento y **0 filas en `pagos_gasto`**.
+- [V] Crédito con 1 000 de ISR retenido → `pendiente`; se pagan **11 800 (el total)** → `registrar_pago_gasto` 200, "Pago registrado", `pagado` (B-048).
+- [V] El agente llamando a `registrar_pago_gasto` → HTTP 400 "Sin permiso para registrar pagos de gastos" (corrección B-015 en vigor). La lista de gastos le sale vacía.
+- Suite `e2e/r3-gastos-nomina.mjs`: **18/18 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y 6/6 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r3-resultado.txt`.

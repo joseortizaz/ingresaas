@@ -24,3 +24,7 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Verificación
 - En local: registrar y cancelar; comprobar el saldo tras cerrar una nómina; comprobar el 400 de la lista sin FK.
+
+## Verificación R3 (2026-12-23)
+- [V] La lista falla con HTTP 400 (PGRST200, sin FK) y sale vacía (B-016); registrar un préstamo sigue funcionando (201, "Préstamo registrado").
+- Suite `e2e/r3-gastos-nomina.mjs`: **18/18 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y 6/6 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r3-resultado.txt`.

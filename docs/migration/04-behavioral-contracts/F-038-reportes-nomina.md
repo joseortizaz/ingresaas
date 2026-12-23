@@ -23,3 +23,7 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Verificación
 - En local: generar el IR-3 del mes de la nómina pagada de los fixtures y comparar con `nomina_detalle`; guardar los TXT y CSV de referencia en el corpus.
+
+## Verificación R3 (2026-12-23)
+- [V] "Generar IR-3" → `generar_ir3` 200; "TSS SUIR+ (.txt)" descarga `TSS_AUTODETERMINACION_<AAAAMM>.txt`.
+- Suite `e2e/r3-gastos-nomina.mjs`: **18/18 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y 6/6 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r3-resultado.txt`.

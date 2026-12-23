@@ -262,8 +262,15 @@
 
 ### 2026-12-23 — **R2 CERRADO (L3 aprobada por el usuario)**
 
+### 2026-12-23 — Capa 4 · R3 Réplica verificada: gastos, contabilidad y nómina (en verificación)
+- Rama `migracion/r3-gastos-nomina` (desde `main`, tras fusionar R2). Suite `e2e/r3-gastos-nomina.mjs`: 18 casos contra F-026…F-038 y F-041, incluido el ciclo completo de una nómina por la UI, con los fallos conocidos marcados (B-012, B-013, B-016, B-048) y las correcciones ya aplicadas comprobadas (B-015: el agente no paga gastos; B-041: escalas 2027).
+- Resultados: **18/18 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y **6/6 en modo humo contra pruebas**. Evidencia: `.corpus/pruebas/r3-resultado.txt`.
+- Sin hallazgos nuevos. Detalles añadidos a los contratos: la regalía abre la nómina nueva al generarse (F-036); `calcular_prestaciones` responde 404 (F-037).
+
+### 2026-12-23 — **R3 CERRADO (L3 aprobada por el usuario)**
+
 ### Siguiente
-- **R3** (gastos, contabilidad y nómina: F-026…F-038, F-041).
+- **R4** (planes, super admin, auditoría y API: F-042…F-049).
 - **El usuario: PUBLICAR la app** para que llegue a producción B-049 (PR #27 ya fusionado; es código del servidor). Después, cambiar la contraseña del super admin y activarle la 2FA.
 - B-015, B-018/B-019 y B-041 **aplicadas en producción** (2026-12-21). B-061 también aplicada y probada en la app.
 

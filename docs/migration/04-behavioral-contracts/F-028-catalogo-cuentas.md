@@ -45,3 +45,7 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 ## Verificación en lote (2026-12-21)
 - [V] W07: con la cuenta `4.1.01` **desactivada** se emitió una factura y su asiento usó esa cuenta sin problema.
 - Evidencia: `.corpus/pruebas/verificacion-contratos-p2.txt` (local, esquema vivo + B-015 + B-018/B-019, fixtures, ROLLBACK).
+
+## Verificación R3 (2026-12-23)
+- [V] Catálogo de 35 cuentas; el contador crea una cuenta (201, "Cuenta creada"); el agente ve 0 cuentas.
+- Suite `e2e/r3-gastos-nomina.mjs`: **18/18 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y 6/6 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r3-resultado.txt`.
