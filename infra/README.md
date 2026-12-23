@@ -28,3 +28,13 @@ Nunca cargar datos reales aquí.
 - `webhook_dispatch_url` — URL de `POST /api/public/v1/deliver` del Worker de ese entorno (trabajo
   `despachar-webhooks`, cada minuto). Sin ella, no envía nada.
 - `webhook_dispatch_secret` — mismo valor que `WEBHOOK_DISPATCH_SECRET` del Worker (header `x-dispatch-secret`).
+
+## Secretos del Worker para el correo propio (S4, ADR-016)
+- `RESEND_API_KEY` — activa el envío por Resend (sin ella, el procesador usa Lovable como en producción).
+- `EMAIL_FROM` — remitente, p. ej. `IngreSaaS <noreply@ingresaas.net>` (dominio verificado en Resend).
+- `SEND_EMAIL_HOOK_SECRET` — secreto del hook "Send Email" de Supabase Auth (`v1,whsec_...`), que apunta a `/api/auth/email-hook`.
+- `RESEND_WEBHOOK_SECRET` — secreto de firma del webhook de Resend (`whsec_...`), que apunta a `/api/email/resend-webhook`.
+- `EMAIL_UNSUBSCRIBE_BASE_URL` — opcional (por defecto `https://ingresaas.net`).
+
+Nota: `supabase link --workdir infra` guarda versiones del proyecto remoto en `infra/supabase/.temp`, y `supabase start` local
+intenta usar esas versiones. Para arrancar en local después de enlazar, usar una copia sin enlazar o borrar `.temp`.

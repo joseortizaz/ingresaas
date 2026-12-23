@@ -58,6 +58,8 @@ import { Route as AuthenticatedNominaRegaliaRouteImport } from './routes/_authen
 import { Route as AuthenticatedNominaReportesRouteImport } from './routes/_authenticated/nomina.reportes'
 import { Route as AuthenticatedNominaTerminacionesRouteImport } from './routes/_authenticated/nomina.terminaciones'
 import { Route as AuthenticatedSuperadminSuscripcionesRouteImport } from './routes/_authenticated/superadmin_.suscripciones'
+import { Route as ApiAuthEmailHookRouteImport } from './routes/api/auth/email-hook'
+import { Route as ApiEmailResendWebhookRouteImport } from './routes/api/email/resend-webhook'
 import { Route as ApiInternalEcfCertificadoRouteImport } from './routes/api/internal/ecf-certificado'
 import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
 import { Route as AuthenticatedNominaPeriodosIndexRouteImport } from './routes/_authenticated/nomina.periodos.index'
@@ -344,6 +346,16 @@ const AuthenticatedSuperadminSuscripcionesRoute =
     path: '/superadmin/suscripciones',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const ApiAuthEmailHookRoute = ApiAuthEmailHookRouteImport.update({
+  id: '/api/auth/email-hook',
+  path: '/api/auth/email-hook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiEmailResendWebhookRoute = ApiEmailResendWebhookRouteImport.update({
+  id: '/api/email/resend-webhook',
+  path: '/api/email/resend-webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiInternalEcfCertificadoRoute =
   ApiInternalEcfCertificadoRouteImport.update({
     id: '/api/internal/ecf-certificado',
@@ -482,6 +494,8 @@ export interface FileRoutesByFullPath {
   '/nomina/reportes': typeof AuthenticatedNominaReportesRoute
   '/nomina/terminaciones': typeof AuthenticatedNominaTerminacionesRoute
   '/superadmin/suscripciones': typeof AuthenticatedSuperadminSuscripcionesRoute
+  '/api/auth/email-hook': typeof ApiAuthEmailHookRoute
+  '/api/email/resend-webhook': typeof ApiEmailResendWebhookRoute
   '/api/internal/ecf-certificado': typeof ApiInternalEcfCertificadoRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/conduces/': typeof AuthenticatedConducesIndexRoute
@@ -549,6 +563,8 @@ export interface FileRoutesByTo {
   '/nomina/reportes': typeof AuthenticatedNominaReportesRoute
   '/nomina/terminaciones': typeof AuthenticatedNominaTerminacionesRoute
   '/superadmin/suscripciones': typeof AuthenticatedSuperadminSuscripcionesRoute
+  '/api/auth/email-hook': typeof ApiAuthEmailHookRoute
+  '/api/email/resend-webhook': typeof ApiEmailResendWebhookRoute
   '/api/internal/ecf-certificado': typeof ApiInternalEcfCertificadoRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/conduces': typeof AuthenticatedConducesIndexRoute
@@ -618,6 +634,8 @@ export interface FileRoutesById {
   '/_authenticated/nomina/reportes': typeof AuthenticatedNominaReportesRoute
   '/_authenticated/nomina/terminaciones': typeof AuthenticatedNominaTerminacionesRoute
   '/_authenticated/superadmin_/suscripciones': typeof AuthenticatedSuperadminSuscripcionesRoute
+  '/api/auth/email-hook': typeof ApiAuthEmailHookRoute
+  '/api/email/resend-webhook': typeof ApiEmailResendWebhookRoute
   '/api/internal/ecf-certificado': typeof ApiInternalEcfCertificadoRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/_authenticated/conduces/': typeof AuthenticatedConducesIndexRoute
@@ -687,6 +705,8 @@ export interface FileRouteTypes {
     | '/nomina/reportes'
     | '/nomina/terminaciones'
     | '/superadmin/suscripciones'
+    | '/api/auth/email-hook'
+    | '/api/email/resend-webhook'
     | '/api/internal/ecf-certificado'
     | '/lovable/email/suppression'
     | '/conduces/'
@@ -754,6 +774,8 @@ export interface FileRouteTypes {
     | '/nomina/reportes'
     | '/nomina/terminaciones'
     | '/superadmin/suscripciones'
+    | '/api/auth/email-hook'
+    | '/api/email/resend-webhook'
     | '/api/internal/ecf-certificado'
     | '/lovable/email/suppression'
     | '/conduces'
@@ -822,6 +844,8 @@ export interface FileRouteTypes {
     | '/_authenticated/nomina/reportes'
     | '/_authenticated/nomina/terminaciones'
     | '/_authenticated/superadmin_/suscripciones'
+    | '/api/auth/email-hook'
+    | '/api/email/resend-webhook'
     | '/api/internal/ecf-certificado'
     | '/lovable/email/suppression'
     | '/_authenticated/conduces/'
@@ -857,6 +881,8 @@ export interface RootRouteChildren {
   TerminosRoute: typeof TerminosRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
+  ApiAuthEmailHookRoute: typeof ApiAuthEmailHookRoute
+  ApiEmailResendWebhookRoute: typeof ApiEmailResendWebhookRoute
   ApiInternalEcfCertificadoRoute: typeof ApiInternalEcfCertificadoRoute
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
   ApiPublicV1ClientesRoute: typeof ApiPublicV1ClientesRouteWithChildren
@@ -1216,6 +1242,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSuperadminSuscripcionesRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/api/auth/email-hook': {
+      id: '/api/auth/email-hook'
+      path: '/api/auth/email-hook'
+      fullPath: '/api/auth/email-hook'
+      preLoaderRoute: typeof ApiAuthEmailHookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/email/resend-webhook': {
+      id: '/api/email/resend-webhook'
+      path: '/api/email/resend-webhook'
+      fullPath: '/api/email/resend-webhook'
+      preLoaderRoute: typeof ApiEmailResendWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/internal/ecf-certificado': {
       id: '/api/internal/ecf-certificado'
       path: '/api/internal/ecf-certificado'
@@ -1474,6 +1514,8 @@ const rootRouteChildren: RootRouteChildren = {
   TerminosRoute: TerminosRoute,
   UnsubscribeRoute: UnsubscribeRoute,
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
+  ApiAuthEmailHookRoute: ApiAuthEmailHookRoute,
+  ApiEmailResendWebhookRoute: ApiEmailResendWebhookRoute,
   ApiInternalEcfCertificadoRoute: ApiInternalEcfCertificadoRoute,
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
   ApiPublicV1ClientesRoute: ApiPublicV1ClientesRouteWithChildren,
