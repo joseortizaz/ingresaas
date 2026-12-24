@@ -82,3 +82,8 @@ jobs:
 
       - name: Database tests
         run: bash infra/supabase/tests/run.sh
+
+      # Ensayo de la migración de datos (S5): exportación con el formato de Lovable Cloud,
+      # carga en una base recién migrada, conteos, contraseñas, 2FA, archivos y fallo provocado.
+      - name: Data migration rehearsal
+        run: FIXTURES_PW="$(openssl rand -hex 16)" bash infra/migracion/ensayo/ensayo.sh

@@ -163,7 +163,7 @@ No cruza empresas (la RLS de empresa funciona), pero rompe la integridad fiscal 
 Clasificación: **SENSIBLE** (dossier §2). Las tablas excluidas por el usuario del respaldo B0 (`tenant_certificados_digitales`, `api_keys`, `webhook_endpoints`, `email_unsubscribe_tokens`) requieren un plan propio: regenerar claves de API y secretos de webhook, y volver a subir certificados.
 
 ## 10. Migración de datos
-- **Volumen:** pendiente. Los conteos los aporta el usuario con esta consulta, que solo devuelve números por tabla, sin filas ni datos:
+- **Volumen (2026-12-24, exportación real; solo recuentos):** ~9 200 filas en total; 3 empresas, 5 cuentas (4 con 2FA), 308 facturas, 650 cobros, 1 164 asientos, 2 archivos en `tenant-assets`. Cabe con holgura en el plan gratuito de Supabase. Antes: Los conteos los aporta el usuario con esta consulta, que solo devuelve números por tabla, sin filas ni datos:
   ```sql
   select relname as tabla, n_live_tup as filas_aprox
   from pg_stat_user_tables where schemaname = 'public' order by relname;

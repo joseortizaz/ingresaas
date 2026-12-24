@@ -278,8 +278,25 @@
 
 ### 2026-12-23 — **R4 CERRADO (L3 aprobada por el usuario). Réplica verificada R1–R4 completa.**
 
+### 2026-12-23 — Capa 4 · S5 Ensayo de migración de datos (en verificación)
+- Rama `migracion/s5-ensayo-datos` (desde `main`, tras fusionar R4).
+- Acceso disponible (usuario): el B0 se hizo con la **exportación de Lovable**; **sin `service_role` ni conexión directa**. Documentación oficial de Lovable: la exportación es un `.backup` de PostgreSQL con las cuentas y sus hashes; los archivos se descargan aparte desde *More → Storage*.
+- `infra/migracion/`: `inspeccionar.mjs`, `cargar.mjs`, `subir-archivos.mjs`, `contar.mjs` + `conteos.sql`, `probar-acceso.mjs` y `README.md` con los pasos para el usuario. Ninguno imprime filas ni valores: solo nombres, números y códigos SQLSTATE/HTTP. Herramientas de PostgreSQL en Docker; la cadena de conexión viaja en una variable de entorno.
+- **Ensayo sintético completo** (`infra/migracion/ensayo/ensayo.sh`, también en el CI): exportación con el formato de Lovable (`pg_dump -Fc -Z zstd`) → base recién migrada → carga de 44 tablas en una transacción → 48 conteos iguales + 2 excluidas a propósito → las 5 cuentas sintéticas entran con su contraseña, la cuenta con 2FA conserva el factor y su código da aal2, el archivo llega idéntico y un registro nuevo sigue creando su empresa. Fallo provocado a mitad de carga: se revierte todo, la salida solo da la tabla y el código 23514. Repetición: se niega sin `--vaciar`; con `--vaciar --incluir` carga también las tablas excluidas.
+- En `ingresaas-pruebas` (alojado): `postgres` puede escribir en `auth.users`, `identities` y `mfa_factors`, tiene BYPASSRLS y puede fijar `session_replication_role = replica` (supautils).
+- U-004 y U-007 en curso: se cierran con la salida de `inspeccionar.mjs` y de `subir-archivos.mjs` sobre los datos reales.
+
+### 2026-12-24 — Capa 4 · S5 Ejecución real del usuario (en verificación)
+- El usuario hizo una exportación nueva de Lovable Cloud, la guardó en el contenedor VeraCrypt fuera del corpus (`V:\migracion\`) y ejecutó `infra/migracion/` hacia el proyecto Supabase **propio de producción** (sin tráfico). Claude Code solo vio recuentos y códigos.
+- Resultados: esquema aplicado (`supabase db push`); carga de **9 184 filas en 44 tablas** en una transacción; recarga con `--vaciar --incluir=api_keys,webhook_endpoints` (decisión del usuario, ADR-012); **2 de 2 archivos** de `tenant-assets`; **`contar --comparar`: 49 iguales, 3 excluidas o no migrables a propósito, 0 distintas**; la **cuenta real del usuario entra con su contraseña y su 2FA (aal2)**. Evidencia: `.corpus/pruebas/s5-resultado.txt`.
+- U-004 y U-007 resueltos (plan A: nadie tiene que restablecer contraseña ni 2FA).
+- Ajustes de los scripts durante la ejecución: `contar.mjs` acepta el JSON y el markdown que descarga Lovable, ignora los buckets `database_export_*` de Lovable y avisa si el archivo no existe; `probar-acceso.mjs` reintenta si la conexión se cierra mientras se escribe el código 2FA.
+- Tareas programadas del proyecto propio: `despachar-webhooks` y la cola de correo no actúan sin los secretos del vault (no creados en producción hasta S6); `marcar-cuotas-vencidas` solo cambia estados en la base propia. **Hasta S6: no crear los secretos del vault ni configurar el correo en el proyecto propio de producción.**
+
+### 2026-12-24 — **S5 CERRADO (L3 aprobada por el usuario).**
+
 ### Siguiente
-- **S5 — ensayo de migración** (según el plan).
+- **S6 — corte** (carga final con `--vaciar --incluir=api_keys,webhook_endpoints` tras pausar las escrituras).
 - **El usuario: PUBLICAR la app** para que llegue a producción B-049 (PR #27 ya fusionado; es código del servidor). Después, cambiar la contraseña del super admin y activarle la 2FA.
 - B-015, B-018/B-019 y B-041 **aplicadas en producción** (2026-12-21). B-061 también aplicada y probada en la app.
 
