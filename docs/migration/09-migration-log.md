@@ -269,8 +269,17 @@
 
 ### 2026-12-23 — **R3 CERRADO (L3 aprobada por el usuario)**
 
+### 2026-12-23 — Capa 4 · R4 Réplica verificada: planes, super admin, auditoría y API (en verificación)
+- Rama `migracion/r4-planes-api` (desde `main`, tras fusionar R3). Suite `e2e/r4-planes-api.mjs`: 11 casos contra F-042…F-049: planes y suscripción, panel y gestión del super admin (activar, eliminar empresa), auditoría, claves de API y webhooks, la API pública v1 con una clave real y el despacho de webhooks contra un receptor local con firma HMAC comprobada.
+- Resultados: **11/11 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y **5/5 en modo humo contra pruebas**. Evidencia: `.corpus/pruebas/r4-resultado.txt` (tokens y prefijos enmascarados).
+- **Hallazgo nuevo: B-067** — `POST /api/public/v1/facturas` falla siempre (tipo de NCF en minúsculas frente al enum en mayúsculas). Fijado como comportamiento actual; bloquea la integración con Academia Ceapsi.
+- Correcciones a la documentación: la ruta de despacho es `/api/public/v1/deliver`; la revocación de claves usa `revoked_at`; un no administrador ve los botones de planes deshabilitados.
+- **Con R4 termina la réplica verificada (R1–R4).**
+
+### 2026-12-23 — **R4 CERRADO (L3 aprobada por el usuario). Réplica verificada R1–R4 completa.**
+
 ### Siguiente
-- **R4** (planes, super admin, auditoría y API: F-042…F-049).
+- **S5 — ensayo de migración** (según el plan).
 - **El usuario: PUBLICAR la app** para que llegue a producción B-049 (PR #27 ya fusionado; es código del servidor). Después, cambiar la contraseña del super admin y activarle la 2FA.
 - B-015, B-018/B-019 y B-041 **aplicadas en producción** (2026-12-21). B-061 también aplicada y probada en la app.
 

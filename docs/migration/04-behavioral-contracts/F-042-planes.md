@@ -18,3 +18,8 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Verificación
 - Fixtures: solicitud de Alfa activada por el super admin y Beta pendiente [V].
+
+## Verificación R4 (2026-12-23)
+- [V] El administrador ve los 3 planes; una empresa nueva solicita Mipyme → `insert suscripciones` 201, `pendiente`, nómina `no_solicitado`, aviso "…El SuperAdministrador fue notificado…" y **ningún correo enviado** (B-055).
+- [V] **Matiz:** para un no administrador los tres botones "Solicitar este plan" están **deshabilitados** y se ve la nota "Solo el administrador de la empresa puede solicitar una suscripción."; el aviso "Solo los administradores pueden solicitar un plan" no llega a mostrarse desde la UI.
+- Suite `e2e/r4-planes-api.mjs`: **11/11 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y 5/5 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r4-resultado.txt`.

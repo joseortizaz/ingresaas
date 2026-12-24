@@ -1,7 +1,7 @@
 # 03 — Inventario funcional (Capa 2)
 
 Estado: **taxonomía VALIDADA por el usuario el 2026-12-21**: 54 funcionalidades; e-CF fuera de la réplica; prioridad con la facturación primero. Siguiente paso: un contrato por funcionalidad.
-**Capa 2 cerrada (L2 aprobada, 2026-12-21).** **Capa 4: F-001…F-009 verificadas en R1 (2026-12-23)**, **F-011…F-024, F-039 y F-040 en R2 (2026-12-23)**, F-025 por base de datos y S3, **F-026…F-038 y F-041 en R3 (2026-12-23)**; F-050 y F-051 en S4. Contratos: **los 54 escritos** (P1 17, P2 14, P3 23); P1, P2 y P3 verificados en lote (2026-12-21) en `04-behavioral-contracts/`.
+**Capa 2 cerrada (L2 aprobada, 2026-12-21).** **Capa 4: F-001…F-009 verificadas en R1 (2026-12-23)**, **F-011…F-024, F-039 y F-040 en R2 (2026-12-23)**, F-025 por base de datos y S3, **F-026…F-038 y F-041 en R3 (2026-12-23)**, **F-042…F-049 en R4 (2026-12-23)**; F-050 y F-051 en S4. Contratos: **los 54 escritos** (P1 17, P2 14, P3 23); P1, P2 y P3 verificados en lote (2026-12-21) en `04-behavioral-contracts/`.
 
 Fuentes: código en `9cfa3c4` (sin cambios de código en `main` hasta `c9833c4`, salvo la migración de B-015), esquema vivo (`.corpus/schema/`), capturas (`.corpus/screenshots/2026-12-21/`), verificación de fixtures y `.corpus/capa1/operaciones-por-archivo.txt`.
 
@@ -84,7 +84,7 @@ Columnas reducidas respecto a la plantilla: entradas, precondiciones y comportam
 |---|---|---|---|---|---|---|
 | F-047 | API keys y webhooks (configuración) | `/api-integraciones` | administrador | `api_keys`, `webhook_endpoints`, server fns `api-keys.*` | ◻️ | P3 |
 | F-048 | API pública v1 | `GET /api/public/v1/me`, `clientes`, `clientes/$id`, `facturas`, `facturas/$id`, `cobros` | integración externa (API key) | RPC `verify_api_key`, `crear_factura_api`, `registrar_cobro_api` | ⚠️ B-006 (sin límite de peticiones) | P3 |
-| F-049 | Despacho de webhooks salientes | `POST /api/public/v1/_deliver` (`WEBHOOK_DISPATCH_SECRET`), pg_cron `despachar-webhooks`, disparadores `fn_wh_*` | sistema | `webhook_deliveries`, `pg_net` | ◻️ | P3 |
+| F-049 | Despacho de webhooks salientes | `POST /api/public/v1/deliver` (`WEBHOOK_DISPATCH_SECRET`), pg_cron `despachar-webhooks`, disparadores `fn_wh_*` | sistema | `webhook_deliveries`, `pg_net` | ◻️ | P3 |
 | F-050 | Correo transaccional y de autenticación (vía Lovable) | `/lovable/email/*` (6 rutas), cola `pgmq`, cron `process-email-queue` | sistema / Lovable | `@lovable.dev/email-js`, `email_send_log`, `suppressed_emails` | ◻️ dependencia de Lovable | P3 |
 | F-051 | Baja de correos | `/unsubscribe`, `/email/unsubscribe` | destinatario | `email_unsubscribe_tokens`, `suppressed_emails` | ◻️ | P3 |
 ## M10 — Sitio público
