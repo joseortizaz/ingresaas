@@ -3,6 +3,7 @@ name: Desplegar (Cloudflare propio)
 # Despliegue del Worker de IngreSaaS en la cuenta Cloudflare del usuario (S3, ADR-009/013).
 # Solo manual y solo desde main. Cada entorno de GitHub ("pruebas", "produccion") guarda:
 #   variables: VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, VITE_SUPABASE_PROJECT_ID, CF_WORKER_NAME
+#              y, solo en produccion, CF_DOMINIOS (ingresaas.net[,www.ingresaas.net])
 #   secretos:  CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
 # Los secretos del Worker en ejecución (SUPABASE_SERVICE_ROLE_KEY, WEBHOOK_DISPATCH_SECRET, ...) se crean
 # una vez en Cloudflare (wrangler secret put o panel), nunca en el repo.
@@ -54,13 +55,15 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Build (configuración propia)
-        run: bunx vite build --config vite.config.propio.ts
+      - name: Build
+        run: bun run build
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
           VITE_SUPABASE_PROJECT_ID: ${{ vars.VITE_SUPABASE_PROJECT_ID }}
           CF_WORKER_NAME: ${{ vars.CF_WORKER_NAME }}
+          # Dominios personalizados del Worker (produccion: ingresaas.net); vacío en pruebas.
+          CF_DOMINIOS: ${{ vars.CF_DOMINIOS }}
 
       - name: Comprobar nombre del Worker
         run: |

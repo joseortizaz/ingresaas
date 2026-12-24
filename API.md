@@ -237,7 +237,7 @@ Los eventos se encolan en `webhook_deliveries` y los envía `POST /api/public/v1
 (protegido con el header `x-dispatch-secret` = `WEBHOOK_DISPATCH_SECRET`), invocado cada
 minuto por pg_cron (`despachar-webhooks`). Procesa 20 eventos por corrida. La firma va en
 `x-ba-signature: sha256=<hmac_sha256_hex(cuerpo_crudo, secret_del_endpoint)>`.
-Pasos de activación: `supabase/manual/20261006_activar_webhooks_academia.sql`.
+Pasos de activación: `archivo/supabase-lovable/manual/20261006_activar_webhooks_academia.sql`.
 
 ### 4.6 Reintentos
 - **Éxito**: cualquier respuesta HTTP `2xx`.
