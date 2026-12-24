@@ -89,6 +89,11 @@ Comparte conmigo la salida de los pasos 3 a 7: solo contiene nombres de tablas, 
 **Reversión:** Lovable Cloud no se toca en ningún momento. Para empezar de nuevo, `cargar.mjs … --vaciar`
 o crea otra vez el proyecto propio.
 
+## Comprobación del corte (S6)
+
+`node infra/migracion/humo-corte.mjs [https://ingresaas.net]` (con `DESTINO_URL` opcional): dice si el dominio lo
+sirve el sistema propio o Lovable y comprueba sus rutas, sin iniciar sesión. Guía completa: `docs/migration/22-guia-corte.md`.
+
 ## Ensayo con datos sintéticos (desarrollo)
 
 ```bash

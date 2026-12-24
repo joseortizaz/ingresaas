@@ -295,8 +295,15 @@
 
 ### 2026-12-24 — **S5 CERRADO (L3 aprobada por el usuario).**
 
+### 2026-12-24 — Capa 4 · S6 Corte: preparación (S6a)
+- Rama `migracion/s6-corte` (desde `main`, tras fusionar S5). Datos del usuario: DNS de `ingresaas.net` en **Cloudflare**; Resend con el dominio raíz y registros en subdominios nuevos; **solo el usuario usa la app** (la pausa de escrituras es no usarla durante la ventana).
+- `docs/migration/22-guia-corte.md`: preparación (Resend, Auth del proyecto propio, entorno `produccion`, secretos del Worker, ensayo general en `workers.dev` con los datos de S5), ventana (~1 h: exportación final, carga con `--vaciar --incluir`, vault, dominio personalizado del Worker, webhook de Resend, pruebas de humo), **vuelta atrás** (quitar el dominio del Worker y restaurar los registros anotados) y después del corte.
+- `desplegar.yml`: entorno `produccion` y comprobación de las variables (presentes, URL coherente con el proyecto, Worker `ingresaas-produccion`).
+- `infra/migracion/humo-corte.mjs`: distingue desde fuera si el dominio lo sirve el sistema propio o Lovable, y comprueba rutas y el proyecto Supabase incrustado. Probado contra `ingresaas.net` (→ LOVABLE) y `ingresaas-pruebas` (→ propio; detectó que a pruebas le falta `RESEND_WEBHOOK_SECRET`, el webhook de Resend no se configuró allí en S4).
+- U-008 resuelta.
+
 ### Siguiente
-- **S6 — corte** (carga final con `--vaciar --incluir=api_keys,webhook_endpoints` tras pausar las escrituras).
+- **S6a:** fusionar la preparación; el usuario hace la fase A de `22-guia-corte.md`. Después, **S6b** (rama de salida del código, sin fusionar) y la ventana de corte.
 - **El usuario: PUBLICAR la app** para que llegue a producción B-049 (PR #27 ya fusionado; es código del servidor). Después, cambiar la contraseña del super admin y activarle la 2FA.
 - B-015, B-018/B-019 y B-041 **aplicadas en producción** (2026-12-21). B-061 también aplicada y probada en la app.
 
