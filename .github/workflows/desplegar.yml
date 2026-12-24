@@ -1,12 +1,13 @@
 name: Desplegar (Cloudflare propio)
 
 # Despliegue del Worker de IngreSaaS en la cuenta Cloudflare del usuario (S3, ADR-009/013).
-# Solo manual y solo desde main. El entorno de GitHub ("pruebas") guarda:
+# Solo manual y solo desde main. Cada entorno de GitHub ("pruebas", "produccion") guarda:
 #   variables: VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, VITE_SUPABASE_PROJECT_ID, CF_WORKER_NAME
 #   secretos:  CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
 # Los secretos del Worker en ejecución (SUPABASE_SERVICE_ROLE_KEY, WEBHOOK_DISPATCH_SECRET, ...) se crean
 # una vez en Cloudflare (wrangler secret put o panel), nunca en el repo.
-# "produccion" se añade en el corte (S6).
+# "produccion" (S6): Worker ingresaas-produccion; conviene exigir aprobación en el entorno de GitHub.
+# Guía del corte: docs/migration/22-guia-corte.md.
 
 on:
   workflow_dispatch:
@@ -14,7 +15,7 @@ on:
       entorno:
         description: Entorno de despliegue
         type: choice
-        options: [pruebas]
+        options: [pruebas, produccion]
         default: pruebas
 
 permissions:
@@ -36,6 +37,19 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
+
+      - name: Comprobar variables del entorno
+        run: |
+          for v in VITE_SUPABASE_URL VITE_SUPABASE_PUBLISHABLE_KEY VITE_SUPABASE_PROJECT_ID CF_WORKER_NAME; do
+            [ -n "${!v}" ] || { echo "Falta la variable $v en el entorno ${{ inputs.entorno }}"; exit 1; }
+          done
+          case "$VITE_SUPABASE_URL" in *"$VITE_SUPABASE_PROJECT_ID"*) ;; *) echo "VITE_SUPABASE_URL no corresponde a VITE_SUPABASE_PROJECT_ID"; exit 1;; esac
+          if [ "${{ inputs.entorno }}" = produccion ] && [ "$CF_WORKER_NAME" != ingresaas-produccion ]; then echo "En producción el Worker debe llamarse ingresaas-produccion"; exit 1; fi
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_SUPABASE_PROJECT_ID: ${{ vars.VITE_SUPABASE_PROJECT_ID }}
+          CF_WORKER_NAME: ${{ vars.CF_WORKER_NAME }}
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
