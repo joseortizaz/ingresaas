@@ -1,6 +1,6 @@
 # Contrato F-049 — Despacho de webhooks salientes
 
-Módulo M09 · Prioridad P3 · `POST /api/public/v1/_deliver`, pg_cron `despachar-webhooks`, disparadores `fn_wh_*`, `emit_webhook`.
+Módulo M09 · Prioridad P3 · `POST /api/public/v1/deliver`, pg_cron `despachar-webhooks`, disparadores `fn_wh_*`, `emit_webhook`.
 Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]** incierto.
 
 ## Comportamiento esperado
@@ -13,3 +13,7 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Verificación
 - En local: endpoint sintético, más un servidor HTTP local de prueba para recibir y verificar la firma [U].
+
+## Verificación R4 (2026-12-23)
+- [V] Las altas por la API generan entregas para el webhook; `POST /api/public/v1/deliver` (la ruta real es `deliver`, no `_deliver`) con secreto incorrecto → 401; con el correcto → 200: las entregas pendientes llegan al receptor de pruebas con `x-ba-event` y **firma HMAC-SHA256 válida**, y quedan marcadas entregadas (`status_code` 200).
+- Suite `e2e/r4-planes-api.mjs`: **11/11 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y 5/5 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r4-resultado.txt`.

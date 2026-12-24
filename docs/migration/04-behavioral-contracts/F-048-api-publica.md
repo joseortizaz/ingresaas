@@ -20,3 +20,9 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Verificación
 - En local con una key sintética: cada endpoint, una key de otra empresa y una key revocada [U] (no ejecutado aún).
+
+## Verificación R4 (2026-12-23)
+- [V] Sin token o con token inválido → 401 (`unauthorized` / `invalid_token`); `OPTIONS` → 204 (CORS).
+- [V] Con una clave válida: `GET /me` 200 (`{ tenant }`); clientes `POST` 201, `PATCH` 200, `GET` 200; `GET /facturas` y `/facturas/{id}` 200; `POST /cobros` 201 (actualiza `monto_pagado`); `GET /cobros` 200; un cliente de otra empresa → 404.
+- [V] **`POST /facturas` falla siempre** (B-067): con `tipo_ncf: "b02"`, el valor documentado en `API.md` y el único que acepta la validación, la RPC responde 400 "invalid input value for enum tipo_ncf" (el enum es `B02`); con `"B02"` lo rechaza la validación (400).
+- Suite `e2e/r4-planes-api.mjs`: **11/11 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y 5/5 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r4-resultado.txt`.

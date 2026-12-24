@@ -15,3 +15,7 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Verificación
 - Captura `admin.alfa/auditoria.png` (19 registros en los fixtures) [V].
+
+## Verificación R4 (2026-12-23)
+- [V] El administrador carga `logs_auditoria` con `limit=200`; el contador ve "Solo administrador.".
+- Suite `e2e/r4-planes-api.mjs`: **11/11 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y 5/5 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r4-resultado.txt`.
