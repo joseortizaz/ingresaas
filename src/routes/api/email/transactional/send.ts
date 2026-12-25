@@ -3,6 +3,7 @@ import { render } from '@react-email/components'
 import { createClient } from '@supabase/supabase-js'
 import { createFileRoute } from '@tanstack/react-router'
 import { TEMPLATES } from '@/lib/email-templates/registry'
+import { adjuntoFactura, type AdjuntoCorreo } from '@/lib/email/adjunto-factura.server'
 
 // Configuration baked in at scaffold time
 const SITE_NAME = "IngreSaaS"
@@ -64,12 +65,16 @@ export const Route = createFileRoute("/api/email/transactional/send")({
         let idempotencyKey: string
         let messageId: string
         let templateData: Record<string, any> = {}
+        let adjuntarFacturaId: string | null = null
         try {
           const body = await request.json()
           templateName = body.templateName || body.template_name
           recipientEmail = body.recipientEmail || body.recipient_email
           messageId = crypto.randomUUID()
           idempotencyKey = body.idempotencyKey || body.idempotency_key || messageId
+          if (typeof body.adjuntarFacturaId === 'string' && /^[0-9a-f-]{36}$/i.test(body.adjuntarFacturaId)) {
+            adjuntarFacturaId = body.adjuntarFacturaId
+          }
           if (body.templateData && typeof body.templateData === 'object') {
             templateData = body.templateData
           }
@@ -250,6 +255,28 @@ export const Route = createFileRoute("/api/email/transactional/send")({
           return Response.json({ success: false, reason: 'email_suppressed' })
         }
 
+        // 3b. PDF de la factura adjunto (B-071): solo para la plantilla factura, generado aquí con la sesión
+        // del usuario (RLS). Si no puede ver la factura, no se envía nada.
+        let attachments: AdjuntoCorreo[] | undefined
+        if (adjuntarFacturaId) {
+          if (templateName !== 'factura') {
+            return Response.json({ error: 'Solo la plantilla factura admite adjunto' }, { status: 400 })
+          }
+          const sbUsuario = createClient(supabaseUrl, import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY, {
+            global: { headers: { Authorization: `Bearer ${token}` } },
+            auth: { persistSession: false, autoRefreshToken: false },
+          })
+          try {
+            const adjunto = await adjuntoFactura(sbUsuario, adjuntarFacturaId)
+            if (!adjunto) return Response.json({ error: 'Factura no encontrada' }, { status: 404 })
+            attachments = [adjunto]
+            templateData = { ...templateData, adjuntoPdf: true }
+          } catch (e) {
+            console.error('No se pudo generar el PDF adjunto', { error: (e as Error).message })
+            return Response.json({ error: 'No se pudo generar el PDF de la factura' }, { status: 500 })
+          }
+        }
+
         // 4. Render React Email template to HTML and plain text
         const element = React.createElement(template.component, templateData)
         const html = await render(element)
@@ -286,6 +313,7 @@ export const Route = createFileRoute("/api/email/transactional/send")({
             label: templateName,
             idempotency_key: idempotencyKey,
             unsubscribe_token: unsubscribeToken,
+            ...(attachments ? { attachments } : {}),
             queued_at: new Date().toISOString(),
           },
         })
