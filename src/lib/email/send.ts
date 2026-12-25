@@ -5,6 +5,8 @@ export interface SendTransactionalEmailParams {
   recipientEmail: string;
   idempotencyKey?: string;
   templateData?: Record<string, any>;
+  /** Solo con templateName "factura": el servidor genera y adjunta el PDF de esa factura (B-071). */
+  adjuntarFacturaId?: string;
 }
 
 export async function sendTransactionalEmail(params: SendTransactionalEmailParams) {

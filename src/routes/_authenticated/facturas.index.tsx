@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Textarea } from "@/components/ui/textarea";
 import { fmtMoney, fmtDate, condicionFacturaTexto } from "@/lib/format";
 import { generateFacturaPdf } from "@/lib/factura-pdf";
+import { datosFacturaPdf } from "@/lib/factura-pdf-datos";
 import { Label } from "@/components/ui/label";
 import { sendTransactionalEmail } from "@/lib/email/send";
 import { toast } from "sonner";
@@ -59,51 +60,12 @@ function Facturas() {
 
   const descargarPdf = async (facturaId: string) => {
     try {
-      const [{ data: f }, { data: lineas }, { data: tenantRows }] = await Promise.all([
-        supabase.from("facturas").select("*, clientes(razon_social, documento, email, telefono, direccion)").eq("id", facturaId).maybeSingle(),
-        supabase.from("factura_lineas").select("descripcion, cantidad, precio, subtotal").eq("factura_id", facturaId),
-        supabase.from("tenants").select("razon_social, nombre_comercial, rnc, direccion, telefono, logo_url").limit(1),
-      ]);
-      if (!f) return toast.error("Factura no encontrada");
-      const t: any = (tenantRows ?? [])[0] ?? {};
-      const c: any = (f as any).clientes ?? {};
-      let logoUrl: string | null = null;
-      if (t.logo_url) {
-        const { data: sig } = await supabase.storage.from("tenant-assets").createSignedUrl(t.logo_url, 3600);
-        logoUrl = sig?.signedUrl ?? null;
-      }
-      const doc = await generateFacturaPdf({
-        companyName: t.nombre_comercial || t.razon_social || "",
-        companyRnc: t.rnc,
-        companyAddress: t.direccion,
-        companyPhone: t.telefono,
-        companyEmail: null,
-        companyLogoUrl: logoUrl,
-        ncf: f.ncf,
-        fechaEmision: fmtDate(f.fecha),
-        fechaVencimiento: f.fecha_vencimiento ? fmtDate(f.fecha_vencimiento) : null,
-        condicionTexto: condicionFacturaTexto(f.condicion_pago, f.fecha, f.fecha_vencimiento),
-        estado: f.estado,
-        clienteNombre: c.razon_social || "—",
-        clienteDocumento: c.documento,
-        clienteEmail: c.email,
-        clienteTelefono: c.telefono,
-        clienteDireccion: c.direccion,
-        lineas: (lineas ?? []).map((l: any) => ({
-          descripcion: l.descripcion,
-          cantidad: Number(l.cantidad),
-          precio: Number(l.precio),
-          subtotal: Number(l.subtotal),
-        })),
-        subtotal: Number(f.subtotal),
-        descuento: Number(f.descuento ?? 0),
-        itbis: Number(f.itbis ?? 0),
-        total: Number(f.total),
-        // Las facturas de contado nacen "pagada" sin cobro registrado (monto_pagado 0).
-        montoPagado: f.estado === "pagada" ? Number(f.total) : Number(f.monto_pagado ?? 0),
-        saldoPendiente: f.estado === "pagada" ? 0 : Math.max(Number(f.total) - Number(f.monto_pagado ?? 0), 0),
+      const datos = await datosFacturaPdf(supabase as any, facturaId, {
+        logoUrl: async (ruta) => (await supabase.storage.from("tenant-assets").createSignedUrl(ruta, 3600)).data?.signedUrl ?? null,
       });
-      doc.save(`${f.ncf}.pdf`);
+      if (!datos) return toast.error("Factura no encontrada");
+      const doc = await generateFacturaPdf(datos);
+      doc.save(`${datos.ncf}.pdf`);
     } catch (e: any) {
       toast.error(e?.message ?? "Error al generar PDF");
     }
@@ -134,6 +96,7 @@ function Facturas() {
       await sendTransactionalEmail({
         templateName: "factura",
         recipientEmail: emailTo.trim(),
+        adjuntarFacturaId: f.id,
         idempotencyKey: `factura:${f.id}:${emailTo.trim()}`,
         templateData: {
           companyName: t.nombre_comercial || t.razon_social || "",

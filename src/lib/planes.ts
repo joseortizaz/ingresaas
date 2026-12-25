@@ -94,7 +94,7 @@ export const DATOS_TRANSFERENCIA = {
     { banco: "Banreservas", tipo: "Cuenta Corriente", numero: "987-654321-0" },
     { banco: "BHD", tipo: "Cuenta Corriente", numero: "555-1234567-8" },
   ],
-  correo: "pagos@balanceactivo.net",
+  correo: "info@ingresaas.net",
 };
 
 export const ESTADO_LABEL: Record<string, { label: string; tone: "default" | "secondary" | "destructive" | "outline" }> = {

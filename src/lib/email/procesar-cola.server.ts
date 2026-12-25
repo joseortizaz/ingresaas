@@ -231,6 +231,8 @@ export async function procesarCola(request: Request): Promise<Response> {
           idempotency_key: payload.idempotency_key,
           unsubscribe_token: payload.unsubscribe_token,
           message_id: payload.message_id,
+          // B-071: PDF de la factura (solo si la ruta de envío lo generó)
+          ...(Array.isArray(payload.attachments) ? { attachments: payload.attachments } : {}),
         })
 
         // Log success

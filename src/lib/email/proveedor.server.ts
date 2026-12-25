@@ -16,6 +16,8 @@ export interface CorreoEnCola {
   label?: string;
   idempotency_key?: string;
   unsubscribe_token?: string;
+  /** Adjuntos en base64 (B-071: PDF de la factura). */
+  attachments?: { filename: string; content: string }[];
 }
 
 /** Error con estado HTTP y espera sugerida (status, retryAfterSeconds) que interpreta el procesador de la cola. */
@@ -49,6 +51,7 @@ export function peticionResend(m: CorreoEnCola, env: Record<string, string | und
     ...(Object.keys(headers).length ? { headers } : {}),
     // message_id viaja como etiqueta para relacionar rebotes y quejas con email_send_log.
     ...(m.message_id ? { tags: [{ name: "message_id", value: m.message_id }] } : {}),
+    ...(m.attachments?.length ? { attachments: m.attachments.map((a) => ({ filename: a.filename, content: a.content })) } : {}),
   };
   const idem = m.idempotency_key || m.message_id;
   return {

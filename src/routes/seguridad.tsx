@@ -169,10 +169,10 @@ function Seguridad() {
               Si encuentras un problema de seguridad o privacidad, por favor
               escríbenos a{" "}
               <a
-                href="mailto:info@balanceactivo.net"
+                href="mailto:info@ingresaas.net"
                 className="text-brand-blue underline decoration-brand-blue/40 hover:decoration-brand-blue"
               >
-                info@balanceactivo.net
+                info@ingresaas.net
               </a>{" "}
               con los detalles. Daremos seguimiento y te confirmaremos la
               recepción.

@@ -329,6 +329,15 @@
 
 ### 2026-12-25 — **M1 aprobado por el usuario (L3)**; comprobación final: correo de recuperación real en español tras desplegar.
 
+### 2026-12-25 — **M1 CERRADO**: el usuario recibió en producción el correo de recuperación en español.
+
+### 2026-12-25 — Fase B · M2 PDF de la factura adjunto (B-071) y direcciones de contacto (B-072) (en verificación)
+- Rama `mejora/b071-pdf-adjunto`. **B-072:** `info@` y `pagos@balanceactivo.net` → `info@ingresaas.net` (portada, Seguridad, Términos, Planes); el usuario no tiene acceso a `balanceactivo.net`. `ingresaas.net` recibe correo por la recepción de Resend (MX `receive.forge.rmta.net`): los mensajes se ven en el panel de Resend, no en un buzón.
+- **B-071:** `factura-pdf-datos.ts` (datos compartidos por "Descargar PDF" y el adjunto), `imagen-bytes.ts` (logo PNG/JPEG sin APIs del navegador), `adjunto-factura.server.ts` (PDF con la sesión del usuario: RLS). La ruta `/api/email/transactional/send` acepta `adjuntarFacturaId` solo con la plantilla `factura`; el adjunto viaja en la cola y el procesador lo pasa a Resend. Plantilla con "Adjuntamos la factura en PDF.".
+- Verificación: 48 pruebas unitarias (dimensiones de imagen, PDF válido con logo, factura sin acceso → sin adjunto, nombre seguro, adjunto en la petición a Resend). **E2E local con el Worker real** y Resend simulado: factura propia 200, ajena 404, otra plantilla 400; a Resend llega `B0100000001.pdf` válido. La E2E detectó que el procesador descartaba el adjunto (corregido).
+
+### 2026-12-25 — **M2 aprobado por el usuario (L3)**; comprobación final: factura real por correo con el PDF adjunto tras desplegar.
+
 ### Siguiente
 - **S7a:** fusión y despliegue; después el usuario cambia `email_queue_process_url` del vault (producción y pruebas) a `https://<dominio>/api/email/queue/process`. **S7b** tras un periodo estable: retirar la ruta temporal, borrar `notify` (NS) y `_lovable-email` (TXT) del DNS y despublicar la app en Lovable. Después, **fase B** (backlog por slices, empezando por B-067, B-070 y B-071).
 - B-015, B-018/B-019 y B-041 **aplicadas en producción** (2026-12-21). B-061 también aplicada y probada en la app.

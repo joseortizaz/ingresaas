@@ -1,4 +1,5 @@
 import jsPDF from "jspdf";
+import type { ImagenPdf } from "./imagen-bytes";
 
 export interface FacturaPdfLinea {
   descripcion: string;
@@ -21,6 +22,8 @@ export interface FacturaPdfData {
   companyPhone?: string | null;
   companyEmail?: string | null;
   companyLogoUrl?: string | null;
+  // Logo ya cargado (servidor, B-071); si está, tiene prioridad sobre companyLogoUrl.
+  companyLogo?: ImagenPdf | null;
 
   // Factura
   ncf: string;
@@ -100,8 +103,9 @@ export async function generateFacturaPdf(d: FacturaPdfData): Promise<jsPDF> {
 
   // ----- Header: logo (left) + título (right) -----
   let yLogoBottom = 60;
-  if (d.companyLogoUrl) {
-    const img = await loadImageAsDataUrl(d.companyLogoUrl);
+  {
+    // En el servidor llega el logo ya cargado (companyLogo); en el navegador, su URL.
+    const img = d.companyLogo ?? (d.companyLogoUrl ? await loadImageAsDataUrl(d.companyLogoUrl) : null);
     if (img) {
       const maxW = 150;
       const maxH = 90;

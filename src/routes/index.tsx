@@ -47,7 +47,7 @@ export const Route = createFileRoute("/")({
           name: "IngreSaaS",
           url: "https://ingresaas.net",
           logo: "https://ingresaas.net/favicon.ico",
-          email: "info@balanceactivo.net",
+          email: "info@ingresaas.net",
           areaServed: "DO",
         }),
       },
@@ -336,8 +336,8 @@ function Index() {
           </div>
           <div>
             <div className="font-semibold mb-3 text-sm">Contacto</div>
-            <a href="mailto:info@balanceactivo.net" className="text-sm text-white/80 hover:text-white transition">
-              info@balanceactivo.net
+            <a href="mailto:info@ingresaas.net" className="text-sm text-white/80 hover:text-white transition">
+              info@ingresaas.net
             </a>
           </div>
           <div>

@@ -37,6 +37,8 @@ interface FacturaEmailProps {
   saldoPendiente?: string | null
   lineas?: LineaProps[]
   mensaje?: string | null
+  /** El correo lleva la factura en PDF (B-071). */
+  adjuntoPdf?: boolean
 }
 
 const FacturaEmail = ({
@@ -57,6 +59,7 @@ const FacturaEmail = ({
   saldoPendiente,
   lineas = [],
   mensaje,
+  adjuntoPdf,
 }: FacturaEmailProps) => (
   <Html lang="es" dir="ltr">
     <Head />
@@ -73,6 +76,7 @@ const FacturaEmail = ({
         <Text style={meta}>Fecha de emisión: {fechaEmision}</Text>
         {fechaVencimiento ? <Text style={meta}>Vencimiento: {fechaVencimiento}</Text> : null}
         {estado ? <Text style={meta}>Estado: {estado}</Text> : null}
+        {adjuntoPdf ? <Text style={meta}>Adjuntamos la factura en PDF.</Text> : null}
 
         <Section style={card}>
           <Text style={label}>Cliente</Text>

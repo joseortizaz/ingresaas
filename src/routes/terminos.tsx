@@ -169,10 +169,10 @@ function Terminos() {
               El cliente puede solicitar la exportación o eliminación de sus
               datos escribiendo a{" "}
               <a
-                href="mailto:info@balanceactivo.net"
+                href="mailto:info@ingresaas.net"
                 className="text-brand-blue underline decoration-brand-blue/40 hover:decoration-brand-blue"
               >
-                info@balanceactivo.net
+                info@ingresaas.net
               </a>
               .
             </p>
@@ -254,10 +254,10 @@ function Terminos() {
               <br />
               Correo:{" "}
               <a
-                href="mailto:info@balanceactivo.net"
+                href="mailto:info@ingresaas.net"
                 className="text-brand-blue underline decoration-brand-blue/40 hover:decoration-brand-blue"
               >
-                info@balanceactivo.net
+                info@ingresaas.net
               </a>
               <br />
               Web:{" "}
