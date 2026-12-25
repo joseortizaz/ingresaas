@@ -1,6 +1,5 @@
 // Hook nativo "Send Email" de Supabase Auth (S4, ADR-010). Solo infraestructura propia: en Supabase propio
 // se configura Auth → Hooks → Send Email (HTTPS) apuntando aquí, con el secreto en SEND_EMAIL_HOOK_SECRET.
-// En producción (Lovable Cloud) el hook sigue llamando a /lovable/email/auth/webhook (ADR-014).
 import { createClient } from "@supabase/supabase-js";
 import { createFileRoute } from "@tanstack/react-router";
 import { FirmaWebhookError, verificarWebhook } from "@/lib/email/firma-webhook.server";

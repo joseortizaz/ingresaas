@@ -33,7 +33,6 @@ Ninguna de estas debe commitearse — `.env` está en `.gitignore`. Usar `.env.e
 | `ERROR_WEBHOOK_URL` | **solo servidor** | Si está seteada, los errores no manejados del servidor se reportan ahí (POST JSON). Pensado para un Slack Incoming Webhook o endpoint propio |
 | `RESEND_API_KEY` / `EMAIL_FROM` / `EMAIL_UNSUBSCRIBE_BASE_URL` | **solo servidor** | Envío de correo con Resend (ADR-016) |
 | `SEND_EMAIL_HOOK_SECRET` / `RESEND_WEBHOOK_SECRET` | **solo servidor** | Firmas del hook "Send Email" de Supabase y del webhook de Resend |
-| `LOVABLE_API_KEY` / `LOVABLE_SEND_URL` | **solo servidor** | Envío por la infraestructura de Lovable si no hay `RESEND_API_KEY`. Heredado: ya no se usa; se retira en S7 |
 
 En los Workers de Cloudflare, las variables de servidor son *secrets* del Worker; las `VITE_*` y `CF_WORKER_NAME`/`CF_DOMINIOS` vienen del entorno de GitHub al construir (`.github/workflows/desplegar.yml`).
 

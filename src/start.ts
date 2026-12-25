@@ -6,7 +6,8 @@ import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
 
 const errorMiddleware = createMiddleware().server(async ({ next, request }) => {
   const url = new URL(request.url);
-  if (url.pathname.startsWith("/lovable/")) {
+  // Las rutas de correo (cola y envío) devuelven sus propios errores JSON; /lovable/ es temporal (S7).
+  if (url.pathname.startsWith("/api/email/") || url.pathname.startsWith("/lovable/")) {
     return next();
   }
   try {

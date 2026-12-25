@@ -1,6 +1,6 @@
 // Webhooks de Resend (rebotes y quejas) → lista de supresión (S4, ADR-010). Solo infraestructura propia.
 // Se configura en Resend → Webhooks con los eventos email.bounced y email.complained; el secreto de firma
-// (whsec_...) va en RESEND_WEBHOOK_SECRET. En producción sigue /lovable/email/suppression (ADR-014).
+// (whsec_...) va en RESEND_WEBHOOK_SECRET.
 import { createClient } from "@supabase/supabase-js";
 import { createFileRoute } from "@tanstack/react-router";
 import { FirmaWebhookError, verificarWebhook } from "@/lib/email/firma-webhook.server";

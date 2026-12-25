@@ -8,9 +8,7 @@ Integración HTTP/JSON para aplicaciones externas (ej. Ceapsi).
 
 | Entorno | URL |
 |---|---|
-| Producción | `https://balanceactivo.net/api/public/v1` |
-| Producción (alt) | `https://balanceactivo.lovable.app/api/public/v1` |
-| Preview | `https://project--fd5ba69f-1ae5-4505-a8fa-786750433868-dev.lovable.app/api/public/v1` |
+| Producción | `https://ingresaas.net/api/public/v1` |
 
 Todas las respuestas son JSON. CORS habilitado (`Access-Control-Allow-Origin: *`).
 

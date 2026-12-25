@@ -1,8 +1,7 @@
 // Almacenamiento de la sesión de Supabase para la construcción propia (S3, ADR-009/014).
 //
-// Sustituye a `src/integrations/supabase/previewAuthStorage.ts` (broker de sesión de la vista
-// previa de Lovable) mediante un alias en `vite.config.ts`. Fuera de esa vista previa, aquel módulo
-// ya devolvía `localStorage`, así que el comportamiento es el mismo.
+// La sesión se guarda en localStorage del navegador (en el servidor, sin almacenamiento). Sustituyó en S3
+// al intermediario de sesión de la vista previa de Lovable, retirado en S7.
 
 export interface PreviewAuthStorage {
   getItem: (key: string) => string | null | Promise<string | null>;

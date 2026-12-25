@@ -1,8 +1,7 @@
 // Verificación de firmas "Standard Webhooks" (S4, ADR-010).
 //
 // La usan el hook nativo "Send Email" de Supabase Auth (cabeceras webhook-*) y los webhooks de
-// Resend, que firma con Svix (mismo esquema, cabeceras svix-*). Sustituye a @lovable.dev/webhooks-js
-// en la infraestructura propia.
+// Resend, que firma con Svix (mismo esquema, cabeceras svix-*).
 //
 // Esquema: firma = base64(HMAC-SHA256(secreto, `${id}.${timestamp}.${cuerpo}`)); la cabecera de firma
 // lleva una o varias entradas "v1,<firma>" separadas por espacios. El secreto se entrega como

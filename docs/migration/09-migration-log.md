@@ -311,8 +311,18 @@
 - Incidencias operativas: tras un reinicio, `V:` desmontado y Docker sin verlo (`wsl --shutdown`); el usuario pegó en el chat la contraseña de la BD y la clave secreta del proyecto propio → **rotadas** antes de continuar.
 - B-049 queda resuelto en producción: el código propio ya incluía la corrección (#27). Evidencia: `.corpus/pruebas/s6-resultado.txt`.
 
+### 2026-12-25 — **S6 CERRADO (L3 aprobada por el usuario)**
+- Fase C: S6b fusionado (#45) y desplegado en `produccion` y `pruebas` desde `main` (el Worker declara `ingresaas.net` en su configuración; `humo-corte.mjs` correcto); URL de ensayo retirada de Auth; super admin con contraseña nueva y 2FA (B-049 cerrado en producción). C4 (vigilancia 48 h) en curso.
+
+### 2026-12-25 — Capa 4 · S7a Cierre de la salida de Lovable en el código (en verificación)
+- Rama `migracion/s7-cierre-lovable`. Correo: el procesador de la cola pasa a `src/lib/email/procesar-cola.server.ts` con ruta nueva `/api/email/queue/process`; `/lovable/email/queue/process` queda como **alias temporal** mientras el vault apunte a ella (se retira en S7b). `/lovable/email/transactional/send` → `/api/email/transactional/send` (cliente y e2e R2). Retiradas las rutas que solo usaba Lovable (webhook de Auth, supresiones, vistas previas). Resend es el único proveedor (sin `RESEND_API_KEY` no se envía); fuera `@lovable.dev/email-js` y `@lovable.dev/webhooks-js`.
+- Retirado el intermediario de sesión de la vista previa de Lovable (`previewAuthStorage.ts` y su alias): el cliente usa `almacenamiento-sesion.ts`. Mensajes "Connect Supabase in Lovable Cloud" sustituidos. `.lovable/` archivado en `archivo/lovable/`. `/seguridad` ya no dice que la app se publica en Lovable. `API.md`: URL de producción `ingresaas.net` (quitadas las de Lovable y el identificador del proyecto). `.env.example`, `wrangler.jsonc` (`ingresaas`), README, `infra/README.md` y `CLAUDE.md` al día.
+- Checklist de salida de la skill en `20-lovable-exit.md`.
+
+### 2026-12-25 — **S7a aprobado por el usuario (L3)**; S7b pendiente del periodo estable.
+
 ### Siguiente
-- **S6 fase C:** fusionar S6b (C1) y desplegar `produccion` y `pruebas` desde `main`; quitar la URL `workers.dev` de Auth (C2); contraseña y 2FA del super admin (C3); vigilancia 48 h (C4). Después, cierre L3 de S6 y **S7** (retirar referencias restantes y despublicar Lovable tras un periodo estable).
+- **S7a:** fusión y despliegue; después el usuario cambia `email_queue_process_url` del vault (producción y pruebas) a `https://<dominio>/api/email/queue/process`. **S7b** tras un periodo estable: retirar la ruta temporal, borrar `notify` (NS) y `_lovable-email` (TXT) del DNS y despublicar la app en Lovable. Después, **fase B** (backlog por slices, empezando por B-067, B-070 y B-071).
 - B-015, B-018/B-019 y B-041 **aplicadas en producción** (2026-12-21). B-061 también aplicada y probada en la app.
 
 ### Incertidumbres abiertas tocadas

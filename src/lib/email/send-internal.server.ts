@@ -1,7 +1,7 @@
 // Envío de correos transaccionales invocado desde el SERVIDOR (cron, jobs
 // internos) en vez de desde el navegador de un usuario autenticado.
 //
-// Deliberadamente NO reutiliza src/routes/lovable/email/transactional/send.ts
+// Deliberadamente NO reutiliza src/routes/api/email/transactional/send.ts
 // (la ruta HTTP que usa sendTransactionalEmail() desde el cliente): esa ruta
 // exige un JWT de un usuario con sesión iniciada, algo que no existe en un
 // job que corre solo, disparado por un cron. En vez de reescribir esa ruta
@@ -150,7 +150,7 @@ export async function sendTransactionalEmailInternal(
   const plainText = await render(element, { plainText: true });
   const resolvedSubject = typeof template.subject === "function" ? template.subject(templateData) : template.subject;
 
-  // 4. Encolar (el dispatcher de Lovable maneja envío/reintentos, igual que
+  // 4. Encolar (el procesador de la cola maneja envío/reintentos, igual que
   // para los correos disparados desde el cliente)
   await supabaseAdmin.from("email_send_log").insert({
     message_id: messageId,

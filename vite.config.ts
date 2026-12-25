@@ -1,9 +1,6 @@
-// Configuración de Vite de IngreSaaS, sin @lovable.dev/vite-tanstack-config (S3, ADR-009; única desde el corte, S6).
-//
-// Reproduce lo que el paquete de Lovable hace fuera de su entorno: Tailwind, alias de rutas,
-// TanStack Start (con protección de importaciones), Nitro con el preset cloudflare-module, React,
-// variables VITE_*, lightningcss, alias "@" y deduplicación de React. Sin componentTagger ni los
-// complementos de diagnóstico del editor de Lovable.
+// Configuración de Vite de IngreSaaS (S3, ADR-009): Tailwind, alias de rutas, TanStack Start (con protección
+// de importaciones), Nitro con el preset cloudflare-module, React, variables VITE_*, lightningcss, alias "@"
+// y deduplicación de React.
 //
 // Sin claves de respaldo: las variables VITE_SUPABASE_* son obligatorias y vienen del entorno de cada
 // despliegue (pruebas / producción) o de un .env local que no se versiona.
@@ -38,14 +35,7 @@ export default defineConfig(({ command, mode }) => {
     define,
     css: { transformer: "lightningcss" },
     resolve: {
-      alias: [
-        // Sustituye el broker de sesión de la vista previa de Lovable (ver src/lib/almacenamiento-sesion.ts).
-        {
-          find: /^\.\/previewAuthStorage$/,
-          replacement: `${raiz}src/lib/almacenamiento-sesion.ts`,
-        },
-        { find: "@", replacement: `${raiz}src` },
-      ],
+      alias: [{ find: "@", replacement: `${raiz}src` }],
       dedupe: [
         "react",
         "react-dom",

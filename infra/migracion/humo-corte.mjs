@@ -24,6 +24,8 @@ const api = await pedir("/api/public/v1/me");
 ver(api.status === 401, `API pública sin clave → 401 (${api.status})`);
 const hook = await pedir("/api/auth/email-hook", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
 if (propio) ver(hook.status === 401, `hook de correo de Auth sin firma → 401 (${hook.status}; 500 = falta SEND_EMAIL_HOOK_SECRET)`);
+const cola = await pedir("/api/email/queue/process", { method: "POST" });
+if (propio) ver(cola.status === 401 || cola.status === 404, `procesador de la cola sin clave → 401 (${cola.status}; 404 = versión anterior a S7)`);
 const del = await pedir("/api/public/v1/deliver", { method: "POST" });
 if (propio) ver(del.status === 401, `despacho de webhooks sin secreto → 401 (${del.status}; 500 = falta WEBHOOK_DISPATCH_SECRET)`);
 

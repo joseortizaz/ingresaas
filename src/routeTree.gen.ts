@@ -61,20 +61,17 @@ import { Route as AuthenticatedSuperadminSuscripcionesRouteImport } from './rout
 import { Route as ApiAuthEmailHookRouteImport } from './routes/api/auth/email-hook'
 import { Route as ApiEmailResendWebhookRouteImport } from './routes/api/email/resend-webhook'
 import { Route as ApiInternalEcfCertificadoRouteImport } from './routes/api/internal/ecf-certificado'
-import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
 import { Route as AuthenticatedNominaPeriodosIndexRouteImport } from './routes/_authenticated/nomina.periodos.index'
 import { Route as AuthenticatedNominaPeriodosIdRouteImport } from './routes/_authenticated/nomina.periodos.$id'
 import { Route as AuthenticatedNominaPeriodosNuevaRouteImport } from './routes/_authenticated/nomina.periodos.nueva'
+import { Route as ApiEmailQueueProcessRouteImport } from './routes/api/email/queue/process'
+import { Route as ApiEmailTransactionalSendRouteImport } from './routes/api/email/transactional/send'
 import { Route as ApiPublicV1ClientesRouteImport } from './routes/api/public/v1/clientes'
 import { Route as ApiPublicV1CobrosRouteImport } from './routes/api/public/v1/cobros'
 import { Route as ApiPublicV1DeliverRouteImport } from './routes/api/public/v1/deliver'
 import { Route as ApiPublicV1FacturasRouteImport } from './routes/api/public/v1/facturas'
 import { Route as ApiPublicV1MeRouteImport } from './routes/api/public/v1/me'
-import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
-import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
-import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
-import { Route as LovableEmailTransactionalSendRouteImport } from './routes/lovable/email/transactional/send'
 import { Route as ApiPublicV1ClientesIdRouteImport } from './routes/api/public/v1/clientes.$id'
 import { Route as ApiPublicV1FacturasIdRouteImport } from './routes/api/public/v1/facturas.$id'
 
@@ -362,11 +359,6 @@ const ApiInternalEcfCertificadoRoute =
     path: '/api/internal/ecf-certificado',
     getParentRoute: () => rootRouteImport,
   } as any)
-const LovableEmailSuppressionRoute = LovableEmailSuppressionRouteImport.update({
-  id: '/lovable/email/suppression',
-  path: '/lovable/email/suppression',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AuthenticatedNominaPeriodosIndexRoute =
   AuthenticatedNominaPeriodosIndexRouteImport.update({
     id: '/nomina/periodos/',
@@ -384,6 +376,17 @@ const AuthenticatedNominaPeriodosNuevaRoute =
     id: '/nomina/periodos/nueva',
     path: '/nomina/periodos/nueva',
     getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const ApiEmailQueueProcessRoute = ApiEmailQueueProcessRouteImport.update({
+  id: '/api/email/queue/process',
+  path: '/api/email/queue/process',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiEmailTransactionalSendRoute =
+  ApiEmailTransactionalSendRouteImport.update({
+    id: '/api/email/transactional/send',
+    path: '/api/email/transactional/send',
+    getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicV1ClientesRoute = ApiPublicV1ClientesRouteImport.update({
   id: '/api/public/v1/clientes',
@@ -410,32 +413,10 @@ const ApiPublicV1MeRoute = ApiPublicV1MeRouteImport.update({
   path: '/api/public/v1/me',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
-  id: '/lovable/email/auth/preview',
-  path: '/lovable/email/auth/preview',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LovableEmailAuthWebhookRoute = LovableEmailAuthWebhookRouteImport.update({
-  id: '/lovable/email/auth/webhook',
-  path: '/lovable/email/auth/webhook',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const LovableEmailQueueProcessRoute =
   LovableEmailQueueProcessRouteImport.update({
     id: '/lovable/email/queue/process',
     path: '/lovable/email/queue/process',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const LovableEmailTransactionalPreviewRoute =
-  LovableEmailTransactionalPreviewRouteImport.update({
-    id: '/lovable/email/transactional/preview',
-    path: '/lovable/email/transactional/preview',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const LovableEmailTransactionalSendRoute =
-  LovableEmailTransactionalSendRouteImport.update({
-    id: '/lovable/email/transactional/send',
-    path: '/lovable/email/transactional/send',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicV1ClientesIdRoute = ApiPublicV1ClientesIdRouteImport.update({
@@ -497,23 +478,20 @@ export interface FileRoutesByFullPath {
   '/api/auth/email-hook': typeof ApiAuthEmailHookRoute
   '/api/email/resend-webhook': typeof ApiEmailResendWebhookRoute
   '/api/internal/ecf-certificado': typeof ApiInternalEcfCertificadoRoute
-  '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/conduces/': typeof AuthenticatedConducesIndexRoute
   '/cotizaciones/': typeof AuthenticatedCotizacionesIndexRoute
   '/facturas/': typeof AuthenticatedFacturasIndexRoute
   '/nomina/': typeof AuthenticatedNominaIndexRoute
   '/nomina/periodos/$id': typeof AuthenticatedNominaPeriodosIdRoute
   '/nomina/periodos/nueva': typeof AuthenticatedNominaPeriodosNuevaRoute
+  '/api/email/queue/process': typeof ApiEmailQueueProcessRoute
+  '/api/email/transactional/send': typeof ApiEmailTransactionalSendRoute
   '/api/public/v1/clientes': typeof ApiPublicV1ClientesRouteWithChildren
   '/api/public/v1/cobros': typeof ApiPublicV1CobrosRoute
   '/api/public/v1/deliver': typeof ApiPublicV1DeliverRoute
   '/api/public/v1/facturas': typeof ApiPublicV1FacturasRouteWithChildren
   '/api/public/v1/me': typeof ApiPublicV1MeRoute
-  '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
-  '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
-  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
-  '/lovable/email/transactional/send': typeof LovableEmailTransactionalSendRoute
   '/nomina/periodos/': typeof AuthenticatedNominaPeriodosIndexRoute
   '/api/public/v1/clientes/$id': typeof ApiPublicV1ClientesIdRoute
   '/api/public/v1/facturas/$id': typeof ApiPublicV1FacturasIdRoute
@@ -566,23 +544,20 @@ export interface FileRoutesByTo {
   '/api/auth/email-hook': typeof ApiAuthEmailHookRoute
   '/api/email/resend-webhook': typeof ApiEmailResendWebhookRoute
   '/api/internal/ecf-certificado': typeof ApiInternalEcfCertificadoRoute
-  '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/conduces': typeof AuthenticatedConducesIndexRoute
   '/cotizaciones': typeof AuthenticatedCotizacionesIndexRoute
   '/facturas': typeof AuthenticatedFacturasIndexRoute
   '/nomina': typeof AuthenticatedNominaIndexRoute
   '/nomina/periodos/$id': typeof AuthenticatedNominaPeriodosIdRoute
   '/nomina/periodos/nueva': typeof AuthenticatedNominaPeriodosNuevaRoute
+  '/api/email/queue/process': typeof ApiEmailQueueProcessRoute
+  '/api/email/transactional/send': typeof ApiEmailTransactionalSendRoute
   '/api/public/v1/clientes': typeof ApiPublicV1ClientesRouteWithChildren
   '/api/public/v1/cobros': typeof ApiPublicV1CobrosRoute
   '/api/public/v1/deliver': typeof ApiPublicV1DeliverRoute
   '/api/public/v1/facturas': typeof ApiPublicV1FacturasRouteWithChildren
   '/api/public/v1/me': typeof ApiPublicV1MeRoute
-  '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
-  '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
-  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
-  '/lovable/email/transactional/send': typeof LovableEmailTransactionalSendRoute
   '/nomina/periodos': typeof AuthenticatedNominaPeriodosIndexRoute
   '/api/public/v1/clientes/$id': typeof ApiPublicV1ClientesIdRoute
   '/api/public/v1/facturas/$id': typeof ApiPublicV1FacturasIdRoute
@@ -637,23 +612,20 @@ export interface FileRoutesById {
   '/api/auth/email-hook': typeof ApiAuthEmailHookRoute
   '/api/email/resend-webhook': typeof ApiEmailResendWebhookRoute
   '/api/internal/ecf-certificado': typeof ApiInternalEcfCertificadoRoute
-  '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/_authenticated/conduces/': typeof AuthenticatedConducesIndexRoute
   '/_authenticated/cotizaciones/': typeof AuthenticatedCotizacionesIndexRoute
   '/_authenticated/facturas/': typeof AuthenticatedFacturasIndexRoute
   '/_authenticated/nomina/': typeof AuthenticatedNominaIndexRoute
   '/_authenticated/nomina/periodos/$id': typeof AuthenticatedNominaPeriodosIdRoute
   '/_authenticated/nomina/periodos/nueva': typeof AuthenticatedNominaPeriodosNuevaRoute
+  '/api/email/queue/process': typeof ApiEmailQueueProcessRoute
+  '/api/email/transactional/send': typeof ApiEmailTransactionalSendRoute
   '/api/public/v1/clientes': typeof ApiPublicV1ClientesRouteWithChildren
   '/api/public/v1/cobros': typeof ApiPublicV1CobrosRoute
   '/api/public/v1/deliver': typeof ApiPublicV1DeliverRoute
   '/api/public/v1/facturas': typeof ApiPublicV1FacturasRouteWithChildren
   '/api/public/v1/me': typeof ApiPublicV1MeRoute
-  '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
-  '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
-  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
-  '/lovable/email/transactional/send': typeof LovableEmailTransactionalSendRoute
   '/_authenticated/nomina/periodos/': typeof AuthenticatedNominaPeriodosIndexRoute
   '/api/public/v1/clientes/$id': typeof ApiPublicV1ClientesIdRoute
   '/api/public/v1/facturas/$id': typeof ApiPublicV1FacturasIdRoute
@@ -708,23 +680,20 @@ export interface FileRouteTypes {
     | '/api/auth/email-hook'
     | '/api/email/resend-webhook'
     | '/api/internal/ecf-certificado'
-    | '/lovable/email/suppression'
     | '/conduces/'
     | '/cotizaciones/'
     | '/facturas/'
     | '/nomina/'
     | '/nomina/periodos/$id'
     | '/nomina/periodos/nueva'
+    | '/api/email/queue/process'
+    | '/api/email/transactional/send'
     | '/api/public/v1/clientes'
     | '/api/public/v1/cobros'
     | '/api/public/v1/deliver'
     | '/api/public/v1/facturas'
     | '/api/public/v1/me'
-    | '/lovable/email/auth/preview'
-    | '/lovable/email/auth/webhook'
     | '/lovable/email/queue/process'
-    | '/lovable/email/transactional/preview'
-    | '/lovable/email/transactional/send'
     | '/nomina/periodos/'
     | '/api/public/v1/clientes/$id'
     | '/api/public/v1/facturas/$id'
@@ -777,23 +746,20 @@ export interface FileRouteTypes {
     | '/api/auth/email-hook'
     | '/api/email/resend-webhook'
     | '/api/internal/ecf-certificado'
-    | '/lovable/email/suppression'
     | '/conduces'
     | '/cotizaciones'
     | '/facturas'
     | '/nomina'
     | '/nomina/periodos/$id'
     | '/nomina/periodos/nueva'
+    | '/api/email/queue/process'
+    | '/api/email/transactional/send'
     | '/api/public/v1/clientes'
     | '/api/public/v1/cobros'
     | '/api/public/v1/deliver'
     | '/api/public/v1/facturas'
     | '/api/public/v1/me'
-    | '/lovable/email/auth/preview'
-    | '/lovable/email/auth/webhook'
     | '/lovable/email/queue/process'
-    | '/lovable/email/transactional/preview'
-    | '/lovable/email/transactional/send'
     | '/nomina/periodos'
     | '/api/public/v1/clientes/$id'
     | '/api/public/v1/facturas/$id'
@@ -847,23 +813,20 @@ export interface FileRouteTypes {
     | '/api/auth/email-hook'
     | '/api/email/resend-webhook'
     | '/api/internal/ecf-certificado'
-    | '/lovable/email/suppression'
     | '/_authenticated/conduces/'
     | '/_authenticated/cotizaciones/'
     | '/_authenticated/facturas/'
     | '/_authenticated/nomina/'
     | '/_authenticated/nomina/periodos/$id'
     | '/_authenticated/nomina/periodos/nueva'
+    | '/api/email/queue/process'
+    | '/api/email/transactional/send'
     | '/api/public/v1/clientes'
     | '/api/public/v1/cobros'
     | '/api/public/v1/deliver'
     | '/api/public/v1/facturas'
     | '/api/public/v1/me'
-    | '/lovable/email/auth/preview'
-    | '/lovable/email/auth/webhook'
     | '/lovable/email/queue/process'
-    | '/lovable/email/transactional/preview'
-    | '/lovable/email/transactional/send'
     | '/_authenticated/nomina/periodos/'
     | '/api/public/v1/clientes/$id'
     | '/api/public/v1/facturas/$id'
@@ -884,17 +847,14 @@ export interface RootRouteChildren {
   ApiAuthEmailHookRoute: typeof ApiAuthEmailHookRoute
   ApiEmailResendWebhookRoute: typeof ApiEmailResendWebhookRoute
   ApiInternalEcfCertificadoRoute: typeof ApiInternalEcfCertificadoRoute
-  LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
+  ApiEmailQueueProcessRoute: typeof ApiEmailQueueProcessRoute
+  ApiEmailTransactionalSendRoute: typeof ApiEmailTransactionalSendRoute
   ApiPublicV1ClientesRoute: typeof ApiPublicV1ClientesRouteWithChildren
   ApiPublicV1CobrosRoute: typeof ApiPublicV1CobrosRoute
   ApiPublicV1DeliverRoute: typeof ApiPublicV1DeliverRoute
   ApiPublicV1FacturasRoute: typeof ApiPublicV1FacturasRouteWithChildren
   ApiPublicV1MeRoute: typeof ApiPublicV1MeRoute
-  LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
-  LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
   LovableEmailQueueProcessRoute: typeof LovableEmailQueueProcessRoute
-  LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
-  LovableEmailTransactionalSendRoute: typeof LovableEmailTransactionalSendRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1263,13 +1223,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiInternalEcfCertificadoRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/lovable/email/suppression': {
-      id: '/lovable/email/suppression'
-      path: '/lovable/email/suppression'
-      fullPath: '/lovable/email/suppression'
-      preLoaderRoute: typeof LovableEmailSuppressionRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/_authenticated/nomina/periodos/': {
       id: '/_authenticated/nomina/periodos/'
       path: '/nomina/periodos'
@@ -1290,6 +1243,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/nomina/periodos/nueva'
       preLoaderRoute: typeof AuthenticatedNominaPeriodosNuevaRouteImport
       parentRoute: typeof AuthenticatedRoute
+    }
+    '/api/email/queue/process': {
+      id: '/api/email/queue/process'
+      path: '/api/email/queue/process'
+      fullPath: '/api/email/queue/process'
+      preLoaderRoute: typeof ApiEmailQueueProcessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/email/transactional/send': {
+      id: '/api/email/transactional/send'
+      path: '/api/email/transactional/send'
+      fullPath: '/api/email/transactional/send'
+      preLoaderRoute: typeof ApiEmailTransactionalSendRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/public/v1/clientes': {
       id: '/api/public/v1/clientes'
@@ -1326,39 +1293,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicV1MeRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/lovable/email/auth/preview': {
-      id: '/lovable/email/auth/preview'
-      path: '/lovable/email/auth/preview'
-      fullPath: '/lovable/email/auth/preview'
-      preLoaderRoute: typeof LovableEmailAuthPreviewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/lovable/email/auth/webhook': {
-      id: '/lovable/email/auth/webhook'
-      path: '/lovable/email/auth/webhook'
-      fullPath: '/lovable/email/auth/webhook'
-      preLoaderRoute: typeof LovableEmailAuthWebhookRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/lovable/email/queue/process': {
       id: '/lovable/email/queue/process'
       path: '/lovable/email/queue/process'
       fullPath: '/lovable/email/queue/process'
       preLoaderRoute: typeof LovableEmailQueueProcessRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/lovable/email/transactional/preview': {
-      id: '/lovable/email/transactional/preview'
-      path: '/lovable/email/transactional/preview'
-      fullPath: '/lovable/email/transactional/preview'
-      preLoaderRoute: typeof LovableEmailTransactionalPreviewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/lovable/email/transactional/send': {
-      id: '/lovable/email/transactional/send'
-      path: '/lovable/email/transactional/send'
-      fullPath: '/lovable/email/transactional/send'
-      preLoaderRoute: typeof LovableEmailTransactionalSendRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/v1/clientes/$id': {
@@ -1517,17 +1456,14 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAuthEmailHookRoute: ApiAuthEmailHookRoute,
   ApiEmailResendWebhookRoute: ApiEmailResendWebhookRoute,
   ApiInternalEcfCertificadoRoute: ApiInternalEcfCertificadoRoute,
-  LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
+  ApiEmailQueueProcessRoute: ApiEmailQueueProcessRoute,
+  ApiEmailTransactionalSendRoute: ApiEmailTransactionalSendRoute,
   ApiPublicV1ClientesRoute: ApiPublicV1ClientesRouteWithChildren,
   ApiPublicV1CobrosRoute: ApiPublicV1CobrosRoute,
   ApiPublicV1DeliverRoute: ApiPublicV1DeliverRoute,
   ApiPublicV1FacturasRoute: ApiPublicV1FacturasRouteWithChildren,
   ApiPublicV1MeRoute: ApiPublicV1MeRoute,
-  LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
-  LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
   LovableEmailQueueProcessRoute: LovableEmailQueueProcessRoute,
-  LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
-  LovableEmailTransactionalSendRoute: LovableEmailTransactionalSendRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
