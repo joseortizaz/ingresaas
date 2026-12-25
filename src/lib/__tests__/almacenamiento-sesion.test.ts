@@ -13,7 +13,7 @@ describe("brokeredPreviewStorage (construcción propia)", () => {
     expect(brokeredPreviewStorage()).toBeUndefined();
   });
 
-  it("en el navegador devuelve localStorage, como el original fuera de la vista previa de Lovable", () => {
+  it("en el navegador devuelve localStorage, como el original", () => {
     const almacen = new Map<string, string>();
     const fake = {
       getItem: (k: string) => almacen.get(k) ?? null,

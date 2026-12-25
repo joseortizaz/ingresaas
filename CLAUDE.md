@@ -21,12 +21,14 @@ Este proyecto está en **migración** con la skill `app-migration-and-reconstruc
 - `.env`: no mostrar ni copiar valores; solo nombres (ver `docs/migration/07-integrations.md`).
 - Conexión y transferencia con **Academia Ceapsi**: pendientes y fuera de la réplica
   (`docs/migration/21-shared-data.md`, backlog B-001). No implementar sin un slice aprobado.
-- **Edición en Lovable congelada** (ADR-001 en `docs/migration/10-decisions.md`). Al iniciar cada sesión,
-  comprobar que no hay commits nuevos del bot en `main` desde `9cfa3c4`.
-- Objetivo: independencia total de Lovable (`docs/migration/20-lovable-exit.md`).
-- Hasta cerrar la Capa 1 con aprobación: no modificar código, configuración ni base de datos.
+- **Producción salió de Lovable el 2026-12-25** (corte S6): `ingresaas.net` lo sirven el Worker propio, el
+  Supabase propio y Resend. No editar en Lovable (ADR-001); hasta despublicarlo (S7b), comprobar al iniciar cada
+  sesión que no hay commits nuevos del bot en `main` desde `9cfa3c4`. Estado: `docs/migration/20-lovable-exit.md`.
+- El proyecto propio de producción tiene **datos reales**: nada de consultas que lean filas; solo recuentos y
+  estructura, y siempre las ejecuta el usuario. Recordarle que nunca pegue claves en el chat.
 - Responder al usuario en español.
 
 ## Proyecto
-- Stack: TanStack Start + React 19 en Cloudflare Workers; Supabase en Lovable Cloud (destino: cuenta Supabase propia); bun.
+- Stack: TanStack Start + React 19 en Cloudflare Workers (`ingresaas-produccion`, `ingresaas-pruebas`); Supabase propio
+  (`infra/`); correo con Resend; bun. Guía del corte y operación: `docs/migration/22-guia-corte.md`.
 - Comandos: ver `README.md`.

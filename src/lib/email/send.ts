@@ -9,7 +9,7 @@ export interface SendTransactionalEmailParams {
 
 export async function sendTransactionalEmail(params: SendTransactionalEmailParams) {
   const { data: { session } } = await supabase.auth.getSession();
-  const res = await fetch("/lovable/email/transactional/send", {
+  const res = await fetch("/api/email/transactional/send", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

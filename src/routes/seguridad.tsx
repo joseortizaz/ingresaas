@@ -125,8 +125,8 @@ function Seguridad() {
               petición se evalúe contra el usuario autenticado y su empresa.
             </p>
             <p>
-              La aplicación se publica a través de la plataforma de Lovable,
-              servida sobre HTTPS.
+              La aplicación se publica en Cloudflare Workers y se sirve
+              siempre sobre HTTPS.
             </p>
           </Section>
 

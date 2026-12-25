@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FirmaWebhookError, firmar, verificarWebhook } from "../email/firma-webhook.server";
-import { ErrorEnvioCorreo, enviarCorreo, peticionResend, proveedorActivo } from "../email/proveedor.server";
+import { ErrorEnvioCorreo, enviarCorreo, peticionResend } from "../email/proveedor.server";
 import { correosDelHook, urlVerificacion } from "../email/correo-auth.server";
 import { supresionDeEventoResend } from "../email/supresion.server";
 
@@ -37,9 +37,11 @@ describe("proveedor de correo", () => {
   afterEach(() => vi.unstubAllGlobals());
   const msg = { to: "a@ingresaas-sintetico.test", from: "balanceactivo <noreply@ingresaas.net>", subject: "S", html: "<p>h</p>", text: "h", message_id: "m-1", unsubscribe_token: "tok 1" };
 
-  it("elige Resend solo si hay RESEND_API_KEY (producción en Lovable no cambia)", () => {
-    expect(proveedorActivo({})).toBe("lovable");
-    expect(proveedorActivo({ RESEND_API_KEY: "re_x" })).toBe("resend");
+  it("sin RESEND_API_KEY no envía (Resend es el único proveedor desde S7)", async () => {
+    const f = vi.fn();
+    vi.stubGlobal("fetch", f);
+    await expect(enviarCorreo(msg, {})).rejects.toMatchObject({ status: 500 });
+    expect(f).not.toHaveBeenCalled();
   });
   it("arma la petición a Resend con remitente propio, baja en un clic, etiqueta e idempotencia", () => {
     const { url, init } = peticionResend(msg, { RESEND_API_KEY: "re_x", EMAIL_FROM: "IngreSaaS <noreply@ingresaas.net>" });

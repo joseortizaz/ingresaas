@@ -1,8 +1,7 @@
 // Correos de autenticación para el hook nativo "Send Email" de Supabase Auth (S4, ADR-010).
 //
-// Reproduce lo que hace src/routes/lovable/email/auth/webhook.ts (mismas plantillas, asuntos, remitente y
-// cola auth_emails), pero a partir del formato nativo del hook de Supabase en vez del de Lovable.
-// La ruta de Lovable sigue intacta para producción hasta el corte (ADR-014).
+// Renderiza las plantillas de autenticación y las encola en auth_emails a partir del hook nativo "Send Email"
+// de Supabase (S4). Mismas plantillas, asuntos y remitente que el original (réplica).
 
 import * as React from "react";
 import { render } from "@react-email/components";
@@ -14,7 +13,7 @@ import { RecoveryEmail } from "@/lib/email-templates/recovery";
 import { EmailChangeEmail } from "@/lib/email-templates/email-change";
 import { ReauthenticationEmail } from "@/lib/email-templates/reauthentication";
 
-// Igual que en la ruta de Lovable (réplica).
+// Igual que en el original (réplica).
 export const ASUNTOS: Record<string, string> = {
   signup: "Confirm your email",
   invite: "You've been invited",
@@ -105,7 +104,7 @@ export function correosDelHook(carga: CargaHookEnvio, supabaseUrl: string): Corr
   return [uno(para, d.token_hash, d.token)];
 }
 
-/** Renderiza y encola un correo de autenticación (mismo formato que la ruta de Lovable). */
+/** Renderiza y encola un correo de autenticación (mismo formato que el original). */
 export async function encolarCorreoAuth(supabase: SupabaseClient<any, any>, c: CorreoAuth, runId: string): Promise<void> {
   const elemento = React.createElement(PLANTILLAS[c.tipo], c.props);
   const html = await render(elemento);

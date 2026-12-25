@@ -1,10 +1,6 @@
 // Envío de un correo ya renderizado de la cola (S4, ADR-010).
 //
-// Si el Worker tiene RESEND_API_KEY, envía por la API de Resend (infraestructura propia).
-// Si no, sigue enviando por la API de Lovable exactamente como antes: así `main` se puede seguir
-// publicando desde Lovable sin cambiar el comportamiento de producción (ADR-014).
-
-import { sendLovableEmail } from "@lovable.dev/email-js";
+// Envía por la API de Resend (ADR-016). Desde S7 es el único proveedor: sin RESEND_API_KEY no se envía.
 
 /** Mensaje tal como lo guardan en la cola auth_emails / transactional_emails. */
 export interface CorreoEnCola {
@@ -22,7 +18,7 @@ export interface CorreoEnCola {
   unsubscribe_token?: string;
 }
 
-/** Error con la misma forma que EmailAPIError de Lovable (status, retryAfterSeconds) para el procesador. */
+/** Error con estado HTTP y espera sugerida (status, retryAfterSeconds) que interpreta el procesador de la cola. */
 export class ErrorEnvioCorreo extends Error {
   constructor(
     public readonly status: number,
@@ -34,11 +30,6 @@ export class ErrorEnvioCorreo extends Error {
   }
 }
 
-export type Proveedor = "resend" | "lovable";
-
-export function proveedorActivo(env: Record<string, string | undefined> = process.env): Proveedor {
-  return env.RESEND_API_KEY ? "resend" : "lovable";
-}
 
 /** Construye la petición a Resend. Exportada para las pruebas. */
 export function peticionResend(m: CorreoEnCola, env: Record<string, string | undefined> = process.env) {
@@ -87,22 +78,6 @@ export async function enviarCorreo(
   m: CorreoEnCola,
   env: Record<string, string | undefined> = process.env,
 ): Promise<void> {
-  if (proveedorActivo(env) === "resend") return enviarPorResend(m, env);
-  await sendLovableEmail(
-    {
-      run_id: m.run_id,
-      to: m.to,
-      from: m.from,
-      sender_domain: m.sender_domain,
-      subject: m.subject,
-      html: m.html,
-      text: m.text,
-      purpose: m.purpose,
-      label: m.label,
-      idempotency_key: m.idempotency_key,
-      unsubscribe_token: m.unsubscribe_token,
-      message_id: m.message_id,
-    } as Parameters<typeof sendLovableEmail>[0],
-    { apiKey: env.LOVABLE_API_KEY as string, sendUrl: env.LOVABLE_SEND_URL },
-  );
+  if (!env.RESEND_API_KEY) throw new ErrorEnvioCorreo(500, "Falta RESEND_API_KEY en el Worker", null);
+  return enviarPorResend(m, env);
 }

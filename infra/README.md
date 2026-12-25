@@ -1,4 +1,4 @@
-# infra/ — Supabase propio de IngreSaaS (migración fuera de Lovable)
+# infra/ — Supabase de IngreSaaS
 
 **Único proyecto de Supabase del repositorio** desde el corte (S6, ADR-015). Nació separado de `supabase/`
 (el de Lovable Cloud, hoy archivado en `archivo/supabase-lovable/`) para que Lovable no viera estas migraciones.
@@ -23,14 +23,14 @@ Nunca cargar datos reales aquí.
 
 ## Secretos del vault que espera la base (los crea el usuario en cada entorno)
 - `email_queue_service_role_key` — clave de servicio que usa la cola de correo para llamar al procesador.
-- `email_queue_process_url` — URL del procesador de la cola (antes, fija al proyecto de Lovable). Sin ella, la
+- `email_queue_process_url` — URL del procesador de la cola (`https://<dominio>/api/email/queue/process`). Sin ella, la
   cola no envía nada.
 - `webhook_dispatch_url` — URL de `POST /api/public/v1/deliver` del Worker de ese entorno (trabajo
   `despachar-webhooks`, cada minuto). Sin ella, no envía nada.
 - `webhook_dispatch_secret` — mismo valor que `WEBHOOK_DISPATCH_SECRET` del Worker (header `x-dispatch-secret`).
 
 ## Secretos del Worker para el correo propio (S4, ADR-016)
-- `RESEND_API_KEY` — activa el envío por Resend (sin ella, el procesador usa Lovable como en producción).
+- `RESEND_API_KEY` — clave de envío de Resend (único proveedor; sin ella no se envía correo).
 - `EMAIL_FROM` — remitente, p. ej. `IngreSaaS <noreply@ingresaas.net>` (dominio verificado en Resend).
 - `SEND_EMAIL_HOOK_SECRET` — secreto del hook "Send Email" de Supabase Auth (`v1,whsec_...`), que apunta a `/api/auth/email-hook`.
 - `RESEND_WEBHOOK_SECRET` — secreto de firma del webhook de Resend (`whsec_...`), que apunta a `/api/email/resend-webhook`.

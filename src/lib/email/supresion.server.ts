@@ -1,4 +1,4 @@
-// Supresiones por rebote o queja (S4, ADR-010). Misma escritura que src/routes/lovable/email/suppression.ts
+// Supresiones por rebote o queja (S4, ADR-010), con la misma escritura que el original
 // (suppressed_emails + email_send_log), pero a partir de los eventos de webhook de Resend.
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -13,7 +13,7 @@ export interface Supresion {
 
 /**
  * Traduce un evento de Resend. Devuelve null si no suprime: otros eventos, o rebotes transitorios
- * (la ruta de Lovable solo recibía rebotes permanentes: "Permanent bounce").
+ * (el original solo recibía rebotes permanentes: "Permanent bounce").
  */
 export function supresionDeEventoResend(evento: any): Supresion[] | null {
   const tipo = evento?.type;

@@ -435,7 +435,7 @@ if (COMPLETO) {
     await fila.getByRole("button", { name: /PDF/ }).click(); const d = await dl;
     await fila.getByRole("button", { name: /Email/ }).click();
     const dlg = page.getByRole("dialog"); await dlg.locator('input[type="email"]').fill("destino.r2@ingresaas-sintetico.test");
-    const rs = page.waitForResponse((r) => r.url().includes("/lovable/email/transactional/send"));
+    const rs = page.waitForResponse((r) => r.url().includes("/api/email/transactional/send"));
     await dlg.getByRole("button").filter({ hasText: /Enviar/ }).last().click(); const s = await rs; const body = await s.json().catch(() => ({}));
     const t = await esperarToast(page, "Factura enviada por correo").catch(() => false);
     const log = await db(`email_send_log?select=status&template_name=eq.factura&recipient_email=eq.destino.r2@ingresaas-sintetico.test`);

@@ -49,7 +49,19 @@ Qué funcionalidades del inventario dejan de funcionar si se quita cada dependen
 
 ## Salida (se verifica tras el corte)
 
-Sin iniciar. Ver la checklist de la skill.
+Checklist de la skill (`lovable-exit-checklist.md`), estado a 2026-12-25:
+
+| Punto | Estado | Evidencia |
+|---|---|---|
+| Instalación y construcción limpias sin Lovable | ✅ | S6b: lockfile con el registro público de npm (instalación con caché vacía), configuración propia; CI y despliegues desde GitHub |
+| Búsqueda de "lovable" solo en documentación histórica | ⏳ S7a / S7b | S7a deja solo: scripts de migración y migraciones ya aplicadas (historia), `archivo/`, y la ruta temporal `/lovable/email/queue/process` (se retira en S7b) |
+| Datos, usuarios y archivos movidos; conteos comparados por el usuario | ✅ | S5 y S6 B3: 0 diferencias |
+| Inicio de sesión de los usuarios existentes | ✅ | Contraseña y 2FA conservadas (aal2) |
+| Secretos recreados por el usuario en los servicios nuevos | ✅ | Worker, vault, Resend, GitHub; claves expuestas en el chat rotadas |
+| Dominio, correo, redirecciones y webhooks al sistema nuevo | ✅ / ⏳ | `ingresaas.net`, `www`, Resend y webhook ✅; vault de la cola a `/api/email/queue/process` y retirada de `notify` / `_lovable-email` en S7b |
+| App despublicada en Lovable y flujos principales funcionando | ⏳ S7b | Tras un periodo estable |
+
+Antes de borrar la cuenta de Lovable (usuario): todos los proyectos listados y migrados o descartados; exportaciones guardadas (`V:\migracion\`); repositorio en la cuenta propia de GitHub; ningún dominio, correo o backend dependiente; periodo estable de uso real.
 
 ## Plan de salida (Capa 3, 2026-12-21)
 
