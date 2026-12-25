@@ -5,7 +5,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { TEMPLATES } from '@/lib/email-templates/registry'
 
 // Configuration baked in at scaffold time
-const SITE_NAME = "balanceactivo"
+const SITE_NAME = "IngreSaaS"
 // SENDER_DOMAIN: dato heredado que viaja en el mensaje de la cola; con Resend no se usa (el remitente lo fija EMAIL_FROM).
 const SENDER_DOMAIN = "notify.ingresaas.net"
 // FROM_DOMAIN is the domain shown in the From: header (e.g., "example.com").

@@ -321,6 +321,14 @@
 
 ### 2026-12-25 — **S7a aprobado por el usuario (L3)**; S7b pendiente del periodo estable.
 
+### 2026-12-25 — Fase B · M1 Correos de autenticación en español (B-070, en verificación)
+- Rama `mejora/b070-correos-espanol`. Las 6 plantillas de Auth (`src/lib/email-templates/`) y sus asuntos, en español (registro de tú, como la app) y con `lang="es"`; `SITE_NAME` = **IngreSaaS** en Auth y en los correos transaccionales. `renderizarCorreoAuth` separada de `encolarCorreoAuth` para poder probarla.
+- Prueba nueva: renderiza los 6 correos y exige español, el nombre IngreSaaS y ninguna frase del original en inglés (43 pruebas en total). Construcción y tipos correctos.
+- Inventario de «balanceactivo»: la **sal criptográfica** de `ecf/crypto.server.ts` se conserva a propósito (cambiarla impediría descifrar certificados guardados). Las direcciones de contacto `info@` / `pagos@balanceactivo.net` de la web pasan a **B-072**, pendiente de confirmar con el usuario.
+- Contratos F-001, F-003 y F-008 con la sección del cambio aprobado.
+
+### 2026-12-25 — **M1 aprobado por el usuario (L3)**; comprobación final: correo de recuperación real en español tras desplegar.
+
 ### Siguiente
 - **S7a:** fusión y despliegue; después el usuario cambia `email_queue_process_url` del vault (producción y pruebas) a `https://<dominio>/api/email/queue/process`. **S7b** tras un periodo estable: retirar la ruta temporal, borrar `notify` (NS) y `_lovable-email` (TXT) del DNS y despublicar la app en Lovable. Después, **fase B** (backlog por slices, empezando por B-067, B-070 y B-071).
 - B-015, B-018/B-019 y B-041 **aplicadas en producción** (2026-12-21). B-061 también aplicada y probada en la app.

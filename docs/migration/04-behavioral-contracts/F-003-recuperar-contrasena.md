@@ -18,3 +18,6 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 - [V] Formulario "¿Olvidaste tu contraseña?" → correo (Mailpit en local) → `/reset-password` → validaciones (<8, no coinciden) → "Contraseña actualizada" → `/login` → entra con la nueva.
 - [V] En pruebas (S4) con correo real; requiere la Site URL y las URL permitidas de Supabase Auth (si no, el enlace lleva a `localhost:3000`).
 - Misma suite (`e2e/r1-acceso-empresa.mjs`) **23/23 con la construcción propia y con la de Lovable** (local) y 15/15 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r1-resultado.txt`.
+
+## Cambio aprobado B-070 (slice M1, 2026-12-25)
+- Los correos de autenticación (alta, invitación, enlace de acceso, recuperación, cambio de correo y reautenticación) pasan a **español**, con el nombre **IngreSaaS** en el texto, el asunto y el remitente. El original estaba en inglés y usaba el nombre antiguo «balanceactivo». Enlaces, caducidades y flujo, sin cambios.
