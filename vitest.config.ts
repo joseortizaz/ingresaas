@@ -1,9 +1,8 @@
 import { defineConfig } from "vitest/config";
 import path from "node:path";
 
-// Config de tests separada de vite.config.ts porque este último está
-// envuelto por @lovable.dev/vite-tanstack-config (plugins de SSR/Cloudflare
-// que no hacen falta para testear funciones puras de src/lib).
+// Config de tests separada de vite.config.ts: este último exige las variables VITE_SUPABASE_* al
+// construir y carga plugins de SSR/Cloudflare que no hacen falta para testear funciones de src/lib.
 export default defineConfig({
   resolve: {
     alias: {

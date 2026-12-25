@@ -28,10 +28,14 @@ Ninguna de estas debe commitearse — `.env` está en `.gitignore`. Usar `.env.e
 | `SUPABASE_PUBLISHABLE_KEY` / `VITE_SUPABASE_PUBLISHABLE_KEY` | cliente y servidor | Clave "anon", pública por diseño (la protección real es RLS) |
 | `SUPABASE_PROJECT_ID` / `VITE_SUPABASE_PROJECT_ID` | cliente y servidor | — |
 | `SUPABASE_SERVICE_ROLE_KEY` | **solo servidor** | Bypasea RLS. Nunca exponer al cliente, nunca loguear |
-| `WEBHOOK_DISPATCH_SECRET` | **solo servidor** | Autoriza `POST /api/public/v1/_deliver` (despacho de webhooks salientes). Generar un valor aleatorio largo, no reusar ninguna clave de Supabase |
+| `WEBHOOK_DISPATCH_SECRET` | **solo servidor** | Autoriza `POST /api/public/v1/deliver` (despacho de webhooks salientes). Generar un valor aleatorio largo, no reusar ninguna clave de Supabase |
 | `VITE_TURNSTILE_SITE_KEY` | cliente | Site key pública de Cloudflare Turnstile (captcha en login/signup). Opcional: si no está seteada, el captcha simplemente no se muestra |
 | `ERROR_WEBHOOK_URL` | **solo servidor** | Si está seteada, los errores no manejados del servidor se reportan ahí (POST JSON). Pensado para un Slack Incoming Webhook o endpoint propio |
-| `LOVABLE_API_KEY` / `LOVABLE_SEND_URL` | **solo servidor** | Envío de emails transaccionales vía la infraestructura de Lovable |
+| `RESEND_API_KEY` / `EMAIL_FROM` / `EMAIL_UNSUBSCRIBE_BASE_URL` | **solo servidor** | Envío de correo con Resend (ADR-016) |
+| `SEND_EMAIL_HOOK_SECRET` / `RESEND_WEBHOOK_SECRET` | **solo servidor** | Firmas del hook "Send Email" de Supabase y del webhook de Resend |
+| `LOVABLE_API_KEY` / `LOVABLE_SEND_URL` | **solo servidor** | Envío por la infraestructura de Lovable si no hay `RESEND_API_KEY`. Heredado: ya no se usa; se retira en S7 |
+
+En los Workers de Cloudflare, las variables de servidor son *secrets* del Worker; las `VITE_*` y `CF_WORKER_NAME`/`CF_DOMINIOS` vienen del entorno de GitHub al construir (`.github/workflows/desplegar.yml`).
 
 ## Scripts
 
@@ -43,15 +47,14 @@ Ninguna de estas debe commitearse — `.env` está en `.gitignore`. Usar `.env.e
 
 ## Base de datos y migraciones
 
-Las migraciones viven en `supabase/migrations/`, ordenadas por timestamp en el nombre del archivo. Convenciones a seguir:
+El proyecto de Supabase es `infra/supabase/` (se usa con `--workdir infra`; ver `infra/README.md`): migración base desde el esquema vivo, correcciones y pruebas de base de datos (`infra/supabase/tests/run.sh`). La carpeta `supabase/` del proyecto de Lovable Cloud quedó archivada en `archivo/supabase-lovable/` (S6) como historial; no se aplica. Las migraciones nuevas van en `infra/supabase/migrations/`. Convenciones a seguir:
 
 - **No editar ni borrar migraciones ya commiteadas a `main`.** Si ya se aplicaron a un entorno (staging/producción), Supabase las trackea por nombre de archivo en `supabase_migrations.schema_migrations`; borrarlas o renombrarlas desincroniza esa base de datos del historial del repo, aunque localmente "funcione". Un cambio de esquema siempre es una migración nueva, incluso si es solo para corregir la anterior.
 - Usar `CREATE OR REPLACE FUNCTION` para iterar sobre funciones (ya es el patrón usado en el repo) en vez de `DROP` + `CREATE`.
 - Para tablas, usar `CREATE TABLE IF NOT EXISTS` y `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` para que las migraciones sean re-ejecutables sin error.
-- Toda tabla de negocio nueva necesita: `tenant_id UUID NOT NULL REFERENCES public.tenants(id)`, `ALTER TABLE ... ENABLE ROW LEVEL SECURITY`, y políticas que filtren por `tenant_id = public.current_tenant_id()` (ver cualquier migración existente como referencia, p. ej. `20260519162019_...sql`).
+- Toda tabla de negocio nueva necesita: `tenant_id UUID NOT NULL REFERENCES public.tenants(id)`, `ALTER TABLE ... ENABLE ROW LEVEL SECURITY`, y políticas que filtren por `tenant_id = public.current_tenant_id()` (ver la migración base de `infra/supabase/migrations/` como referencia).
 - Después de una migración que cambia el esquema, regenerar `src/integrations/supabase/types.ts` (o actualizarlo a mano si no se tiene el CLI de Supabase a mano) para que `supabase.from(...)` mantenga el tipado — evitar el patrón `.from("tabla" as any)` / `(supabase as any)`, que desactiva el chequeo de TypeScript en esa llamada.
 
-Nota sobre el historial actual: hay migraciones que recrean el mismo objeto varias veces (p. ej. `email_infra` aparece 3 veces, `crear_factura` se redefinió 3 veces). Funciona porque usan `IF NOT EXISTS`/`CREATE OR REPLACE`, pero dificulta leer el estado real del esquema desde el historial. No se reescribió ese historial en este repaso porque hacerlo con seguridad requiere confirmar contra la base de datos real qué migraciones ya se aplicaron — reescribir a ciegas puede desincronizar un entorno ya desplegado. Si en algún momento quieren un "baseline" limpio, lo más seguro es: congelar el esquema actual con `supabase db dump`, y a partir de ahí empezar una carpeta de migraciones nueva, dejando las viejas como archivo histórico sin tocar.
 
 ## Tests
 

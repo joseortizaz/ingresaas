@@ -46,14 +46,6 @@ jobs:
           SUPABASE_URL: https://placeholder.supabase.co
           SUPABASE_PUBLISHABLE_KEY: placeholder
           SUPABASE_PROJECT_ID: placeholder
-
-      # Construcción sin @lovable.dev/vite-tanstack-config (S3): la que se despliega en Cloudflare propio.
-      - name: Build (configuración propia)
-        run: bunx vite build --config vite.config.propio.ts
-        env:
-          VITE_SUPABASE_URL: https://placeholder.supabase.co
-          VITE_SUPABASE_PUBLISHABLE_KEY: placeholder
-          VITE_SUPABASE_PROJECT_ID: placeholder
           CF_WORKER_NAME: ingresaas-ci
 
       # Lint informativo: hoy hay ~6 300 problemas heredados (formato de

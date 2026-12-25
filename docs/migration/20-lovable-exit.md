@@ -1,5 +1,7 @@
 # 20 — Salida de Lovable
 
+> **Corte hecho el 2026-12-25:** `ingresaas.net` lo sirve el Worker propio (`ingresaas-produccion`) con el Supabase propio y Resend. Lovable Cloud sigue intacto y congelado como vuelta atrás hasta S7.
+
 Objetivo: la app se compila, se despliega y funciona sin ningún servicio, paquete, credencial ni hosting de Lovable.
 Checklist base: `references/checklists/lovable-exit-checklist.md` (skill 0.4.0).
 Inventario **iniciado** en Capa 1 (2026-12-20, commit `9cfa3c4`). Sustituciones = propuestas para la Capa 3, no decididas.

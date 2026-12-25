@@ -1,8 +1,8 @@
 # infra/ — Supabase propio de IngreSaaS (migración fuera de Lovable)
 
-Proyecto de Supabase CLI **separado** de `supabase/` a propósito (ADR-014, ADR-015): `supabase/` sigue siendo el
-de Lovable Cloud hasta el corte (S6) y Lovable no debe ver estas migraciones. En el corte, esta carpeta pasa a
-ser la única.
+**Único proyecto de Supabase del repositorio** desde el corte (S6, ADR-015). Nació separado de `supabase/`
+(el de Lovable Cloud, hoy archivado en `archivo/supabase-lovable/`) para que Lovable no viera estas migraciones.
+Entornos: pruebas y producción propios (ADR-013); la guía del corte está en `docs/migration/22-guia-corte.md`.
 
 ## Contenido
 - `supabase/migrations/20261220000000_esquema_base.sql` — base desde el esquema vivo de producción

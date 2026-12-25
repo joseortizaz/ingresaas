@@ -103,6 +103,8 @@ en la carga final (B3).
 
 ## B. Ventana de corte (~1 h)
 
+> Lecciones del corte del 2026-12-25: (1) monta `V:` **antes** de abrir Docker Desktop; si se montó después, `wsl --shutdown` y abrir Docker de nuevo. (2) Los secretos del vault deben ser **idénticos** a los del Worker (`email_queue_service_role_key` = `SUPABASE_SERVICE_ROLE_KEY`; `webhook_dispatch_secret` = `WEBHOOK_DISPATCH_SECRET`): si no, `net._http_response` muestra 403 / 401 y los correos se quedan en cola. (3) Si nadie ha usado la app desde la última exportación, puede reutilizarse comprobando los cambios desde esa hora (solo recuentos) en lugar de exportar de nuevo.
+
 > A partir de B1, no uses la app en Lovable. Si algo falla antes de B5, basta con parar: producción no ha cambiado.
 
 | Paso | Qué | Cómo / comprobación |
@@ -130,12 +132,12 @@ La ruta del procesador conserva el prefijo `/lovable/` del código original; se 
 
 **B8 — pruebas de humo** (con tu cuenta real; sin crear documentos fiscales hasta decidir en B9):
 1. `https://ingresaas.net` → inicio de sesión con contraseña y 2FA → panel con tus datos.
-2. Una factura existente → PDF con logo y firma.
+2. Una factura existente → PDF con el logo (el PDF nunca incluyó la firma, B-068).
 3. Reporte 606 o 607 de un mes pasado → mismo número de registros que en Lovable.
 4. Cuenta de super admin → panel con las 3 empresas.
 5. *¿Olvidaste tu contraseña?* con tu correo → llega el correo **desde `noreply@ingresaas.net`** y el enlace abre
    `https://ingresaas.net`. No hace falta completar el cambio.
-6. Enviar por correo una factura existente a tu propia dirección → llega con el PDF.
+6. Enviar por correo una factura existente a tu propia dirección → llega el resumen de la factura (el original no adjunta el PDF, B-071).
 7. En el editor SQL de `<ref>`, tras 2–3 minutos (solo recuentos):
    ```sql
    select j.jobname, d.status, count(*) from cron.job_run_details d join cron.job j using (jobid)
