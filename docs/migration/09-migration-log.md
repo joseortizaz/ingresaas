@@ -302,9 +302,17 @@
 - `infra/migracion/humo-corte.mjs`: distingue desde fuera si el dominio lo sirve el sistema propio o Lovable, y comprueba rutas y el proyecto Supabase incrustado. Probado contra `ingresaas.net` (→ LOVABLE) y `ingresaas-pruebas` (→ propio; detectó que a pruebas le falta `RESEND_WEBHOOK_SECRET`, el webhook de Resend no se configuró allí en S4).
 - U-008 resuelta.
 
+### 2026-12-25 — Capa 4 · S6 Ventana de corte · **corte dado por bueno (B9)**
+- Fase A hecha por el usuario: Resend verificado; Auth del proyecto propio (Site URL, TOTP, hook Send Email, sin captcha); entorno `produccion` y Worker `ingresaas-produccion` con sus secretos; ensayo general con los datos reales en `workers.dev`: todo igual que Lovable. Token de Cloudflare corregido (faltaban permisos de la plantilla).
+- **B2 sin exportación nueva** (nadie usó la app): consulta de cambios desde la exportación del 24-12 → solo un inicio de sesión del usuario, 0 factores nuevos, ningún dato; confirmado por el usuario.
+- **B3** recarga con `--vaciar --incluir=api_keys,webhook_endpoints`: 9 186 filas en 46 tablas, 0 diferencias; cuenta real con 2FA (aal2). **B4** vault. **B5** `ingresaas.net` como dominio personalizado del Worker y `www` → AAAA `100::` proxied + Redirect Rule. **B6** webhook de Resend. **B7** `humo-corte.mjs`: sistema propio, sin avisos.
+- **B8** humo del usuario correcto. Incidencia corregida en la ventana: 403/401 de la base al Worker por secretos del vault distintos de los del Worker → mismo valor en ambos → 200; correos entregados (último estado: sent 2, dlq 1 por caducidad, pending 0).
+- Observaciones del usuario que son comportamiento original → backlog **B-068** (firma en el PDF), **B-069** (QR), **B-070** (correos de Auth en inglés con «balanceactivo»), **B-071** (factura por correo sin PDF adjunto).
+- Incidencias operativas: tras un reinicio, `V:` desmontado y Docker sin verlo (`wsl --shutdown`); el usuario pegó en el chat la contraseña de la BD y la clave secreta del proyecto propio → **rotadas** antes de continuar.
+- B-049 queda resuelto en producción: el código propio ya incluía la corrección (#27). Evidencia: `.corpus/pruebas/s6-resultado.txt`.
+
 ### Siguiente
-- **S6a:** fusionar la preparación; el usuario hace la fase A de `22-guia-corte.md`. Después, **S6b** (rama de salida del código, sin fusionar) y la ventana de corte.
-- **El usuario: PUBLICAR la app** para que llegue a producción B-049 (PR #27 ya fusionado; es código del servidor). Después, cambiar la contraseña del super admin y activarle la 2FA.
+- **S6 fase C:** fusionar S6b (C1) y desplegar `produccion` y `pruebas` desde `main`; quitar la URL `workers.dev` de Auth (C2); contraseña y 2FA del super admin (C3); vigilancia 48 h (C4). Después, cierre L3 de S6 y **S7** (retirar referencias restantes y despublicar Lovable tras un periodo estable).
 - B-015, B-018/B-019 y B-041 **aplicadas en producción** (2026-12-21). B-061 también aplicada y probada en la app.
 
 ### Incertidumbres abiertas tocadas

@@ -93,7 +93,10 @@ export async function indice(archivo) {
 
 /** Mensajes de pg_restore: solo la primera línea de cada error, recortada (no contienen filas). */
 export function limpiarPgRestore(err) {
-  return err.split(/\r?\n/).filter((l) => /pg_restore: (error|warning)/.test(l)).map((l) => l.slice(0, 200)).slice(0, 5).join(" | ") || "(sin detalle)";
+  if (/bind source path does not exist/.test(err)) {
+    return "Docker no ve la carpeta del archivo. Si la unidad (p. ej. V:) se montó después de abrir Docker Desktop, cierra Docker Desktop (Quit) y vuelve a abrirlo.";
+  }
+  return err.split(/\r?\n/).filter((l) => /pg_restore: (error|warning)|^docker: /.test(l)).map((l) => l.slice(0, 200)).slice(0, 5).join(" | ") || "(sin detalle)";
 }
 
 /**
