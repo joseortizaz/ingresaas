@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FirmaWebhookError, firmar, verificarWebhook } from "../email/firma-webhook.server";
 import { ErrorEnvioCorreo, enviarCorreo, peticionResend } from "../email/proveedor.server";
-import { correosDelHook, urlVerificacion } from "../email/correo-auth.server";
+import { correosDelHook, renderizarCorreoAuth, urlVerificacion } from "../email/correo-auth.server";
 import { supresionDeEventoResend } from "../email/supresion.server";
 
 // Secreto de prueba (no es real): base64 de 24 bytes.
@@ -35,7 +35,7 @@ describe("firma Standard Webhooks", () => {
 
 describe("proveedor de correo", () => {
   afterEach(() => vi.unstubAllGlobals());
-  const msg = { to: "a@ingresaas-sintetico.test", from: "balanceactivo <noreply@ingresaas.net>", subject: "S", html: "<p>h</p>", text: "h", message_id: "m-1", unsubscribe_token: "tok 1" };
+  const msg = { to: "a@ingresaas-sintetico.test", from: "IngreSaaS <noreply@ingresaas.net>", subject: "S", html: "<p>h</p>", text: "h", message_id: "m-1", unsubscribe_token: "tok 1" };
 
   it("sin RESEND_API_KEY no envía (Resend es el único proveedor desde S7)", async () => {
     const f = vi.fn();
@@ -101,4 +101,22 @@ describe("webhooks de Resend → supresión", () => {
     expect(supresionDeEventoResend({ type: "email.bounced", data: { to: ["a@x.test"], bounce: { type: "Transient" } } })).toBeNull();
     expect(supresionDeEventoResend({ type: "email.delivered", data: { to: ["a@x.test"] } })).toBeNull();
   });
+});
+
+describe("correos de autenticación en español (B-070)", () => {
+  const SB = "https://proyecto.supabase.co";
+  const tipos = ["signup", "invite", "magiclink", "recovery", "email_change", "reauthentication"];
+  for (const tipo of tipos) {
+    it(`${tipo}: español, nombre IngreSaaS y sin el texto original en inglés`, async () => {
+      const [c] = correosDelHook({ user: { email: "viejo@ingresaas-sintetico.test", new_email: "nuevo@ingresaas-sintetico.test" }, email_data: { email_action_type: tipo, token: "123456", token_hash: "th", token_hash_new: "thn", redirect_to: "https://ingresaas.net/" } }, SB);
+      const { html, text, asunto } = await renderizarCorreoAuth(c);
+      expect(html).toContain('lang="es"');
+      expect(asunto).toContain("IngreSaaS");
+      if (tipo !== "reauthentication") expect(text).toContain("IngreSaaS");
+      for (const viejo of ["balanceactivo", "Click the button", "ignore this email", "Reset your", "Reset Password", "Confirm your", "Confirm reauthentication", "been invited", "Log In", "Verify Email", "will expire", "verification code"]) {
+        expect(html).not.toContain(viejo);
+        expect(asunto).not.toContain(viejo);
+      }
+    });
+  }
 });

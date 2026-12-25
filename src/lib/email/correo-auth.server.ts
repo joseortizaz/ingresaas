@@ -1,7 +1,7 @@
 // Correos de autenticación para el hook nativo "Send Email" de Supabase Auth (S4, ADR-010).
 //
 // Renderiza las plantillas de autenticación y las encola en auth_emails a partir del hook nativo "Send Email"
-// de Supabase (S4). Mismas plantillas, asuntos y remitente que el original (réplica).
+// de Supabase (S4). Desde B-070, en español y con el nombre IngreSaaS.
 
 import * as React from "react";
 import { render } from "@react-email/components";
@@ -13,14 +13,14 @@ import { RecoveryEmail } from "@/lib/email-templates/recovery";
 import { EmailChangeEmail } from "@/lib/email-templates/email-change";
 import { ReauthenticationEmail } from "@/lib/email-templates/reauthentication";
 
-// Igual que en el original (réplica).
+// En español y con el nombre IngreSaaS (B-070; el original estaba en inglés con el nombre antiguo).
 export const ASUNTOS: Record<string, string> = {
-  signup: "Confirm your email",
-  invite: "You've been invited",
-  magiclink: "Your login link",
-  recovery: "Reset your password",
-  email_change: "Confirm your new email",
-  reauthentication: "Your verification code",
+  signup: "Confirma tu correo en IngreSaaS",
+  invite: "Te han invitado a IngreSaaS",
+  magiclink: "Tu enlace de acceso a IngreSaaS",
+  recovery: "Restablece tu contraseña de IngreSaaS",
+  email_change: "Confirma tu nuevo correo en IngreSaaS",
+  reauthentication: "Tu código de verificación de IngreSaaS",
 };
 
 const PLANTILLAS: Record<string, React.ComponentType<any>> = {
@@ -32,7 +32,7 @@ const PLANTILLAS: Record<string, React.ComponentType<any>> = {
   reauthentication: ReauthenticationEmail,
 };
 
-const SITE_NAME = "balanceactivo";
+const SITE_NAME = "IngreSaaS";
 const SENDER_DOMAIN = "notify.ingresaas.net";
 const ROOT_DOMAIN = "ingresaas.net";
 const FROM_DOMAIN = "ingresaas.net";
@@ -104,11 +104,15 @@ export function correosDelHook(carga: CargaHookEnvio, supabaseUrl: string): Corr
   return [uno(para, d.token_hash, d.token)];
 }
 
-/** Renderiza y encola un correo de autenticación (mismo formato que el original). */
-export async function encolarCorreoAuth(supabase: SupabaseClient<any, any>, c: CorreoAuth, runId: string): Promise<void> {
+/** Renderiza un correo de autenticación: HTML, texto plano y asunto. */
+export async function renderizarCorreoAuth(c: CorreoAuth): Promise<{ html: string; text: string; asunto: string }> {
   const elemento = React.createElement(PLANTILLAS[c.tipo], c.props);
-  const html = await render(elemento);
-  const text = await render(elemento, { plainText: true });
+  return { html: await render(elemento), text: await render(elemento, { plainText: true }), asunto: ASUNTOS[c.tipo] };
+}
+
+/** Renderiza y encola un correo de autenticación. */
+export async function encolarCorreoAuth(supabase: SupabaseClient<any, any>, c: CorreoAuth, runId: string): Promise<void> {
+  const { html, text } = await renderizarCorreoAuth(c);
   const messageId = crypto.randomUUID();
 
   await supabase.from("email_send_log").insert({

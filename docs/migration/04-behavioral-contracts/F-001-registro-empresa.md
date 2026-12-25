@@ -27,3 +27,6 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 - [V] Aclaración: en la UI la **razón social es obligatoria** (`required`); "Mi Empresa" sale cuando la cuenta se crea sin esos metadatos (API o "Agregar miembro" de F-008, B-050).
 - [V] En pruebas (S4): correo de confirmación por el hook nativo + Resend y cuenta confirmada.
 - Misma suite (`e2e/r1-acceso-empresa.mjs`) **23/23 con la construcción propia y con la de Lovable** (local) y 15/15 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r1-resultado.txt`.
+
+## Cambio aprobado B-070 (slice M1, 2026-12-25)
+- Los correos de autenticación (alta, invitación, enlace de acceso, recuperación, cambio de correo y reautenticación) pasan a **español**, con el nombre **IngreSaaS** en el texto, el asunto y el remitente. El original estaba en inglés y usaba el nombre antiguo «balanceactivo». Enlaces, caducidades y flujo, sin cambios.

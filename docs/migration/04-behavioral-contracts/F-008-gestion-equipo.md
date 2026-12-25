@@ -25,3 +25,6 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 - [V] Alta de miembro (server function 200, "Miembro creado…"): misma empresa, `debe_cambiar_password`, **rol por defecto del formulario: Agente de Facturación**, empresa huérfana "Mi Empresa" (B-050). Correo existente rechazado (ADR-006). Cambio de rol, restablecer contraseña.
 - [V] **Quitar acceso borra perfil y roles pero no la cuenta de Auth:** `deleteUser` falla por `logs_auditoria` (B-064) y `removeMember` oculta el error.
 - Misma suite (`e2e/r1-acceso-empresa.mjs`) **23/23 con la construcción propia y con la de Lovable** (local) y 15/15 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r1-resultado.txt`.
+
+## Cambio aprobado B-070 (slice M1, 2026-12-25)
+- Los correos de autenticación (alta, invitación, enlace de acceso, recuperación, cambio de correo y reautenticación) pasan a **español**, con el nombre **IngreSaaS** en el texto, el asunto y el remitente. El original estaba en inglés y usaba el nombre antiguo «balanceactivo». Enlaces, caducidades y flujo, sin cambios.

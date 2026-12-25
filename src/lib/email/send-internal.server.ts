@@ -16,7 +16,7 @@ import { render } from "@react-email/components";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { TEMPLATES } from "@/lib/email-templates/registry";
 
-const SITE_NAME = "balanceactivo";
+const SITE_NAME = "IngreSaaS";
 const SENDER_DOMAIN = "notify.ingresaas.net";
 const FROM_DOMAIN = "ingresaas.net";
 

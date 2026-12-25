@@ -29,6 +29,7 @@ Cada una cambia comportamiento: antes de empezarla se actualizan los contratos a
 
 | # | Slice | Backlog | Contratos afectados | Verificación | Vuelta atrás |
 |---|---|---|---|---|---|
+| M1 | Correos de autenticación en español | B-070 | F-001, F-003, F-008 (y magic link, cambio de correo, reautenticación) | prueba unitaria que renderiza los 6 correos (español, IngreSaaS, sin el texto en inglés) + correo real en producción | revertir PR | **aprobado** (L3, 2026-12-25); falta el correo real tras desplegar |
 | C1 | Seguridad pendiente | B-052 (aal2 en RPC y super admin), B-053, B-051, B-025, B-057, B-011 (guardas en servidor), B-014, B-050 | F-004…F-008, F-044, F-047…F-050 | pruebas por rol y anónimas; IDOR (`idor-checklist`) | migración inversa / revertir PR |
 | C2 | Facturación y cobros (P1) | B-024, B-032, B-029, B-031, B-020, B-021, B-016 (FK), B-054, B-048 de cobros | F-013…F-025 | contratos actualizados + pruebas SQL y E2E | migración inversa |
 | C3 | Gastos, contabilidad y nómina (P2) | B-012, B-013, B-048, B-060 (escala ISR del año siguiente y salvaguarda) | F-026…F-038 | ídem | migración inversa |
