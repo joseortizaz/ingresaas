@@ -338,8 +338,18 @@
 
 ### 2026-12-25 — **M2 aprobado por el usuario (L3)**; comprobación final: factura real por correo con el PDF adjunto tras desplegar.
 
+### 2026-12-25 — Correo entrante de `info@ingresaas.net`
+- Resend no reenvía los correos recibidos sin programar un servicio; se configuró **Cloudflare Email Routing** (sin código): MX de Cloudflare en la raíz, regla `info@ingresaas.net` → buzón del usuario. Probado por el usuario. Comprobado desde fuera: MX y SPF de Cloudflare en la raíz; MX/SPF de `send` y DKIM de Resend intactos; DMARC `p=none`.
+
+### 2026-12-26 — Fase B · M3 Crear facturas por la API pública (B-067, en verificación)
+- Rama `mejora/b067-api-facturas`. `/api/public/v1/facturas`: `tipo_ncf` se normaliza a mayúsculas y se valida contra `B01`, `B02`, `B15` (los de la pantalla). Se retira `b14`, que no existía en la base y fallaba siempre. `API.md` al día.
+- R4 actualizado (deja de fijar el fallo): **11/11**; factura por la API con `b02` y `B02` → 201, `b14` → 400; la factura creada se lee y se cobra por la API. 48 pruebas unitarias y tipos correctos.
+- Nuevo **B-073** (pedido por el usuario): cambio de contraseña para todos los roles en la sección Seguridad; se hará tras C1.
+
+### 2026-12-26 — **M2 CERRADO** (el usuario recibió en producción una factura con el PDF adjunto) · **M3 aprobado (L3)**.
+
 ### Siguiente
-- **S7a:** fusión y despliegue; después el usuario cambia `email_queue_process_url` del vault (producción y pruebas) a `https://<dominio>/api/email/queue/process`. **S7b** tras un periodo estable: retirar la ruta temporal, borrar `notify` (NS) y `_lovable-email` (TXT) del DNS y despublicar la app en Lovable. Después, **fase B** (backlog por slices, empezando por B-067, B-070 y B-071).
+- **Fase B:** C1 (seguridad pendiente) y después B-073 (cambio de contraseña para todos los roles). **S7b** tras el periodo estable.
 - B-015, B-018/B-019 y B-041 **aplicadas en producción** (2026-12-21). B-061 también aplicada y probada en la app.
 
 ### Incertidumbres abiertas tocadas

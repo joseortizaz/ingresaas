@@ -110,7 +110,7 @@ Verifica la conexión y devuelve datos del tenant.
 }
 ```
 
-- `tipo_ncf`: `b01` crédito fiscal · `b02` consumo · `b14` régimen especial · `b15` gubernamental
+- `tipo_ncf`: `b01` crédito fiscal · `b02` consumo · `b15` gubernamental (también en mayúsculas). La empresa debe tener configurada la secuencia de NCF de ese tipo
 - `condicion_pago`: `"contado" | "credito"`
 - `producto_id` opcional: si se envía y el producto controla inventario, se descuenta stock.
 
