@@ -4,6 +4,7 @@ import { createClient } from '@supabase/supabase-js'
 import { createFileRoute } from '@tanstack/react-router'
 import { TEMPLATES } from '@/lib/email-templates/registry'
 import { adjuntoFactura, type AdjuntoCorreo } from '@/lib/email/adjunto-factura.server'
+import { datosCorreoDesdeApp, PLANTILLAS_DESDE_APP, type PlantillaDesdeApp } from '@/lib/email/datos-correo.server'
 
 // Configuration baked in at scaffold time
 const SITE_NAME = "IngreSaaS"
@@ -59,51 +60,62 @@ export const Route = createFileRoute("/api/email/transactional/send")({
           return Response.json({ error: 'Unauthorized' }, { status: 401 })
         }
 
-        // Parse request body
-        let templateName: string
-        let recipientEmail: string
-        let idempotencyKey: string
-        let messageId: string
-        let templateData: Record<string, any> = {}
-        let adjuntarFacturaId: string | null = null
+        // C1a (B-025): el navegador solo indica plantilla, documento y destinatario. El contenido lo monta el
+        // servidor desde la base con la sesión del usuario (RLS); cualquier templateData recibido se ignora.
+        const messageId = crypto.randomUUID()
+        let body: any
         try {
-          const body = await request.json()
-          templateName = body.templateName || body.template_name
-          recipientEmail = body.recipientEmail || body.recipient_email
-          messageId = crypto.randomUUID()
-          idempotencyKey = body.idempotencyKey || body.idempotency_key || messageId
-          if (typeof body.adjuntarFacturaId === 'string' && /^[0-9a-f-]{36}$/i.test(body.adjuntarFacturaId)) {
-            adjuntarFacturaId = body.adjuntarFacturaId
-          }
-          if (body.templateData && typeof body.templateData === 'object') {
-            templateData = body.templateData
-          }
+          body = await request.json()
         } catch {
-          return Response.json(
-            { error: 'Invalid JSON in request body' },
-            { status: 400 }
-          )
+          return Response.json({ error: 'Invalid JSON in request body' }, { status: 400 })
+        }
+        const templateName: string = body?.templateName
+        const documentoId: string = body?.documentoId ?? body?.adjuntarFacturaId
+        const recipientEmail: string = String(body?.recipientEmail ?? '').trim()
+        if (!(PLANTILLAS_DESDE_APP as readonly string[]).includes(templateName)) {
+          return Response.json({ error: 'Plantilla no permitida desde la app' }, { status: 403 })
+        }
+        if (typeof documentoId !== 'string' || !/^[0-9a-f-]{36}$/i.test(documentoId)) {
+          return Response.json({ error: 'documentoId es obligatorio' }, { status: 400 })
+        }
+        if (recipientEmail.length > 254 || !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(recipientEmail)) {
+          return Response.json({ error: 'Correo de destino no válido' }, { status: 400 })
+        }
+        const idempotencyKey = `${templateName}:${documentoId}:${recipientEmail.toLowerCase()}`
+
+        // Límites de frecuencia por usuario y por empresa (falla cerrado: si no se puede comprobar, no se envía).
+        const sbUsuario = createClient(supabaseUrl, import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY, {
+          global: { headers: { Authorization: `Bearer ${token}` } },
+          auth: { persistSession: false, autoRefreshToken: false },
+        })
+        const { data: perfil } = await sbUsuario.from('profiles').select('tenant_id').eq('id', user.id).maybeSingle()
+        const limiteHora = Number(process.env.EMAIL_LIMITE_USUARIO_HORA) || 60
+        const limiteDia = Number(process.env.EMAIL_LIMITE_EMPRESA_DIA) || 500
+        const [porUsuario, porEmpresa] = await Promise.all([
+          supabase.rpc('consumir_limite', { _clave: `correo:usuario:${user.id}`, _max: limiteHora, _ventana_segundos: 3600 }),
+          supabase.rpc('consumir_limite', { _clave: `correo:empresa:${perfil?.tenant_id ?? user.id}`, _max: limiteDia, _ventana_segundos: 86400 }),
+        ])
+        if (porUsuario.error || porEmpresa.error) {
+          console.error('No se pudo comprobar el límite de envíos', { error: (porUsuario.error ?? porEmpresa.error)?.message })
+          return Response.json({ error: 'No se pudo comprobar el límite de envíos' }, { status: 503 })
+        }
+        if (porUsuario.data === false || porEmpresa.data === false) {
+          return Response.json({ error: 'Demasiados envíos. Inténtalo más tarde.' }, { status: 429 })
         }
 
-        if (!templateName) {
-          return Response.json(
-            { error: 'templateName is required' },
-            { status: 400 }
-          )
+        let templateData: Record<string, any>
+        try {
+          const datos = await datosCorreoDesdeApp(sbUsuario, templateName as PlantillaDesdeApp, documentoId)
+          if (!datos) return Response.json({ error: 'Documento no encontrado' }, { status: 404 })
+          templateData = datos
+        } catch (e) {
+          console.error('No se pudieron leer los datos del correo', { error: (e as Error).message })
+          return Response.json({ error: 'No se pudieron leer los datos del documento' }, { status: 500 })
         }
 
         // 1. Look up template from registry (early — needed to resolve recipient)
         const template = TEMPLATES[templateName]
-
-        if (!template) {
-          console.error('Template not found in registry', { templateName })
-          return Response.json(
-            {
-              error: `Template '${templateName}' not found. Available: ${Object.keys(TEMPLATES).join(', ')}`,
-            },
-            { status: 404 }
-          )
-        }
+        if (!template) return Response.json({ error: 'Plantilla no encontrada' }, { status: 404 })
 
         // Resolve effective recipient: template-level `to` takes precedence over
         // the caller-provided recipientEmail. This allows notification templates
@@ -255,20 +267,12 @@ export const Route = createFileRoute("/api/email/transactional/send")({
           return Response.json({ success: false, reason: 'email_suppressed' })
         }
 
-        // 3b. PDF de la factura adjunto (B-071): solo para la plantilla factura, generado aquí con la sesión
-        // del usuario (RLS). Si no puede ver la factura, no se envía nada.
+        // 3b. PDF de la factura adjunto (B-071): siempre con la plantilla factura, generado aquí (RLS).
         let attachments: AdjuntoCorreo[] | undefined
-        if (adjuntarFacturaId) {
-          if (templateName !== 'factura') {
-            return Response.json({ error: 'Solo la plantilla factura admite adjunto' }, { status: 400 })
-          }
-          const sbUsuario = createClient(supabaseUrl, import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY, {
-            global: { headers: { Authorization: `Bearer ${token}` } },
-            auth: { persistSession: false, autoRefreshToken: false },
-          })
+        if (templateName === 'factura') {
           try {
-            const adjunto = await adjuntoFactura(sbUsuario, adjuntarFacturaId)
-            if (!adjunto) return Response.json({ error: 'Factura no encontrada' }, { status: 404 })
+            const adjunto = await adjuntoFactura(sbUsuario, documentoId)
+            if (!adjunto) return Response.json({ error: 'Documento no encontrado' }, { status: 404 })
             attachments = [adjunto]
             templateData = { ...templateData, adjuntoPdf: true }
           } catch (e) {

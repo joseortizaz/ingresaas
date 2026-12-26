@@ -1,12 +1,11 @@
 import { supabase } from "@/integrations/supabase/client";
 
 export interface SendTransactionalEmailParams {
-  templateName: string;
+  /** Plantillas permitidas desde la app: "factura" y "recibo-cobro" (C1a). */
+  templateName: "factura" | "recibo-cobro";
   recipientEmail: string;
-  idempotencyKey?: string;
-  templateData?: Record<string, any>;
-  /** Solo con templateName "factura": el servidor genera y adjunta el PDF de esa factura (B-071). */
-  adjuntarFacturaId?: string;
+  /** Id de la factura o del cobro: el servidor monta el contenido desde la base. */
+  documentoId: string;
 }
 
 export async function sendTransactionalEmail(params: SendTransactionalEmailParams) {

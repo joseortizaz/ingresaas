@@ -61,3 +61,6 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Cambio aprobado B-071 (slice M2, 2026-12-25)
 - Al enviar una factura por correo, el **servidor** genera el PDF (los mismos datos que "Descargar PDF", módulo `factura-pdf-datos.ts`) y lo **adjunta** con el nombre `<NCF>.pdf`; el cuerpo añade "Adjuntamos la factura en PDF.". El PDF solo se genera si la RLS deja ver la factura al usuario que envía (404 si no; 400 si se pide adjunto con otra plantilla). El navegador no envía ningún archivo.
+
+## Cambio aprobado C1a (2026-12-26)
+- **B-025:** el navegador solo indica plantilla (`factura` o `recibo-cobro`), documento y destinatario; el **servidor** monta el contenido desde la base con la sesión del usuario (RLS) e ignora cualquier `templateData` recibido. Otra plantilla → 403; documento ajeno o inexistente → 404; destinatario no válido → 400. **Límite:** 60 envíos por usuario y hora y 500 por empresa y día (configurables con `EMAIL_LIMITE_USUARIO_HORA` y `EMAIL_LIMITE_EMPRESA_DIA`); al superarlo, 429 "Demasiados envíos. Inténtalo más tarde.". Si el límite no se puede comprobar, no se envía (503). La factura lleva siempre su PDF adjunto.
