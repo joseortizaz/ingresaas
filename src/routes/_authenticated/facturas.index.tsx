@@ -82,45 +82,7 @@ function Facturas() {
     if (!emailTo.trim()) return toast.error("Indica un correo de destino");
     setSending(true);
     try {
-      const [{ data: f }, { data: lineas }, { data: tenantRows }] = await Promise.all([
-        supabase.from("facturas").select("*, clientes(razon_social, email)").eq("id", emailFactura.id).maybeSingle(),
-        supabase.from("factura_lineas").select("descripcion, cantidad, subtotal").eq("factura_id", emailFactura.id),
-        supabase.from("tenants").select("razon_social, nombre_comercial, rnc, direccion, telefono").limit(1),
-      ]);
-      if (!f) throw new Error("Factura no encontrada");
-      const t: any = (tenantRows ?? [])[0] ?? {};
-      const c: any = (f as any).clientes ?? {};
-      const total = Number(f.total ?? 0);
-      // Las facturas de contado nacen "pagada" sin cobro registrado (monto_pagado 0).
-      const pagado = f.estado === "pagada" ? total : Number(f.monto_pagado ?? 0);
-      await sendTransactionalEmail({
-        templateName: "factura",
-        recipientEmail: emailTo.trim(),
-        adjuntarFacturaId: f.id,
-        idempotencyKey: `factura:${f.id}:${emailTo.trim()}`,
-        templateData: {
-          companyName: t.nombre_comercial || t.razon_social || "",
-          companyRnc: t.rnc,
-          companyAddress: t.direccion,
-          companyPhone: t.telefono,
-          clientName: c.razon_social || "—",
-          ncf: f.ncf,
-          fechaEmision: fmtDate(f.fecha),
-          fechaVencimiento: f.fecha_vencimiento ? fmtDate(f.fecha_vencimiento) : null,
-          estado: f.estado,
-          subtotal: fmtMoney(f.subtotal),
-          descuento: Number(f.descuento ?? 0) > 0 ? fmtMoney(f.descuento) : null,
-          itbis: fmtMoney(f.itbis ?? 0),
-          total: fmtMoney(total),
-          montoPagado: pagado > 0 ? fmtMoney(pagado) : null,
-          saldoPendiente: total - pagado > 0 ? fmtMoney(total - pagado) : null,
-          lineas: (lineas ?? []).map((l: any) => ({
-            descripcion: l.descripcion,
-            cantidad: Number(l.cantidad),
-            subtotal: fmtMoney(l.subtotal),
-          })),
-        },
-      });
+      await sendTransactionalEmail({ templateName: "factura", recipientEmail: emailTo.trim(), documentoId: emailFactura.id });
       toast.success("Factura enviada por correo");
       setEmailOpen(false);
     } catch (e: any) {

@@ -29,3 +29,6 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Cambio aprobado B-067 (slice M3, 2026-12-26)
 - `POST /facturas` **funciona**: `tipo_ncf` acepta `b01`, `b02` y `b15` en minúsculas (como documenta `API.md`) o en mayúsculas y se convierte al enum de la base. `b14` se retira (no existe en la base; la pantalla tampoco lo ofrece) y responde 400. Verificado en R4: factura creada (201, NCF `B02…`), leída y cobrada por la API.
+
+## Cambio aprobado C1a (2026-12-26)
+- **B-074:** la API pública aplica por fin su límite de **120 peticiones por minuto y empresa** (429 `rate_limited` al superarlo). Antes no había límite porque la función de la base no existía.

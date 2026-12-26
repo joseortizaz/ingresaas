@@ -297,12 +297,7 @@ function Cobros() {
     if (!emailTo) return toast.error("Indica el correo del cliente");
     setSending(true);
     try {
-      await sendTransactionalEmail({
-        templateName: "recibo-cobro",
-        recipientEmail: emailTo,
-        idempotencyKey: `recibo-${recibo.id}`,
-        templateData: d,
-      });
+      await sendTransactionalEmail({ templateName: "recibo-cobro", recipientEmail: emailTo.trim(), documentoId: recibo.id });
       toast.success("Recibo enviado por correo");
     } catch (e: any) {
       toast.error(e?.message ?? "No se pudo enviar el correo");

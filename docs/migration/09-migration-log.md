@@ -348,6 +348,14 @@
 
 ### 2026-12-26 — **M2 CERRADO** (el usuario recibió en producción una factura con el PDF adjunto) · **M3 aprobado (L3)**.
 
+### 2026-12-26 — Fase B · C1a Correo de facturas y recibos seguro (B-025) y límites de frecuencia (B-074) (en verificación)
+- Rama `seguridad/c1a-correo-facturas`. `/api/email/transactional/send` solo acepta `factura` y `recibo-cobro` con `documentoId` y un destinatario válido; el contenido lo monta el servidor (`datos-correo.server.ts`, sesión del usuario y RLS) y se ignora el `templateData` del navegador; la clave de idempotencia la calcula el servidor; la factura lleva siempre su PDF. Pantallas de facturas y cobros simplificadas (solo envían plantilla, documento y destinatario).
+- Migración `20261226120000_limites_frecuencia.sql`: tabla `limites_frecuencia` y `consumir_limite` (solo `service_role`); `check_api_rate_limit` sobre ella. Límites de correo por usuario/hora y empresa/día (falla cerrado). **Hallazgo B-074:** la función de límite de la API nunca existió en producción (su migración de Lovable no se aplicó) → la API no tenía límite; queda activo (120/min).
+- Verificación: 52 pruebas unitarias; prueba SQL `limites-frecuencia` (3 permitidas y la 4.ª rechazada, clave separada, API limitada, solo `service_role`); **E2E local con el Worker real**: factura y recibo propios 200, ajena 404, plantilla no permitida 403, sin documento 400, destino no válido 400, límite 5/h → 429, contenido inyectado ignorado y PDF adjunto. Evidencia: `.corpus/pruebas/c1a-correo-seguro.txt`.
+- Despliegue: **aplicar la migración antes de desplegar el Worker** (si no, los correos se rechazan con 503 porque el límite no se puede comprobar).
+
+### 2026-12-26 — **C1a aprobado por el usuario (L3)**.
+
 ### Siguiente
 - **Fase B:** C1 (seguridad pendiente) y después B-073 (cambio de contraseña para todos los roles). **S7b** tras el periodo estable.
 - B-015, B-018/B-019 y B-041 **aplicadas en producción** (2026-12-21). B-061 también aplicada y probada en la app.

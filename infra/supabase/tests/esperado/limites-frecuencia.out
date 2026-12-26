@@ -1,0 +1,25 @@
+ n | permitido 
+---+-----------
+ 1 | t
+ 2 | t
+ 3 | t
+ 4 | f
+(4 rows)
+
+ otra_clave_permitida 
+----------------------
+ t
+(1 row)
+
+ api_1 | api_2 
+-------+-------
+ t     | f
+(1 row)
+
+      rol      | consumir_limite | check_api_rate_limit | lee_tabla 
+---------------+-----------------+----------------------+-----------
+ anon          | f               | f                    | f
+ authenticated | f               | f                    | f
+ service_role  | t               | t                    | t
+(3 rows)
+
