@@ -17,7 +17,9 @@ const cuotaSchema = z.object({ fecha: z.string(), monto: z.number().positive() }
 
 const createSchema = z.object({
   cliente_id: z.string().uuid(),
-  tipo_ncf: z.enum(["b01", "b02", "b14", "b15"]),
+  // B-067: se documenta en minúsculas (b01, b02, b15) y se acepta también en mayúsculas; la base usa B01, B02, B15.
+  // Los mismos tipos que ofrece la pantalla de nueva factura (B14 no existe en la base).
+  tipo_ncf: z.string().transform((s) => s.trim().toUpperCase()).pipe(z.enum(["B01", "B02", "B15"])),
   condicion_pago: z.enum(["contado", "credito"]).default("contado"),
   fecha: z.string().default(today),
   tipo_descuento: z.enum(["monto", "porcentaje"]).default("monto"),

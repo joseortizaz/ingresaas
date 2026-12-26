@@ -134,23 +134,25 @@ if (COMPLETO) {
     const cid = jc?.data?.id ?? jc?.id;
     const pc = await api(TOKEN, `/clientes/${cid}`, { method: "PATCH", body: JSON.stringify({ telefono: "809-555-0101" }) });
     const lc = await api(TOKEN, "/clientes?page=1"); const jlc = await lc.json();
-    // POST /facturas con el tipo_ncf documentado en API.md ("b02"): la RPC espera el enum en mayúsculas y falla siempre
+    // B-067 corregido: tipo_ncf documentado en minúsculas ("b02") y también en mayúsculas; "b14" ya no se acepta
     const f = await api(TOKEN, "/facturas", { method: "POST", body: JSON.stringify({ cliente_id: cid, tipo_ncf: "b02", condicion_pago: "credito", lineas: [{ descripcion: "[SINT] Servicio API", cantidad: 1, precio: 1000, tasa_itbis: 18 }] }) }); const jf = await f.json();
-    const fMay = await api(TOKEN, "/facturas", { method: "POST", body: JSON.stringify({ cliente_id: cid, tipo_ncf: "B02", lineas: [{ descripcion: "x", cantidad: 1, precio: 1 }] }) });
+    const fMay = await api(TOKEN, "/facturas", { method: "POST", body: JSON.stringify({ cliente_id: cid, tipo_ncf: "B02", lineas: [{ descripcion: "[SINT] Contado API", cantidad: 1, precio: 100 }] }) }); const jfMay = await fMay.json();
+    const f14 = await api(TOKEN, "/facturas", { method: "POST", body: JSON.stringify({ cliente_id: cid, tipo_ncf: "b14", lineas: [{ descripcion: "x", cantidad: 1, precio: 1 }] }) });
+    const nueva = jf?.data;
     const lf = await api(TOKEN, "/facturas?limit=5"); const jlf = await lf.json();
-    // cobro por la API sobre una factura a crédito pendiente de la empresa
-    const [pend] = await db(`facturas?select=id,monto_pagado,total&tenant_id=eq.${TA}&estado=eq.pendiente&condicion_pago=eq.credito&order=created_at.desc&limit=1`);
-    const gf = await api(TOKEN, `/facturas/${pend.id}`);
-    const cb = await api(TOKEN, "/cobros", { method: "POST", body: JSON.stringify({ factura_id: pend.id, monto: 1, metodo: "efectivo" }) }); const jcb = await cb.json();
-    const [tras] = await db(`facturas?select=monto_pagado&id=eq.${pend.id}`);
+    // la factura creada por la API: lectura, base y cobro sobre ella
+    const gf = nueva ? await api(TOKEN, `/facturas/${nueva.id}`) : { status: 0 };
+    const [enBase] = nueva ? await db(`facturas?select=ncf,tenant_id,total,estado&id=eq.${nueva.id}`) : [{}];
+    const cb = nueva ? await api(TOKEN, "/cobros", { method: "POST", body: JSON.stringify({ factura_id: nueva.id, monto: 100, metodo: "efectivo" }) }) : { status: 0 };
+    const [tras] = nueva ? await db(`facturas?select=monto_pagado&id=eq.${nueva.id}`) : [{}];
     const lcb = await api(TOKEN, "/cobros");
     // otra empresa: la clave de Alfa no ve un cliente de Beta
     const tB = await tenantDe("admin.beta"); const [cB] = await db(`clientes?select=id&tenant_id=eq.${tB}&limit=1`);
     const ajeno = await api(TOKEN, `/clientes/${cB.id}`);
-    const errNcf = jf?.error?.message || "";
     return { ok: me.status === 200 && jme?.tenant?.id === TA && c.status === 201 && pc.status === 200 && lc.status === 200 && jlc.data?.length > 0 &&
-        f.status === 400 && /enum tipo_ncf/.test(errNcf) && fMay.status === 400 && lf.status === 200 && gf.status === 200 && cb.status === 201 && Number(tras.monto_pagado) === Number(pend.monto_pagado) + 1 && lcb.status === 200 && ajeno.status === 404,
-      detalle: `/me ${me.status} (${jme?.tenant?.razon_social}); clientes POST ${c.status}, PATCH ${pc.status}, GET ${lc.status} (${jlc.data?.length}); POST factura con "b02" (API.md) → ${f.status} "${errNcf.slice(0, 50)}" y con "B02" → ${fMay.status} (validación): crear facturas por la API falla siempre (nuevo: B-067); GET facturas ${lf.status} (${jlf.data?.length}), GET factura ${gf.status}; POST cobro ${cb.status}, pagado ${pend.monto_pagado}→${tras.monto_pagado}; GET cobros ${lcb.status}; cliente de otra empresa → ${ajeno.status}` };
+        f.status === 201 && /^B02\d{8}$/.test(nueva?.ncf || "") && enBase?.tenant_id === TA && Number(enBase?.total) === 1180 && fMay.status === 201 && /^B02/.test(jfMay?.data?.ncf || "") && f14.status === 400 &&
+        lf.status === 200 && gf.status === 200 && cb.status === 201 && Number(tras?.monto_pagado) === 100 && lcb.status === 200 && ajeno.status === 404,
+      detalle: `/me ${me.status} (${jme?.tenant?.razon_social}); clientes POST ${c.status}, PATCH ${pc.status}, GET ${lc.status} (${jlc.data?.length}); POST factura "b02" → ${f.status} ${nueva?.ncf} total ${enBase?.total} ${enBase?.estado}, "B02" → ${fMay.status} ${jfMay?.data?.ncf}, "b14" → ${f14.status} (B-067 corregido); GET facturas ${lf.status} (${jlf.data?.length}), GET factura nueva ${gf.status}; POST cobro sobre ella ${cb.status}, pagado ${tras?.monto_pagado}; GET cobros ${lcb.status}; cliente de otra empresa → ${ajeno.status}` };
   });
 
   // ============================== F-049 despacho de webhooks ==============================

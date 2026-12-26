@@ -47,3 +47,6 @@ Secretos en el vault de Postgres (`vault.create_secret` en migraciones): nombres
 | DGII (e-CF) | saliente (futuro) | `src/lib/ecf/*` | URLs placeholder, sin envío real |
 | Reporte de errores | saliente | `ERROR_WEBHOOK_URL` | Opcional |
 | Enlaces externos | — | `narniats.com`, `ceapsi.example.com` (marcador de ejemplo) | Solo enlaces/textos, pendiente verificar en Capa 2 |
+
+## Correo entrante (2026-12-25)
+- `info@ingresaas.net` es la dirección de contacto de la web (B-072). La recibe **Cloudflare Email Routing** (MX `route1/2/3.mx.cloudflare.net`, SPF de la raíz `include:_spf.mx.cloudflare.net`) y la reenvía al buzón del usuario. La recepción de Resend está desactivada (Resend no reenvía sin código). El envío por Resend no cambia (`send`, `rsend`, `resend._domainkey`).
