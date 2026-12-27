@@ -70,3 +70,6 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 ## Verificación R2 (2026-12-23)
 - [V] La lista falla con HTTP 400 (PGRST200, sin FK) y muestra "Sin plantillas recurrentes" (B-016); "Ejecutar pendientes" → 200, no crea facturas (B-031) y **avanza la plantilla de otra empresa** (B-020).
 - Suite `e2e/r2-ventas-cobros.mjs`: **19/19 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y 6/6 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r2-resultado.txt`.
+
+## Cambio aprobado C1b (2026-12-26, ADR-017)
+- **B-020:** "Generar" solo procesa las plantillas de la empresa del usuario (antes, las de todas las empresas) y exige administrador o agente.

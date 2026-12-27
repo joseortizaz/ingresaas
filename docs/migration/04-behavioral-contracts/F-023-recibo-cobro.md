@@ -36,3 +36,6 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Cambio aprobado C1a (2026-12-26)
 - El recibo por correo se monta en el servidor desde el cobro (mismos campos que antes; el saldo pendiente es el de la factura en el momento del envío) y comparte los límites de envío de F-015.
+
+## Cambio aprobado C1b (2026-12-26, ADR-017)
+- Anular y editar cobros: administrador, agente y contador (decisión del usuario).

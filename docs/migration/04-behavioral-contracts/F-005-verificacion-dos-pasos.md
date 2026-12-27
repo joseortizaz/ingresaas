@@ -24,3 +24,6 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 - [V] Activar con TOTP (secreto manual + código) → "Verificación en dos pasos activada" (1 factor verificado); nuevo inicio de sesión pide el código; código incorrecto → "Código incorrecto. Inténtalo de nuevo."; correcto → panel; desactivar → "…desactivada". La verificación ocurre al completar los 6 dígitos.
 - [V] Requiere TOTP activado en Supabase Auth (en `infra/supabase/config.toml` estaba desactivado; activado en R1 como en producción).
 - Misma suite (`e2e/r1-acceso-empresa.mjs`) **23/23 con la construcción propia y con la de Lovable** (local) y 15/15 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r1-resultado.txt`.
+
+## Cambio aprobado C1b (2026-12-26, ADR-017)
+- **B-052:** con 2FA activa, una sesión que no ha pasado el segundo factor (aal1) **ya no escribe** por las funciones de la base ("Sin permiso") y el super admin en aal1 ya no lee los datos de las empresas. Con aal2, todo igual que antes.

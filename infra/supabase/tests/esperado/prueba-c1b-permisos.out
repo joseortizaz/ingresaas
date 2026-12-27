@@ -1,0 +1,23 @@
+ n  |  quien   |             llamada             |  esperado   |  resultado  | veredicto 
+----+----------+---------------------------------+-------------+-------------+-----------
+  1 | agente   | anular_factura                  | Sin permiso | Sin permiso | OK
+  2 | contador | anular_factura                  | pasa        | pasa        | OK
+  3 | agente   | cerrar_factura                  | Sin permiso | Sin permiso | OK
+  4 | admin    | cerrar_factura                  | pasa        | pasa        | OK
+  5 | agente   | registrar_cobro                 | pasa        | pasa        | OK
+  6 | contador | registrar_cobro (pago inicial)  | pasa        | pasa        | OK
+  7 | contador | anular_cobro                    | pasa        | pasa        | OK
+  8 | agente   | editar_cobro                    | pasa        | pasa        | OK
+  9 | agente   | procesar_nomina                 | Sin permiso | Sin permiso | OK
+ 10 | agente   | cerrar_nomina                   | Sin permiso | Sin permiso | OK
+ 11 | agente   | registrar_pago_nomina           | Sin permiso | Sin permiso | OK
+ 12 | agente   | generar_regalia_pascual         | Sin permiso | Sin permiso | OK
+ 13 | agente   | registrar_terminacion           | Sin permiso | Sin permiso | OK
+ 14 | contador | procesar_nomina                 | pasa        | pasa        | OK
+ 15 | agente   | actualizar_gasto (rol)          | Sin permiso | Sin permiso | OK
+ 16 | agente   | registrar_movimiento_inventario | pasa        | pasa        | OK
+ 17 | agente   | crear_factura                   | pasa        | pasa        | OK
+ 18 | contador | generar_facturas_recurrentes    | Sin permiso | Sin permiso | OK
+ 19 | admin    | generar_facturas_recurrentes    | pasa        | pasa        | OK
+(19 rows)
+

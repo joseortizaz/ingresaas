@@ -356,6 +356,17 @@
 
 ### 2026-12-26 — **C1a aprobado por el usuario (L3)**.
 
+### 2026-12-26 — **C1a CERRADO**: migración de límites aplicada en producción (usuario) y en pruebas (Claude Code, `db push --linked`), despliegue y factura real con PDF; `humo-corte` correcto.
+
+### 2026-12-26 — Fase B · C1b Permisos en las funciones de escritura (B-052, B-014, B-020) (en verificación)
+- Rama `seguridad/c1b-permisos-rpc`. Mapa de las 33 funciones de escritura desde la base local migrada: 17 leían la empresa del perfil y casi ninguna comprobaba el rol. La interfaz no restringe acciones por rol, solo módulos del menú.
+- Decisiones del usuario (ADR-017): anular/cerrar facturas → administrador y contador; anular/editar cobros → administrador, agente y contador.
+- Migración `20261226140000_permisos_rpc.sql` **generada** a partir de las definiciones vigentes (21 funciones): empresa desde `current_tenant_id()` y comprobación de rol al inicio; `generar_facturas_recurrentes` limitado a la empresa del usuario (**B-020**: procesaba todas las empresas); `is_super_admin()` exige aal2 al consultarse por el propio super admin.
+- Pruebas: nueva `prueba-c1b-permisos` (19 casos, todos OK); V03 (recurrentes ya no tocan Beta) y X03 (aal1 no escribe ni el super admin lee; aal2 sí) con las salidas nuevas; resto de pruebas de base de datos sin cambios. Corrección de B-073: solo al super admin le falta dónde cambiar la contraseña.
+- E2E: R1 23/23, R3 18/18, R4 11/11; R2 19/19 tras invertir los dos casos que fijaban el comportamiento corregido (F016: el agente recibe "Sin permiso" y el contador anula y cierra; F020: la plantilla de Beta ya no avanza). B-075 retirado: era B-020, ya en el backlog. Evidencia: `.corpus/pruebas/c1b-permisos.txt`.
+
+### 2026-12-26 — **C1b aprobado por el usuario (L3)**.
+
 ### Siguiente
 - **Fase B:** C1 (seguridad pendiente) y después B-073 (cambio de contraseña para todos los roles). **S7b** tras el periodo estable.
 - B-015, B-018/B-019 y B-041 **aplicadas en producción** (2026-12-21). B-061 también aplicada y probada en la app.
