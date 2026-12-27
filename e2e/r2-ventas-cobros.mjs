@@ -265,29 +265,35 @@ if (COMPLETO) {
 
   // ============================== F-016 anular y cerrar ==============================
   await caso("F016-anular-cerrar", "F-016", async () => {
+    // C1b (B-014, ADR-017): el agente emite pero ya no puede anular ni cerrar; el contador sí
     const ctx = await contexto(); const page = await ctx.newPage();
     await iniciarSesion(page, correo("agente.alfa"));
     const r1 = await emitir(page, { desc: "[SINT] Para anular " + SUF }); const idA = await r1.json(); await page.waitForTimeout(1500);
     const r2 = await emitir(page, { condicion: "credito", desc: "[SINT] Para cerrar " + SUF, cant: 1, precio: 1000 }); const idC = await r2.json(); await page.waitForTimeout(1500);
-    const accion = async (id, boton, toastTxt, rpc) => {
-      await ir(page, `/facturas/${id}`); await page.getByRole("button", { name: boton, exact: true }).first().click();
-      await page.getByRole("dialog").getByRole("button", { name: boton, exact: true }).click();
-      const corto = await esperarToast(page, "Motivo requerido").catch(() => false);
-      await page.getByPlaceholder("Motivo…").fill("[SINT] motivo de prueba R2");
-      const rr = page.waitForResponse((r) => r.url().includes(`/rpc/${rpc}`));
-      await page.getByRole("dialog").getByRole("button", { name: boton, exact: true }).click(); const x = await rr;
-      const t = await esperarToast(page, toastTxt).catch(() => false); await page.waitForTimeout(800);
+    const accion = async (pg, id, boton, toastTxt, rpc) => {
+      await ir(pg, `/facturas/${id}`); await pg.getByRole("button", { name: boton, exact: true }).first().click();
+      await pg.getByRole("dialog").getByRole("button", { name: boton, exact: true }).click();
+      const corto = await esperarToast(pg, "Motivo requerido").catch(() => false);
+      await pg.getByPlaceholder("Motivo…").fill("[SINT] motivo de prueba R2");
+      const rr = pg.waitForResponse((r) => r.url().includes(`/rpc/${rpc}`));
+      await pg.getByRole("dialog").getByRole("button", { name: boton, exact: true }).click(); const x = await rr;
+      const t = await esperarToast(pg, toastTxt).catch(() => false); await pg.waitForTimeout(800);
       return { corto, http: x.status(), t };
     };
-    const a = await accion(idA, "Anular", "Factura anulada", "anular_factura");
-    const c = await accion(idC, "Cerrar", "Factura cerrada", "cerrar_factura");
+    const ag = await accion(page, idA, "Anular", "Sin permiso", "anular_factura");
+    const [tras] = await db(`facturas?select=estado&id=eq.${idA}`);
+    await ctx.close();
+    const ctx2 = await contexto(); const p2 = await ctx2.newPage();
+    await iniciarSesion(p2, correo("contador.alfa"));
+    const a = await accion(p2, idA, "Anular", "Factura anulada", "anular_factura");
+    const c = await accion(p2, idC, "Cerrar", "Factura cerrada", "cerrar_factura");
     const [fa] = await db(`facturas?select=estado,motivo_estado,ncf&id=eq.${idA}`);
     const [fc] = await db(`facturas?select=estado&id=eq.${idC}`);
     const reversion = await db(`asientos_contables?select=concepto&tenant_id=eq.${TENANT_ALFA}&concepto=like.${encodeURIComponent("Anulación factura " + fa.ncf + "*")}`);
     const asientosC = await db(`asientos_contables?select=id&origen_id=eq.${idC}`);
-    await ctx.close();
-    return { ok: a.corto && a.http < 300 && a.t && fa.estado === "anulada" && reversion.length === 1 && c.http < 300 && c.t && fc.estado === "cerrada" && asientosC.length === 1,
-      detalle: `agente anula (RPC sin chequeo de rol, B-014): motivo vacío rechazado ${a.corto}, → ${a.http} ${a.t}, estado ${fa.estado}, asiento de reversión ${reversion.length}; cierra → ${c.http} ${c.t}, estado ${fc.estado}, asientos de la cerrada ${asientosC.length} (sin asiento de cierre)` };
+    await ctx2.close();
+    return { ok: ag.http >= 400 && ag.t && tras.estado !== "anulada" && a.corto && a.http < 300 && a.t && fa.estado === "anulada" && reversion.length === 1 && c.http < 300 && c.t && fc.estado === "cerrada" && asientosC.length === 1,
+      detalle: `agente intenta anular → ${ag.http} "Sin permiso" ${ag.t}, estado sigue ${tras.estado} (C1b, B-014); contador anula: motivo vacío rechazado ${a.corto}, → ${a.http} ${a.t}, estado ${fa.estado}, asiento de reversión ${reversion.length}; cierra → ${c.http} ${c.t}, estado ${fc.estado}, asientos de la cerrada ${asientosC.length} (sin asiento de cierre)` };
   });
 
   // ============================== F-017 / F-018 cotizaciones y conversión ==============================
@@ -367,8 +373,8 @@ if (COMPLETO) {
     const despuesBeta = antesBeta.length ? await db(`facturas_recurrentes?select=id,proxima_emision&id=eq.${antesBeta[0].id}`) : [];
     await ctx.close();
     const avanzoBeta = antesBeta.length > 0 && despuesBeta[0]?.proxima_emision !== antesBeta[0].proxima_emision;
-    return { ok: lista.status() === 400 && vacia && g.status() === 200 && t && facDespues === facAntes && avanzoBeta,
-      detalle: `lista → HTTP ${lista.status()} (PGRST200 sin FK, B-016) y "Sin plantillas recurrentes" ${vacia}; Ejecutar pendientes → ${g.status()}, ${n} plantillas, aviso ${t}; facturas ${facAntes}→${facDespues} (no emite, conocido: B-031); plantilla de Beta avanzada desde Alfa ${avanzoBeta} (conocido: B-020)` };
+    return { ok: lista.status() === 400 && vacia && g.status() === 200 && t && facDespues === facAntes && antesBeta.length > 0 && !avanzoBeta,
+      detalle: `lista → HTTP ${lista.status()} (PGRST200 sin FK, B-016) y "Sin plantillas recurrentes" ${vacia}; Ejecutar pendientes → ${g.status()}, ${n} plantillas, aviso ${t}; facturas ${facAntes}→${facDespues} (no emite, conocido: B-031); plantilla de Beta avanzada desde Alfa ${avanzoBeta} (B-020 corregido en C1b: ya no)` };
   });
 
   // ============================== F-021 / F-022 / F-023 cobros ==============================

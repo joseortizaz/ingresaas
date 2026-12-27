@@ -36,7 +36,7 @@ BEGIN
   EXCEPTION WHEN SQLSTATE 'P0099' THEN NULL; WHEN OTHERS THEN r := 'rechazado: '||left(SQLERRM,80); END;
   EXECUTE 'RESET ROLE'; INSERT INTO _r VALUES ('X02','F-004 el indicador se quita sin cambiar la contraseña', r);
 
-  -- X03 2FA: con factor verificado y sesión aal1: (a) usuario normal no ve datos pero sí factura por RPC; (b) super admin sigue leyendo todo
+  -- X03 2FA (corregido en C1b, B-052): con factor verificado, aal1 no lee ni escribe (usuario normal ni super admin); aal2 sí
   BEGIN
     INSERT INTO auth.mfa_factors (id, user_id, friendly_name, factor_type, status, created_at, updated_at, secret)
       VALUES (gen_random_uuid(), ADMIN_A::uuid, '[SINT] totp', 'totp', 'verified', now(), now(), 'SINTETICO'),
@@ -44,12 +44,24 @@ BEGIN
     PERFORM pg_temp.como(ADMIN_A, 'aal1');
     SELECT count(*) INTO n FROM facturas;
     r := 'admin.alfa aal1: facturas visibles ' || n;
-    PERFORM public.crear_factura('a2000000-0000-4000-8000-000000000001','B02','contado',current_date,'monto',0,'[{"descripcion":"x","cantidad":1,"precio":1,"tasa_itbis":0}]'::jsonb,NULL);
-    r := r || ' | crear_factura con aal1: PERMITIDO';
+    BEGIN
+      PERFORM public.crear_factura('a2000000-0000-4000-8000-000000000001','B02','contado',current_date,'monto',0,'[{"descripcion":"x","cantidad":1,"precio":1,"tasa_itbis":0}]'::jsonb,NULL);
+      r := r || ' | crear_factura con aal1: PERMITIDO';
+    EXCEPTION WHEN OTHERS THEN r := r || ' | crear_factura con aal1: ' || left(SQLERRM, 40); END;
+    EXECUTE 'RESET ROLE';
+    PERFORM pg_temp.como(ADMIN_A, 'aal2');
+    BEGIN
+      PERFORM public.crear_factura('a2000000-0000-4000-8000-000000000001','B02','contado',current_date,'monto',0,'[{"descripcion":"x","cantidad":1,"precio":1,"tasa_itbis":0}]'::jsonb,NULL);
+      r := r || ' | con aal2: PERMITIDO';
+    EXCEPTION WHEN OTHERS THEN r := r || ' | con aal2: ' || left(SQLERRM, 40); END;
     EXECUTE 'RESET ROLE';
     PERFORM pg_temp.como(SUPER, 'aal1');
     SELECT count(*) INTO n FROM facturas;
     r := r || ' | super.admin aal1: facturas visibles ' || n;
+    EXECUTE 'RESET ROLE';
+    PERFORM pg_temp.como(SUPER, 'aal2');
+    SELECT count(*) INTO n FROM facturas;
+    r := r || ' | con aal2: ' || n;
     EXECUTE 'RESET ROLE';
     RAISE EXCEPTION 'x' USING ERRCODE='P0099';
   EXCEPTION WHEN SQLSTATE 'P0099' THEN NULL; WHEN OTHERS THEN r := coalesce(r,'') || ' | error: '||left(SQLERRM,80); END;

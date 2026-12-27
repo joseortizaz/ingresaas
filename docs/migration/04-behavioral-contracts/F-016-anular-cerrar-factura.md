@@ -66,3 +66,6 @@ En la RPC, `anular_factura` solo rechaza las ya anuladas (**una cerrada se puede
 ## Verificación R2 (2026-12-23)
 - [V] El agente anula (RPC sin chequeo de rol, B-014): motivo vacío rechazado, 204, "Factura anulada", asiento de reversión; cerrar → 204, "Factura cerrada", sin asiento de cierre.
 - Suite `e2e/r2-ventas-cobros.mjs`: **19/19 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y 6/6 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r2-resultado.txt`.
+
+## Cambio aprobado C1b (2026-12-26, ADR-017)
+- **B-014:** anular y cerrar facturas, solo **administrador y contador** (decisión del usuario); el agente recibe "Sin permiso".

@@ -17,6 +17,13 @@
   - Al inicio de cada sesión, comprobar que en `main` no hay commits nuevos del bot: `git fetch && git log 9cfa3c4..origin/main --format='%h %an %s'`. Si aparece alguno, registrarlo como incidencia y evaluar si hay que volver a capturar.
 - **Contratos relacionados:** ninguno todavía.
 
+## ADR-017 — Permisos de las funciones de escritura (C1b)
+
+- **Fecha:** 2026-12-26 (fase B).
+- **Contexto:** las funciones de escritura leían la empresa del perfil (sin exigir la 2FA, B-052) y casi ninguna comprobaba el rol (B-014): la interfaz solo controla qué módulos aparecen en el menú.
+- **Decisión:** cada función toma la empresa de `current_tenant_id()` (exige aal2 si el usuario tiene 2FA) y exige el rol que ve su módulo en el menú: facturación, cotizaciones, conduces, cobros, clientes e inventario → administrador, contador y agente; gastos y nómina → administrador y contador; recurrentes → administrador y agente. **Decisiones del usuario:** anular y cerrar facturas, solo **administrador y contador**; anular y editar cobros, **administrador, agente y contador**. `is_super_admin()` exige aal2 al consultarse por el propio super admin.
+- **Consecuencias:** el agente ya no puede anular ni cerrar facturas ni tocar la nómina por ninguna vía; una sesión sin la 2FA no escribe. La migración `20261226140000_permisos_rpc.sql` se generó a partir de las definiciones vigentes (cambio mecánico revisado función a función) y la prueba `prueba-c1b-permisos` fija la matriz.
+
 ## ADR-016 — Correo propio: proveedor por entorno y hook nativo de Supabase
 
 - **Fecha:** 2026-12-22 (Capa 4, S4). Desarrolla ADR-010.
