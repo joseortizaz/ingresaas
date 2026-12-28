@@ -27,3 +27,6 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Cambio aprobado C1b (2026-12-26, ADR-017)
 - **B-052:** con 2FA activa, una sesión que no ha pasado el segundo factor (aal1) **ya no escribe** por las funciones de la base ("Sin permiso") y el super admin en aal1 ya no lee los datos de las empresas. Con aal2, todo igual que antes.
+
+## Cambio aprobado B-073 (slice M4, 2026-12-28)
+- La entrada del menú «Verificación en dos pasos» pasa a ser **«Seguridad»** (misma ruta `/mfa`, todos los roles, también el super admin) y contiene el **cambio de contraseña** y la 2FA. El cambio pide la contraseña actual: la comprueba el servidor sin tocar la sesión del navegador y con un límite de 5 intentos cada 15 minutos; después la cambia el navegador con su sesión, que se mantiene (también en aal2). Perfil de Empresa → Seguridad usa el mismo componente.

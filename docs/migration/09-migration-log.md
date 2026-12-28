@@ -385,8 +385,16 @@
 ### 2026-12-28 — **C1d aprobado por el usuario (L3)**. Con C1d termina C1.
 - **CI del PR de C1d en rojo por el ensayo de migración (S5), causado por C1c:** `cargar.mjs` vaciaba solo las 45 tablas del esquema base y `invitaciones_miembro` (C1c) referencia a `tenants` → TRUNCATE 0A000. Ahora vacía todas las tablas reales de `public` del destino. Ensayo local completo correcto. Lección: ejecutar el ensayo de migración en la verificación de todo slice que añada tablas.
 
+### 2026-12-28 — **C1d CERRADO** (desplegado por el usuario). **C1 completa** (C1a–C1d).
+
+### 2026-12-28 — Fase B · M4 Sección «Seguridad» para todos los roles (B-073, en verificación)
+- Rama `mejora/b073-seguridad-usuarios`. El menú «Verificación en dos pasos» (`/mfa`, todos los roles) pasa a «Seguridad» con `CambiarPasswordCard` (compartido con Perfil de Empresa → Seguridad) y la 2FA. La contraseña actual la comprueba `verificarPasswordActual` en el servidor (token de Auth aparte, descartado; límite 5/15 min con `consumir_limite`); el cambio lo hace el navegador con `updateUser`, así la sesión (aal2) se mantiene.
+- Pruebas: R1 **24/24** con el caso nuevo `B073-seguridad` (super admin: actual incorrecta rechazada, cambio correcto, sigue con sesión, entra con la nueva) y el menú renombrado; 60 unitarias; tipos.
+
+### 2026-12-28 — **M4 aprobado por el usuario (L3)**.
+
 ### Siguiente
-- **Fase B:** B-073 (Seguridad para todos los roles: contraseña con la actual + 2FA); después C2 (facturación y cobros). **S7b** tras el periodo estable.
+- **Fase B:** C2 (facturación y cobros: B-024, B-032, B-029, B-031, B-020 ya hecho, B-021, B-016, B-054, B-048). **S7b** tras el periodo estable.
 - B-015, B-018/B-019 y B-041 **aplicadas en producción** (2026-12-21). B-061 también aplicada y probada en la app.
 
 ### Incertidumbres abiertas tocadas
