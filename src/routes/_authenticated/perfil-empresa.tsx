@@ -14,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Trash2, Upload, KeyRound, Building2, Users, UserPlus, ShieldOff } from "lucide-react";
 import { TwoFactorCard } from "@/components/TwoFactorCard";
+import { CambiarPasswordCard } from "@/components/CambiarPasswordCard";
 import { addMember, updateMemberRole, removeMember, resetMemberPassword, resetMemberMfa } from "@/lib/team.functions";
 
 export const Route = createFileRoute("/_authenticated/perfil-empresa")({ component: PerfilEmpresa });
@@ -405,33 +406,11 @@ function EquipoTab({ canEdit }: { canEdit: boolean }) {
 }
 
 function SeguridadTab() {
-  const [pwd, setPwd] = useState("");
-  const [pwd2, setPwd2] = useState("");
-  const [loading, setLoading] = useState(false);
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (pwd.length < 8) { toast.error("Mínimo 8 caracteres"); return; }
-    if (pwd !== pwd2) { toast.error("Las contraseñas no coinciden"); return; }
-    setLoading(true);
-    const { error } = await supabase.auth.updateUser({ password: pwd });
-    setLoading(false);
-    if (error) { toast.error(error.message); return; }
-    toast.success("Contraseña actualizada");
-    setPwd(""); setPwd2("");
-  };
-
+  // B-073: mismo componente que la sección Seguridad del menú (pide la contraseña actual)
   return (
     <div>
-    <Card className="p-5 mt-4 max-w-lg">
-      <h3 className="font-semibold mb-4">Cambiar contraseña</h3>
-      <form className="space-y-3" onSubmit={submit}>
-        <div><Label>Nueva contraseña</Label><Input type="password" value={pwd} onChange={(e) => setPwd(e.target.value)} className="mt-1" required minLength={8} /></div>
-        <div><Label>Confirmar contraseña</Label><Input type="password" value={pwd2} onChange={(e) => setPwd2(e.target.value)} className="mt-1" required minLength={8} /></div>
-        <Button type="submit" disabled={loading}>{loading ? "Guardando…" : "Actualizar contraseña"}</Button>
-      </form>
-    </Card>
-    <TwoFactorCard />
+      <CambiarPasswordCard className="mt-4 max-w-lg" />
+      <TwoFactorCard />
     </div>
   );
 }

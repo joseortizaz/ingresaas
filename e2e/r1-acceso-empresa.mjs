@@ -30,7 +30,7 @@ const NAV = [
   ["Asientos", ["administrador", "contador"]], ["Nómina", ["administrador", "contador"]], ["Reportes DGII", null],
   ["Ingresos y Gastos", ["administrador"]], ["Configuración Fiscal", ["administrador"]], ["API & Webhooks", ["administrador"]],
   ["Perfil de Empresa", ["administrador", "contador", "agente_facturacion"]], ["Auditoría", ["administrador"]], ["Planes", ["administrador"]],
-  ["Mi Suscripción", ["administrador"]], ["Verificación en dos pasos", ["super_admin", "administrador", "contador", "agente_facturacion"]],
+  ["Mi Suscripción", ["administrador"]], ["Seguridad", ["super_admin", "administrador", "contador", "agente_facturacion"]],
 ];
 const menuEsperado = (roles) =>
   roles.includes("super_admin")
@@ -358,6 +358,30 @@ if (COMPLETO) {
     await ctx.close();
     return { ok: v1 && r.status() < 300 && v2 && t.rnc === "131000001" && Number(t.itbis_tasa_principal) === 17 && rr.status() < 300 && v3 && b02.secuencia_hasta === 500 && banco?.activo === false,
       detalle: `RNC "123" rechazado ${v1}; guardar → ${r.status()} ${v2}; base rnc ${t.rnc} itbis ${t.itbis_tasa_principal} (conocido: B-054, sin efecto); NCF B02 hasta → ${rr.status()} ${v3} = ${b02.secuencia_hasta}; banco creado y desactivado ${banco?.activo === false}` };
+  });
+
+  // ============================== B-073 sección Seguridad para todos los roles ==============================
+  await caso("B073-seguridad", "F-004", async () => {
+    // el super admin (antes sin sitio para cambiar su contraseña) la cambia desde Seguridad sin perder la sesión
+    const ctx = await contexto(); const page = await ctx.newPage(); await iniciarSesion(page, correo("super.admin"));
+    await page.getByRole("link", { name: "Seguridad", exact: true }).first().click();
+    await page.getByText("Cambiar contraseña").first().waitFor({ timeout: 15000 });
+    const nueva = "Nueva-" + cfg.PW;
+    await page.fill("#pwd-actual", "incorrecta-" + cfg.PW); await page.fill("#pwd-nueva", nueva); await page.fill("#pwd-nueva2", nueva);
+    await page.getByRole("button", { name: "Actualizar contraseña" }).click();
+    const mala = await esperarToast(page, "La contraseña actual no es correcta").catch(() => false);
+    await page.fill("#pwd-actual", cfg.PW);
+    await page.getByRole("button", { name: "Actualizar contraseña" }).click();
+    const ok1 = await esperarToast(page, "Contraseña actualizada").catch(() => false);
+    await page.waitForTimeout(800); await ir(page, "/superadmin");
+    const sigue = await page.getByText("Panel Super Administrador").first().isVisible().catch(() => false);
+    await ctx.close();
+    const entra = await fetch(`${cfg.API}/auth/v1/token?grant_type=password`, { method: "POST", headers: { apikey: cfg.ANON, "content-type": "application/json" }, body: JSON.stringify({ email: correo("super.admin"), password: nueva }) });
+    // se restaura la contraseña sintética para no afectar a otros casos
+    const su = await usuarioPorCorreo(correo("super.admin"));
+    await adminAuth(`users/${su.id}`, { method: "PUT", body: JSON.stringify({ password: cfg.PW }) });
+    return { ok: mala && ok1 && sigue && entra.status === 200,
+      detalle: `super admin en Seguridad: actual incorrecta rechazada ${mala}; cambio → "Contraseña actualizada" ${ok1}; sigue con sesión en su panel ${sigue}; entra con la nueva ${entra.status}` };
   });
 }
 

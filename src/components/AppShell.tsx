@@ -36,7 +36,7 @@ const NAV: Item[] = [
   { to: "/auditoria", label: "Auditoría", icon: ShieldCheck, roles: ["administrador"] },
   { to: "/planes", label: "Planes", icon: Sparkles, roles: ["administrador"] },
   { to: "/suscripcion", label: "Mi Suscripción", icon: CreditCard, roles: ["administrador"] },
-  { to: "/mfa", label: "Verificación en dos pasos", icon: KeyRound, roles: ["super_admin", "administrador", "contador", "agente_facturacion"] },
+  { to: "/mfa", label: "Seguridad", icon: KeyRound, roles: ["super_admin", "administrador", "contador", "agente_facturacion"] },
 ];
 
 export function AppShell() {
