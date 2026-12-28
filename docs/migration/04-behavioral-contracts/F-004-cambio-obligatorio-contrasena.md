@@ -22,3 +22,6 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 - [V] `nuevo.alfa` va a `/cambiar-password` desde cualquier ruta privada; validaciones; `PUT /auth/v1/user` 200 → `/dashboard`; indicador en `false`; ya navega libremente.
 - [V] Detalle: tras el cambio la página hace una **recarga completa** (`window.location.href`), así que el aviso "Contraseña actualizada" apenas se ve (B-065).
 - Misma suite (`e2e/r1-acceso-empresa.mjs`) **23/23 con la construcción propia y con la de Lovable** (local) y 15/15 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r1-resultado.txt`.
+
+## Cambio aprobado C1c (2026-12-26)
+- **B-051:** el usuario ya no puede quitarse `debe_cambiar_password` (solo puede modificar nombre y correo de su perfil). La pantalla de cambio obligatorio llama a una función de servidor que cambia la contraseña y quita el indicador a la vez.

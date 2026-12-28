@@ -28,3 +28,7 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Cambio aprobado B-070 (slice M1, 2026-12-25)
 - Los correos de autenticación (alta, invitación, enlace de acceso, recuperación, cambio de correo y reautenticación) pasan a **español**, con el nombre **IngreSaaS** en el texto, el asunto y el remitente. El original estaba en inglés y usaba el nombre antiguo «balanceactivo». Enlaces, caducidades y flujo, sin cambios.
+
+## Cambio aprobado C1c (2026-12-26)
+- **B-053:** agregar, cambiar el rol o quitar miembros exige ser administrador **de la empresa actual** (antes bastaba con serlo en cualquiera) y con la 2FA superada si está activa.
+- **B-050:** agregar un miembro ya no crea una empresa huérfana "Mi Empresa": el servidor deja una invitación (tabla solo de servidor) que el disparador de alta consume por el correo.

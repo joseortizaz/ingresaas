@@ -210,7 +210,8 @@ if (COMPLETO) {
     await page.fill("#pwd2", "Otra-" + cfg.PW);
     // Tras el cambio la página hace una recarga completa (window.location.href = "/dashboard"): el aviso
     // "Contraseña actualizada" apenas se ve; se comprueba la respuesta de Auth y el destino.
-    const ru = page.waitForResponse((r) => r.url().includes("/auth/v1/user") && r.request().method() === "PUT");
+    // C1c (B-051): el cambio lo hace una función de servidor (cambia la contraseña y quita el indicador a la vez)
+    const ru = page.waitForResponse((r) => r.url().includes("_serverFn") && r.request().method() === "POST");
     await page.locator('form button[type="submit"]').last().click();
     const upd = await ru;
     await page.waitForURL((u) => u.pathname === "/dashboard", { timeout: 20000 }).catch(() => {});
@@ -218,8 +219,9 @@ if (COMPLETO) {
     await page.waitForTimeout(1000); await ir(page, "/facturas"); await page.waitForTimeout(800);
     const libre = new URL(page.url()).pathname; await ctx.close();
     const usr = await usuarioPorCorreo(correo("nuevo.alfa")); const [p] = await db(`profiles?select=debe_cambiar_password&id=eq.${usr.id}`);
-    return { ok: forzado === "/cambiar-password" && v1 && v2 && v3 && libre === "/facturas" && p.debe_cambiar_password === false,
-      detalle: `entrada ${entrada}; /facturas → ${forzado}; <8 ${v1}; no coinciden ${v2}; PUT /auth/v1/user 200 y → /dashboard ${v3}; después /facturas → ${libre}; indicador ${p.debe_cambiar_password}` };
+    const nueva = await fetch(`${cfg.API}/auth/v1/token?grant_type=password`, { method: "POST", headers: { apikey: cfg.ANON, "content-type": "application/json" }, body: JSON.stringify({ email: correo("nuevo.alfa"), password: "Otra-" + cfg.PW }) });
+    return { ok: forzado === "/cambiar-password" && v1 && v2 && v3 && libre === "/facturas" && p.debe_cambiar_password === false && nueva.status === 200,
+      detalle: `entrada ${entrada}; /facturas → ${forzado}; <8 ${v1}; no coinciden ${v2}; función de servidor 200 y → /dashboard ${v3}; después /facturas → ${libre}; indicador ${p.debe_cambiar_password}; la contraseña nueva vale ${nueva.status}` };
   });
 
   // ============================== F-005 verificación en dos pasos ==============================
@@ -317,12 +319,12 @@ if (COMPLETO) {
     const sigue = await usuarioPorCorreo(nuevo);
     const perfilTras = await db(`profiles?select=id&id=eq.${usr.id}`); const rolesTras = await db(`user_roles?select=role&user_id=eq.${usr.id}`);
     await ctx.close();
-    // Rol por defecto del formulario: Agente de Facturación. Al quitar el acceso se borran perfil y roles, pero la
-    // cuenta de Auth NO se borra: deleteUser falla por logs_auditoria (B-064) y removeMember oculta el error.
+    // Rol por defecto del formulario: Agente de Facturación. Al quitar el acceso se borran perfil, roles y la cuenta de
+    // Auth: desde C1c no hay empresa huérfana ni su registro de auditoría, que antes bloqueaba el borrado (B-064).
     const ok = r.status() === 200 && t1 && pm.tenant_id === pa.tenant_id && pm.debe_cambiar_password === true &&
-      rolesM.length === 1 && rolesM[0].role === "agente_facturacion" && huerfanasDespues === huerfanasAntes + 1 && t2 && t3 && rolNuevo === "contador" &&
-      t4 && t5 && perfilTras.length === 0 && rolesTras.length === 0 && !!sigue;
-    return { ok, detalle: `alta → ${r.status()} ${t1}; empresa = la del admin ${pm.tenant_id === pa.tenant_id}; debe_cambiar ${pm.debe_cambiar_password}; rol inicial ${JSON.stringify(rolesM.map((x) => x.role))}; empresas "Mi Empresa" ${huerfanasAntes}→${huerfanasDespues} (conocido: B-050); correo existente rechazado ${t2}; rol → ${rolNuevo} ${t3}; contraseña restablecida ${t4}; acceso revocado ${t5}; perfil y roles borrados ${perfilTras.length === 0 && rolesTras.length === 0}; la cuenta sigue existiendo ${!!sigue} (conocido: B-064)` };
+      rolesM.length === 1 && rolesM[0].role === "agente_facturacion" && huerfanasDespues === huerfanasAntes && t2 && t3 && rolNuevo === "contador" &&
+      t4 && t5 && perfilTras.length === 0 && rolesTras.length === 0 && !sigue;
+    return { ok, detalle: `alta → ${r.status()} ${t1}; empresa = la del admin ${pm.tenant_id === pa.tenant_id}; debe_cambiar ${pm.debe_cambiar_password}; rol inicial ${JSON.stringify(rolesM.map((x) => x.role))}; empresas "Mi Empresa" ${huerfanasAntes}→${huerfanasDespues} (B-050 corregido en C1c: ninguna nueva); correo existente rechazado ${t2}; rol → ${rolNuevo} ${t3}; contraseña restablecida ${t4}; acceso revocado ${t5}; perfil y roles borrados ${perfilTras.length === 0 && rolesTras.length === 0}; la cuenta se borra ${!sigue} (sin empresa huérfana ya no la bloquea la auditoría: B-064 resuelto para miembros, C1c)` };
   });
 
   // ============================== F-009 configuración fiscal (edición) ==============================

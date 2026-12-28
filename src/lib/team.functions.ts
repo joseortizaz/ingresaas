@@ -24,10 +24,12 @@ export const addMember = createServerFn({ method: "POST" })
     const tenantId = profile?.tenant_id;
     if (!tenantId) throw new Error("Tenant no encontrado");
 
-    const { data: roles } = await supabase
-      .from("user_roles").select("role").eq("user_id", userId);
-    const isAdmin = (roles ?? []).some((r) => r.role === "administrador");
+    // C1c (B-053): administrador en la empresa actual, no en cualquiera (has_role usa current_tenant_id y exige 2FA)
+    const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: userId, _role: "administrador" });
     if (!isAdmin) throw new Error("Solo administradores pueden agregar miembros");
+
+    // C1c (B-050): invitación para que handle_new_user() ponga la cuenta en esta empresa (sin empresa huérfana)
+    await (supabaseAdmin as unknown as { from: (t: string) => any }).from("invitaciones_miembro").upsert({ email: data.email.toLowerCase(), tenant_id: tenantId, creada: new Date().toISOString() });
 
     // Crear el usuario. NUNCA se reutiliza una cuenta existente (B-049): antes,
     // si el correo ya existía, se le asignaba la contraseña provisional elegida
@@ -58,6 +60,8 @@ export const addMember = createServerFn({ method: "POST" })
       throw new Error(createErr?.message ?? "No se pudo crear el usuario");
     }
     const newUserId = created.user.id;
+    // La invitación la consume el disparador; si no se usó (p. ej. otro error), se retira.
+    await (supabaseAdmin as unknown as { from: (t: string) => any }).from("invitaciones_miembro").delete().eq("email", data.email.toLowerCase());
 
     // Forzar perfil al tenant correcto (handle_new_user pudo crear uno separado)
     await supabaseAdmin.from("profiles").upsert({
@@ -96,9 +100,9 @@ export const updateMemberRole = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const { data: roles } = await supabase
-      .from("user_roles").select("role").eq("user_id", userId);
-    if (!(roles ?? []).some((r) => r.role === "administrador")) {
+    // C1c (B-053): administrador en la empresa actual
+    const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: userId, _role: "administrador" });
+    if (!isAdmin) {
       throw new Error("Solo administradores");
     }
     const { data: profile } = await supabase
@@ -127,9 +131,9 @@ export const removeMember = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     if (data.userId === userId) throw new Error("No puedes eliminarte a ti mismo");
-    const { data: roles } = await supabase
-      .from("user_roles").select("role").eq("user_id", userId);
-    if (!(roles ?? []).some((r) => r.role === "administrador")) {
+    // C1c (B-053): administrador en la empresa actual
+    const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: userId, _role: "administrador" });
+    if (!isAdmin) {
       throw new Error("Solo administradores");
     }
     const { data: profile } = await supabase

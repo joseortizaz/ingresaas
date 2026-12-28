@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { permitirRedLocal, urlWebhookPermitida } from "@/lib/webhook-url";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export const createApiKey = createServerFn({ method: "POST" })
@@ -32,7 +33,7 @@ export const createWebhookEndpoint = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
     z.object({
-      url: z.string().url(),
+      url: z.string().url().refine((u) => urlWebhookPermitida(u, permitirRedLocal()), "URL de webhook no permitida: debe ser https y no apuntar a redes internas"),
       events: z.array(z.string()).min(1),
     }).parse(input),
   )

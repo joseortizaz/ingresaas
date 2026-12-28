@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
+import { cambiarPasswordObligatoria } from "@/lib/password.functions";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/cambiar-password")({
@@ -45,13 +46,14 @@ function CambiarPasswordPage() {
     if (pwd.length < 8) return toast.error("La contraseña debe tener al menos 8 caracteres");
     if (pwd !== pwd2) return toast.error("Las contraseñas no coinciden");
     setLoading(true);
-    const { error } = await supabase.auth.updateUser({ password: pwd });
-    if (error) {
+    // C1c (B-051): el servidor cambia la contraseña y quita el indicador a la vez
+    try {
+      await cambiarPasswordObligatoria({ data: { password: pwd } });
+      // Cambiar la contraseña desde el servidor cierra las sesiones abiertas: se vuelve a entrar con la nueva.
+      if (auth.user?.email) await supabase.auth.signInWithPassword({ email: auth.user.email, password: pwd });
+    } catch (err: any) {
       setLoading(false);
-      return toast.error(error.message);
-    }
-    if (auth.user) {
-      await supabase.from("profiles").update({ debe_cambiar_password: false }).eq("id", auth.user.id);
+      return toast.error(err?.message ?? "No se pudo cambiar la contraseña");
     }
     setLoading(false);
     toast.success("Contraseña actualizada");
