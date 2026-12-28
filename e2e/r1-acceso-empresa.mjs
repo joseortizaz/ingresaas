@@ -11,6 +11,9 @@ import {
   correo, unico, db, adminAuth, usuarioPorCorreo, ultimoCorreo, totp, escribirOtp,
 } from "./lib.mjs";
 
+/** C1d (B-011): ¿muestra la guarda de ruta el aviso de "sin acceso"? */
+async function sinAcceso(page) { return page.getByText("No tienes acceso a esta sección").first().waitFor({ timeout: 15000 }).then(() => true).catch(() => false); }
+
 exigir("BASE", "API", "ANON", "PW");
 const MODO = process.env.MODO || "completo";
 const COMPLETO = MODO === "completo";
@@ -113,9 +116,9 @@ await caso("F006-salir", "F-006", async () => {
 await caso("F009-solo-admin", "F-009", async () => {
   const ctx = await contexto(); const page = await ctx.newPage();
   await iniciarSesion(page, correo("contador.alfa")); await ir(page, "/configuracion");
-  const aviso = await esperarToast(page, "Solo el administrador puede ver esta sección.").catch(() => false);
+  const aviso = await sinAcceso(page);
   await ctx.close();
-  return { ok: aviso, detalle: `contador en /configuracion → aviso de solo administrador: ${aviso}` };
+  return { ok: aviso, detalle: `contador en /configuracion → "No tienes acceso a esta sección" ${aviso} (guarda de ruta, C1d)` };
 });
 
 // ============================== F-007 perfil (lectura) ==============================

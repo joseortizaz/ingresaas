@@ -7,6 +7,9 @@ import {
   cfg, exigir, caso, resumen, contexto, cerrarNavegador, ir, esperarToast, iniciarSesion, correo, db, usuarioPorCorreo,
 } from "./lib.mjs";
 
+/** C1d (B-011): ¿muestra la guarda de ruta el aviso de "sin acceso"? */
+async function sinAcceso(page) { return page.getByText("No tienes acceso a esta sección").first().waitFor({ timeout: 15000 }).then(() => true).catch(() => false); }
+
 exigir("BASE", "API", "ANON", "PW");
 const MODO = process.env.MODO || "completo";
 const COMPLETO = MODO === "completo";
@@ -27,12 +30,12 @@ async function cargar(page, ruta, tabla) {
 
 // ============================== Lectura (también en modo humo) ==============================
 await caso("F026-F029-agente", "F-026", async () => {
-  // el agente entra por URL a proveedores, gastos, cuentas y asientos: la RLS no le devuelve nada
+  // C1d (B-011): el agente que escribe la URL de proveedores, gastos, cuentas, asientos o empleados ve "sin acceso"
   const ctx = await contexto(); const page = await ctx.newPage(); await iniciarSesion(page, correo("agente.alfa"));
   const out = {};
-  for (const [r, t] of [["/proveedores", "proveedores"], ["/gastos", "gastos"], ["/cuentas", "cuentas_contables"], ["/asientos", "asientos_contables"], ["/nomina/empleados", "empleados"]]) out[r] = await cargar(page, r, t);
+  for (const r of ["/proveedores", "/gastos", "/cuentas", "/asientos", "/nomina/empleados"]) { await ir(page, r); out[r] = await sinAcceso(page); }
   await ctx.close();
-  return { ok: Object.values(out).every((x) => x.status === 200 && x.filas === 0), detalle: Object.entries(out).map(([r, x]) => `${r} ${x.status}/${x.filas}`).join(" · ") + " (RLS por rol)" };
+  return { ok: Object.values(out).every(Boolean), detalle: Object.entries(out).map(([r, x]) => `${r} sin acceso ${x}`).join(" · ") + " (guarda de ruta, C1d; además la RLS no le devuelve datos)" };
 });
 await caso("F028-F029-admin", "F-028", async () => {
   const ctx = await contexto(); const page = await ctx.newPage(); await iniciarSesion(page, correo("admin.alfa"));
@@ -79,14 +82,14 @@ await caso("F034-F035-listas", "F-034", async () => {
 await caso("F041-acceso", "F-041", async () => {
   const ctx = await contexto(); const page = await ctx.newPage(); await iniciarSesion(page, correo("contador.alfa"));
   await ir(page, "/reportes-internos");
-  const aviso = await page.getByText("Esta sección está disponible únicamente para administradores de la empresa.").first().isVisible().catch(() => false);
+  const aviso = await sinAcceso(page);
   await ctx.close();
   const ctx2 = await contexto(); const p2 = await ctx2.newPage(); await iniciarSesion(p2, correo("admin.alfa"));
   const rf = p2.waitForResponse((x) => x.url().includes("/rest/v1/facturas") && x.request().method() === "GET", { timeout: 20000 }).catch(() => null);
   await ir(p2, "/reportes-internos"); const f = await rf;
   const pestanas = await Promise.all(["Ingresos", "Productos más rentables", "Gastos", "Comparativo"].map((n) => p2.getByRole("tab", { name: n }).isVisible()));
   await ctx2.close();
-  return { ok: aviso && f?.status() === 200 && pestanas.every(Boolean), detalle: `contador → aviso de solo administradores ${aviso}; administrador → facturas ${f?.status()}, pestañas ${pestanas.every(Boolean)}` };
+  return { ok: aviso && f?.status() === 200 && pestanas.every(Boolean), detalle: `contador → "sin acceso" (guarda de ruta) ${aviso}; administrador → facturas ${f?.status()}, pestañas ${pestanas.every(Boolean)}` };
 });
 
 if (COMPLETO) {
@@ -195,13 +198,10 @@ if (COMPLETO) {
     await d.getByRole("button", { name: "Crear empleado" }).click(); const r = await ri;
     const t = await esperarToast(page, "Empleado creado").catch(() => false); await ctx.close();
     const [e] = await db(`empleados?select=salario_base,estado&tenant_id=eq.${TENANT_ALFA}&cedula=eq.${ced}`);
-    // el agente ve el botón pero la RLS rechaza el alta
+    // C1d (B-011): el agente ya no llega a la pantalla de empleados (antes la veía y la RLS rechazaba el alta)
     const ctx2 = await contexto(); const p2 = await ctx2.newPage(); await iniciarSesion(p2, correo("agente.alfa")); await ir(p2, "/nomina/empleados");
-    await p2.getByRole("button", { name: "Nuevo empleado" }).click(); const d2 = p2.getByRole("dialog");
-    await campo(d2, "Nombres *").fill("[SINT] X"); await campo(d2, "Apellidos *").fill("Y"); await campo(d2, "Cédula *").fill("403" + String(Date.now()).slice(-8));
-    await d2.getByRole("button", { name: "Crear empleado" }).click();
-    const rls = await esperarToast(p2, "row-level security").catch(() => false); await ctx2.close();
-    return { ok: v && r.status() === 201 && t && Number(e?.salario_base) === 45000 && rls, detalle: `validación ${v}; alta → ${r.status()} ${t}; salario ${e?.salario_base} ${e?.estado}; agente rechazado por RLS ${rls}` };
+    const rls = await sinAcceso(p2); await ctx2.close();
+    return { ok: v && r.status() === 201 && t && Number(e?.salario_base) === 45000 && rls, detalle: `validación ${v}; alta → ${r.status()} ${t}; salario ${e?.salario_base} ${e?.estado}; agente sin acceso a la pantalla ${rls} (guarda de ruta, C1d)` };
   });
 
   // ============================== F-032 tasas TSS ==============================

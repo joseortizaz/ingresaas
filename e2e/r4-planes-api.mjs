@@ -9,6 +9,9 @@ import {
   cfg, exigir, caso, resumen, contexto, cerrarNavegador, ir, esperarToast, iniciarSesion, correo, unico, db, usuarioPorCorreo,
 } from "./lib.mjs";
 
+/** C1d (B-011): ¿muestra la guarda de ruta el aviso de "sin acceso"? */
+async function sinAcceso(page) { return page.getByText("No tienes acceso a esta sección").first().waitFor({ timeout: 15000 }).then(() => true).catch(() => false); }
+
 exigir("BASE", "API", "ANON", "PW");
 const MODO = process.env.MODO || "completo";
 const COMPLETO = MODO === "completo";
@@ -36,12 +39,11 @@ await caso("F042-F043-admin", "F-042", async () => {
 });
 await caso("F042-F046-contador", "F-046", async () => {
   const ctx = await contexto(); const page = await ctx.newPage(); await iniciarSesion(page, correo("contador.alfa"));
-  await ir(page, "/auditoria"); const aud = await page.getByText("Solo administrador.").first().isVisible().catch(() => false);
-  await ir(page, "/planes"); const b = page.getByRole("button", { name: /Solicitar este plan/ });
-  await b.first().waitFor({ timeout: 15000 }); let deshab = 0; for (let i = 0; i < await b.count(); i++) if (await b.nth(i).isDisabled()) deshab++;
-  const nota = await page.getByText("Solo el administrador de la empresa puede solicitar una suscripción.").first().isVisible().catch(() => false);
+  // C1d (B-011): auditoría y planes son solo del administrador en el menú → "sin acceso" al escribir la URL
+  await ir(page, "/auditoria"); const aud = await sinAcceso(page);
+  await ir(page, "/planes"); const pl = await sinAcceso(page);
   await ctx.close();
-  return { ok: aud && deshab === 3 && nota, detalle: `contador: auditoría → "Solo administrador." ${aud}; planes con los 3 botones deshabilitados (${deshab}) y la nota "Solo el administrador de la empresa puede solicitar una suscripción." ${nota}` };
+  return { ok: aud && pl, detalle: `contador: auditoría → sin acceso ${aud}; planes → sin acceso ${pl} (guarda de ruta, C1d)` };
 });
 await caso("F046-auditoria", "F-046", async () => {
   const ctx = await contexto(); const page = await ctx.newPage(); await iniciarSesion(page, correo("admin.alfa"));

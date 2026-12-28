@@ -376,8 +376,16 @@
 
 ### 2026-12-28 — **C1c aprobado por el usuario (L3)**.
 
+### 2026-12-28 — **C1c CERRADO**: migración en producción (usuario) y en pruebas (Claude Code), Workers desplegados; recuento en producción: **0 empresas sin usuarios** (no hubo empresas huérfanas que limpiar).
+
+### 2026-12-28 — Fase B · C1d Guardas de ruta (B-011) (en verificación)
+- Rama `seguridad/c1d-guardas-ruta`. `src/lib/permisos-rutas.ts`: la entrada del menú más específica que cubre la ruta decide (`/nomina/periodos/…` → Nómina); el super admin solo accede a lo que su menú le muestra; rutas fuera del menú no se bloquean (las protege la RLS o son 404). `AppShell` muestra "No tienes acceso a esta sección" con enlace al inicio en lugar de la página.
+- Pruebas: 5 unitarias nuevas (60 en total). E2E: R2 19/19 sin cambios; los 5 casos que fijaban el acceso por URL a páginas de otros roles (R1 F009, R3 F026-F029, F031, F041, R4 F042-F046) se invierten para esperar el aviso. Resultados: **R1 23/23, R2 19/19, R3 18/18** (F037 falló una vez por un clic que no apareció a tiempo y pasó aislado: intermitente), **R4 11/11**. Evidencia: `.corpus/pruebas/c1d-guardas.txt`.
+
+### 2026-12-28 — **C1d aprobado por el usuario (L3)**. Con C1d termina C1.
+
 ### Siguiente
-- **Fase B:** C1 (seguridad pendiente) y después B-073 (cambio de contraseña para todos los roles). **S7b** tras el periodo estable.
+- **Fase B:** B-073 (Seguridad para todos los roles: contraseña con la actual + 2FA); después C2 (facturación y cobros). **S7b** tras el periodo estable.
 - B-015, B-018/B-019 y B-041 **aplicadas en producción** (2026-12-21). B-061 también aplicada y probada en la app.
 
 ### Incertidumbres abiertas tocadas
