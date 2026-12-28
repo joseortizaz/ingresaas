@@ -367,6 +367,15 @@
 
 ### 2026-12-26 — **C1b aprobado por el usuario (L3)**.
 
+### 2026-12-28 — **C1b CERRADO**: migración aplicada en producción (usuario) y en pruebas (Claude Code); la app funciona con normalidad (usuario); comprobado en pruebas que las funciones usan la empresa con 2FA y el rol.
+
+### 2026-12-26 — Fase B · C1c Correcciones puntuales de seguridad (B-053, B-051, B-057, B-050) (en verificación)
+- Rama `seguridad/c1c-correcciones`. **B-053:** `team.functions.ts` comprueba el administrador con `has_role` (empresa actual y 2FA). **B-050:** tabla `invitaciones_miembro` (solo `service_role`) que `addMember` rellena antes de crear la cuenta y `handle_new_user()` consume por el correo (vigencia 10 min): sin empresa huérfana. **B-051:** `profiles` solo permite a los usuarios actualizar `nombre` y `email`; el cambio obligatorio usa `cambiarPasswordObligatoria` (servidor: contraseña + indicador). **B-057:** `url_webhook_permitida()` y disparador en `webhook_endpoints` (al crear o cambiar la URL), validación en `createWebhookEndpoint` y en el despacho (`src/lib/webhook-url.ts`). En el entorno local de pruebas se permite la red local con `app.webhooks_red_local` y `WEBHOOK_PERMITIR_RED_LOCAL` (nunca en producción).
+- Migración `20261226160000_correcciones_c1c.sql`. Pruebas: `prueba-c1c` (invitado en su empresa sin empresa nueva, caducada y autorregistro como antes; indicador "permission denied" y nombre permitido; 7 URL comprobadas), X01/X02 con las salidas nuevas, 55 pruebas unitarias. R1 y R4 adaptados (F004 por la función de servidor y comprobación de la contraseña nueva; F008 sin empresa huérfana).
+- Resultados: **R1 23/23, R2 19/19, R4 11/11**. Efectos observados: (1) cambiar la contraseña desde el servidor cierra las sesiones abiertas → la página vuelve a iniciar sesión con la contraseña nueva, sin cambio visible; (2) al quitar el acceso a un miembro **su cuenta ya se borra** (sin empresa huérfana desaparece el registro de auditoría que la bloqueaba: B-064 resuelto para miembros). La opción de red local solo la puede activar `supabase_admin` (el usuario `postgres` recibe "permission denied"). Evidencia: `.corpus/pruebas/c1c-correcciones.txt`.
+
+### 2026-12-28 — **C1c aprobado por el usuario (L3)**.
+
 ### Siguiente
 - **Fase B:** C1 (seguridad pendiente) y después B-073 (cambio de contraseña para todos los roles). **S7b** tras el periodo estable.
 - B-015, B-018/B-019 y B-041 **aplicadas en producción** (2026-12-21). B-061 también aplicada y probada en la app.

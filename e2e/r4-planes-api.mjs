@@ -124,7 +124,7 @@ if (COMPLETO) {
     const t2 = await esperarToast(page, "Webhook creado").catch(() => false); await ctx.close();
     const [ep] = await db(`webhook_endpoints?select=secret,events,active&tenant_id=eq.${TA}&url=eq.${encodeURIComponent("http://127.0.0.1:8798/wh-r4")}`);
     return { ok: k.status() === 200 && t1 && !!TOKEN && hashOk && w.status() === 200 && t2 && ep?.secret?.startsWith("whsec_") && ep.active,
-      detalle: `clave → ${k.status()} ${t1}; token mostrado una vez ${!!TOKEN}; en base solo hash SHA-256 (coincide ${hashOk}) y prefijo ${key?.key_prefix}; webhook → ${w.status()} ${t2}, secreto whsec_ ${ep?.secret?.startsWith("whsec_")}, eventos ${JSON.stringify(ep?.events)} (URL sin restricción, conocido: B-057)` };
+      detalle: `clave → ${k.status()} ${t1}; token mostrado una vez ${!!TOKEN}; en base solo hash SHA-256 (coincide ${hashOk}) y prefijo ${key?.key_prefix}; webhook → ${w.status()} ${t2}, secreto whsec_ ${ep?.secret?.startsWith("whsec_")}, eventos ${JSON.stringify(ep?.events)} (URL validada desde C1c, B-057; en local se permite la red local)` };
   });
   await caso("F048-api", "F-048", async () => {
     if (!TOKEN) return { ok: false, detalle: "sin token de F047" };

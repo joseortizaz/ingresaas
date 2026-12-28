@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createHmac, timingSafeEqual } from "crypto";
+import { permitirRedLocal, urlWebhookPermitida } from "@/lib/webhook-url";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 const MAX_ATTEMPTS = 5;
@@ -53,6 +54,14 @@ export const Route = createFileRoute("/api/public/v1/deliver")({
             await supabaseAdmin.from("webhook_deliveries")
               .update({ delivered_at: new Date().toISOString(), last_error: "endpoint inactive" })
               .eq("id", d.id);
+            continue;
+          }
+          // C1c (B-057): no se envía a URL no permitidas (p. ej. guardadas antes de la validación)
+          if (!urlWebhookPermitida(ep.url, permitirRedLocal())) {
+            await supabaseAdmin.from("webhook_deliveries")
+              .update({ delivered_at: new Date().toISOString(), last_error: "URL no permitida" })
+              .eq("id", d.id);
+            results.push({ id: d.id, status: null, ok: false });
             continue;
           }
           const body = JSON.stringify({ event: d.event_type, data: d.payload, delivery_id: d.id });

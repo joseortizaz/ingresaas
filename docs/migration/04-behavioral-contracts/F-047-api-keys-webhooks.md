@@ -22,3 +22,6 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 - [V] Crear clave → 200 y "API key creada. Cópiala ahora, no se mostrará de nuevo."; el token se muestra una vez y en la base solo quedan su **hash SHA-256 (comprobado)** y el prefijo. Revocar → "API key revocada" y la clave pasa de `/me` 200 a 401 (la revocación es `revoked_at`, no `active=false`).
 - [V] Crear webhook → secreto `whsec_…` generado en el servidor y los 7 eventos marcados por defecto; se acepta una URL `http://127.0.0.1` (sin restricción, B-057).
 - Suite `e2e/r4-planes-api.mjs`: **11/11 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y 5/5 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r4-resultado.txt`.
+
+## Cambio aprobado C1c (2026-12-26)
+- **B-057:** la URL de un webhook debe ser `https` y no apuntar a `localhost`, IP privadas, de enlace local (incluida `169.254.169.254`), IPv6 literales ni nombres internos (`.local`, `.internal`…). Se valida al crearlo, en la base (también si se edita la URL) y al despachar.

@@ -1,0 +1,44 @@
+   caso   | en_empresa_invitada | roles_creados | invitacion_restante 
+----------+---------------------+---------------+---------------------
+ invitado | t                   |             0 |                   0
+(1 row)
+
+   caso   | empresa_propia 
+----------+----------------
+ caducada | t
+(1 row)
+
+     caso     | empresa_propia 
+--------------+----------------
+ autoregistro | t
+(1 row)
+
+ empresas_nuevas_esperadas_2 
+-----------------------------
+                           2
+(1 row)
+
+      rol      | lee_invitaciones | crea_invitaciones 
+---------------+------------------+-------------------
+ anon          | f                | f
+ authenticated | f                | f
+ service_role  | t                | t
+(3 rows)
+
+           quitar_indicador           | cambiar_nombre 
+--------------------------------------+----------------
+ permission denied for table profiles | PERMITIDO
+(1 row)
+
+                           url                            | resultado 
+----------------------------------------------------------+-----------
+ https://receptor.ingresaas-sintetico.test/wh             | aceptada
+ http://receptor.ingresaas-sintetico.test/wh              | rechazada
+ https://localhost/wh                                     | rechazada
+ https://10.1.2.3/wh                                      | rechazada
+ https://169.254.169.254/latest                           | rechazada
+ https://[::1]/wh                                         | rechazada
+ https://servidor.internal/wh                             | rechazada
+ http://127.0.0.1:8798/wh (con app.webhooks_red_local=on) | aceptada
+(8 rows)
+
