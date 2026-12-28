@@ -39,7 +39,10 @@ console.log(`== Se cargarán ${tablas.length} tablas (${authEn.length} de auth, 
 console.log(`   excluidas: ${[...excluidas].sort().join(", ") || "ninguna"}`);
 
 // 2. Comprobaciones previas en el destino
-const existentes = new Set((await consultar("select table_name from information_schema.tables where table_schema = 'public';")).map((f) => f[0]));
+// Tablas reales (no vistas) de public en el destino: se vacían TODAS, también las añadidas después del esquema base
+// (p. ej. invitaciones_miembro, que referencia a tenants: sin ella, TRUNCATE falla con 0A000).
+const tablasDestino = (await consultar("select table_name from information_schema.tables where table_schema = 'public' and table_type = 'BASE TABLE' order by 1;")).map((f) => f[0]);
+const existentes = new Set(tablasDestino);
 const faltan = esperadas.filter((t) => !existentes.has(t));
 if (faltan.length) fallar(`el destino no tiene el esquema completo (faltan ${faltan.length} tablas, p. ej. ${faltan.slice(0, 3).join(", ")}). Aplica antes las migraciones de infra/.`);
 const [[nEmp, nCtas]] = await consultar("select (select count(*) from public.tenants), (select count(*) from auth.users);");
@@ -53,7 +56,7 @@ const { montaje, ruta } = montarArchivo(pos[0]);
 
 // 4. Una sola sesión: vaciar + cargar + confirmar
 const vaciar = [
-  `TRUNCATE ${esperadas.map((t) => `public.${t}`).join(", ")};`,
+  `TRUNCATE ${tablasDestino.map((t) => `public.${t}`).join(", ")};`,
   "DELETE FROM auth.mfa_factors; DELETE FROM auth.identities; DELETE FROM auth.users;",
 ].join("\n");
 const t0 = Date.now();

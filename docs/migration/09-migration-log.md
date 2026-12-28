@@ -383,6 +383,7 @@
 - Pruebas: 5 unitarias nuevas (60 en total). E2E: R2 19/19 sin cambios; los 5 casos que fijaban el acceso por URL a páginas de otros roles (R1 F009, R3 F026-F029, F031, F041, R4 F042-F046) se invierten para esperar el aviso. Resultados: **R1 23/23, R2 19/19, R3 18/18** (F037 falló una vez por un clic que no apareció a tiempo y pasó aislado: intermitente), **R4 11/11**. Evidencia: `.corpus/pruebas/c1d-guardas.txt`.
 
 ### 2026-12-28 — **C1d aprobado por el usuario (L3)**. Con C1d termina C1.
+- **CI del PR de C1d en rojo por el ensayo de migración (S5), causado por C1c:** `cargar.mjs` vaciaba solo las 45 tablas del esquema base y `invitaciones_miembro` (C1c) referencia a `tenants` → TRUNCATE 0A000. Ahora vacía todas las tablas reales de `public` del destino. Ensayo local completo correcto. Lección: ejecutar el ensayo de migración en la verificación de todo slice que añada tablas.
 
 ### Siguiente
 - **Fase B:** B-073 (Seguridad para todos los roles: contraseña con la actual + 2FA); después C2 (facturación y cobros). **S7b** tras el periodo estable.
