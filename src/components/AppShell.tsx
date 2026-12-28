@@ -1,4 +1,5 @@
 import { Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
+import { rutaPermitida } from "@/lib/permisos-rutas";
 import { useAuth, type AppRole } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { useRef } from "react";
@@ -188,7 +189,16 @@ export function AppShell() {
         </div>
       </aside>
       <main className="flex-1 min-w-0 p-4 md:p-8">
-        <Outlet />
+        {rutaPermitida(NAV, location, auth.roles) ? (
+          <Outlet />
+        ) : (
+          // C1d (B-011): misma matriz del menú; la URL escrita a mano no abre páginas de otros roles
+          <div className="max-w-md mx-auto mt-16 text-center space-y-3">
+            <h2 className="text-lg font-semibold">No tienes acceso a esta sección</h2>
+            <p className="text-sm text-muted-foreground">Tu rol no incluye este módulo. Si lo necesitas, pídeselo al administrador de tu empresa.</p>
+            <Link to={isSuperAdmin ? "/superadmin" : "/dashboard"} className="text-sm text-primary underline">Volver al inicio</Link>
+          </div>
+        )}
       </main>
     </div>
   );

@@ -99,3 +99,5 @@ Consecuencia: por ejemplo, un `agente_facturacion` puede abrir `/nomina/empleado
 - No hay cuentas de prueba ni datos sintéticos.
 - Sin acceso confirmado a los paneles de Lovable Cloud, Cloudflare ni DNS.
 - `supabase/manual/` excluido de la lectura por decisión del usuario.
+
+> **C1d (2026-12-28):** las rutas privadas comprueban el rol con la misma matriz del menú (`src/lib/permisos-rutas.ts`); quien escribe la URL de un módulo que su rol no ve recibe "No tienes acceso a esta sección" (B-011).
