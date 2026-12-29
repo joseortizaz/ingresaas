@@ -76,8 +76,9 @@ await caso("F034-F035-listas", "F-034", async () => {
   const a = await cargar(page, "/nomina/ausencias", "ausencias");
   const t = await cargar(page, "/nomina/terminaciones", "terminaciones");
   await ctx.close();
-  return { ok: p.status === 400 && a.status === 400 && t.status === 400,
-    detalle: `préstamos → HTTP ${p.status}, ausencias → ${a.status}, terminaciones → ${t.status}: el join con empleados falla (PGRST200, sin FK) y las listas salen vacías (conocido: B-016)` };
+  // C2b (B-016): con las claves foráneas, el join con empleados funciona y las listas muestran sus registros
+  return { ok: p.status === 200 && p.filas > 0 && a.status === 200 && a.filas > 0 && t.status === 200,
+    detalle: `préstamos → HTTP ${p.status} (${p.filas}), ausencias → ${a.status} (${a.filas}), terminaciones → ${t.status} (${t.filas}): listas con datos (B-016 corregido en C2b)` };
 });
 await caso("F041-acceso", "F-041", async () => {
   const ctx = await contexto(); const page = await ctx.newPage(); await iniciarSesion(page, correo("contador.alfa"));

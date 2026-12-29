@@ -403,6 +403,15 @@
 
 ### 2026-12-28 — **C2a aprobado por el usuario (L3)**.
 
+### 2026-12-28 — **C2a CERRADO**: migración en producción (usuario) y en pruebas, Workers desplegados; recuento: 0 cobros activos sin asiento y 15 asientos recreados; el usuario comprobó editar factura, crédito con pago inicial y cobro por transferencia.
+
+### 2026-12-28 — Fase B · C2b Claves foráneas (B-016) (en verificación)
+- Rama `correccion/c2b-claves-foraneas`. Comparación con el historial: las migraciones de Lovable **tampoco** definían las claves de las 22 tablas sin `tenant_id` → `tenants` ni las de empleado, producto, cliente, asientos y cuentas (la nota original de B-016 se corrige). Se diseñaron 38 claves con las reglas de borrado de las existentes: tenant → CASCADE; asientos → SET NULL; cuentas, clientes y empleados → NO ACTION; producto en líneas y factura de un movimiento → SET NULL; producto de un movimiento y gasto de un pago → CASCADE. Sin clave: columnas polimórficas y `created_by`. Índices en las 16 columnas de relación; `NOTIFY pgrst`.
+- Recuento de huérfanos en producción (usuario, solo números): 0 salvo **25 filas** de `isr_escalas` (20) y `tss_tasas` (5) de **5 empresas eliminadas**; decisión del usuario: la migración las borra antes de crear las claves.
+- Pruebas: `prueba-c2b` (90 claves en public; ninguna tabla sin clave a la empresa; borrar empresa borra su ISR/TSS; borrar producto borra sus movimientos y deja las líneas sin producto; borrar empleado con ausencias se impide; no se crean ausencias de empleados inexistentes); ensayo de migración; **R2 19/19** (recurrentes con plantillas), **R3 18/18** (préstamos, ausencias y terminaciones con datos), **R4 11/11** (eliminar empresa).
+
+### 2026-12-28 — **C2b aprobado por el usuario (L3)**.
+
 ### Siguiente
 - **Fase B:** C2 (facturación y cobros: B-024, B-032, B-029, B-031, B-020 ya hecho, B-021, B-016, B-054, B-048). **S7b** tras el periodo estable.
 - B-015, B-018/B-019 y B-041 **aplicadas en producción** (2026-12-21). B-061 también aplicada y probada en la app.
