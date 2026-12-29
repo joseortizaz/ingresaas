@@ -393,6 +393,16 @@
 
 ### 2026-12-28 — **M4 aprobado por el usuario (L3)**.
 
+### 2026-12-28 — **M4 CERRADO** (desplegado por el usuario).
+
+### 2026-12-28 — Fase B · C2a Facturas y cobros (B-024, B-032, B-021) (en verificación)
+- Plan de C2 aprobado por el usuario: C2a facturas y cobros → C2b claves foráneas → C2c cotizaciones y NCF → C2d recurrentes (decisión: **implementarlas de verdad**).
+- Rama `correccion/c2a-facturas-cobros`. Migración `20261228120000_facturas_cobros.sql` generada a partir de las definiciones vigentes: `actualizar_factura` (suelta `facturas.asiento_id` antes de borrar el asiento, cuenta 4.1.01, líneas con total, reglas del usuario: sin cobros y mismo mes, cliente de la empresa); `registrar_cobro` con una sola versión, validaciones y cuenta según el método; `editar_cobro` con los códigos reales y validación del saldo; `registrar_cobro_api` con las mismas reglas; `reparar_asientos_cobros()` (solo `service_role`, idempotente, auditada), ejecutada por la migración.
+- Recuento en producción (usuario, solo números): **15 cobros activos sin asiento** de 652 (46 editados alguna vez). Decisión: repararlos según su método (ADR-018).
+- Pruebas: `prueba-c2a` (10 reglas, API, reparación a Banco cuadrada y auditada, segunda pasada 0); V01 (editar funciona), V08 (no se cobra una anulada), V09 (asiento recreado y cuadrado); ensayo de migración correcto; R2 19/19 tras invertir F013 (pago inicial registrado), F014 (editar funciona) y F022 (asiento recreado); R3 18/18; R4 11/11 (cobros por la API). Evidencia: `.corpus/pruebas/c2a-facturas-cobros.txt`.
+
+### 2026-12-28 — **C2a aprobado por el usuario (L3)**.
+
 ### Siguiente
 - **Fase B:** C2 (facturación y cobros: B-024, B-032, B-029, B-031, B-020 ya hecho, B-021, B-016, B-054, B-048). **S7b** tras el periodo estable.
 - B-015, B-018/B-019 y B-041 **aplicadas en producción** (2026-12-21). B-061 también aplicada y probada en la app.

@@ -64,3 +64,6 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 ## Verificación R2 (2026-12-23)
 - [V] Cobrar 1000 de una factura a crédito → `registrar_cobro` de 6 parámetros 200, "Cobro registrado", diálogo "Recibo de pago"; factura `pendiente` con pagado 1000; cobro `activo` con asiento.
 - Suite `e2e/r2-ventas-cobros.mjs`: **19/19 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y 6/6 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r2-resultado.txt`.
+
+## Cambio aprobado C2a (2026-12-28, ADR-018)
+- **B-032:** un cobro debe ser mayor que cero, no superar el saldo pendiente y no aplicarse a facturas anuladas, cerradas o ya pagadas. Efectivo (y pago inicial) → Caja General (1.1.01.01); transferencia, depósito y cheque → Banco Principal (1.1.01.02). Una sola versión de `registrar_cobro`.

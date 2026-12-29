@@ -32,3 +32,6 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Cambio aprobado C1a (2026-12-26)
 - **B-074:** la API pública aplica por fin su límite de **120 peticiones por minuto y empresa** (429 `rate_limited` al superarlo). Antes no había límite porque la función de la base no existía.
+
+## Cambio aprobado C2a (2026-12-28, ADR-018)
+- `POST /cobros` aplica las mismas validaciones y la misma cuenta según el método que la app.

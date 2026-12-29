@@ -17,6 +17,13 @@
   - Al inicio de cada sesión, comprobar que en `main` no hay commits nuevos del bot: `git fetch && git log 9cfa3c4..origin/main --format='%h %an %s'`. Si aparece alguno, registrarlo como incidencia y evaluar si hay que volver a capturar.
 - **Contratos relacionados:** ninguno todavía.
 
+## ADR-018 — Reglas de facturas y cobros (C2a)
+
+- **Fecha:** 2026-12-28 (fase B).
+- **Contexto:** editar una factura fallaba siempre (B-024), el pago inicial también (B-032) y editar un cobro dejaba el cobro sin asiento (B-021). Al corregirlos había que fijar reglas que el original no tenía.
+- **Decisión (usuario):** no se editan facturas con cobros activos (primero se anulan); la fecha de una factura editada no cambia de mes (período fiscal del 607); un cobro debe ser mayor que cero, no superar el saldo y no aplicarse a facturas anuladas, cerradas o ya pagadas; efectivo (y pago inicial) se contabiliza en Caja General (1.1.01.01) y transferencia, depósito y cheque en Banco Principal (1.1.01.02), igual en la app y en la API. Los cobros que perdieron su asiento se reparan **según su método** (en producción había 15 de 652).
+- **Consecuencias:** los cobros anteriores registrados por banco siguen en Caja (no se reescribe el pasado). La reparación es una función de servidor (`reparar_asientos_cobros`) idempotente y auditada.
+
 ## ADR-017 — Permisos de las funciones de escritura (C1b)
 
 - **Fecha:** 2026-12-26 (fase B).
