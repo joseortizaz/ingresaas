@@ -32,3 +32,6 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Cambio aprobado C2b (2026-12-28)
 - **B-016:** con las claves foráneas, la lista **muestra sus registros** (antes, 400 PGRST200 y lista vacía).
+
+## Cambio aprobado C3 (2026-12-29)
+- **B-012:** el cálculo funciona. Preaviso (art. 76): 3–6 meses 7 días, 6–12 meses 14, desde 1 año 28; cesantía (art. 80): 3–6 meses 6 días, 6–12 meses 13, 1–5 años 21 por año, desde 5 años 23 por año; con menos de 3 meses, ninguno. Un empleado ya terminado no se registra de nuevo. Decisión del usuario; pendiente de confirmación de su contador.

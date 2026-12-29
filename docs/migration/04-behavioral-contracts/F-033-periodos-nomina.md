@@ -52,3 +52,6 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Cambio aprobado C1b (2026-12-26, ADR-017)
 - **B-014:** procesar, cerrar y pagar nóminas, regalía y terminaciones solo para **administrador y contador** (el agente ya no puede por ninguna vía).
+
+## Cambio aprobado C3 (2026-12-29)
+- **B-060:** el ISR usa la escala del **año del período**; si no existe, la más reciente y la nómina muestra un aviso para cargarla y volver a procesar.

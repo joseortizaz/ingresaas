@@ -1,8 +1,8 @@
 == 1. Estados representativos (como postgres, sin RLS)
                     que                     | count 
 --------------------------------------------+-------
- asientos                                   |    21
- asientos descuadrados                      |     1
+ asientos                                   |    22
+ asientos descuadrados                      |     0
  cobro activo                               |     3
  cobro anulado                              |     1
  conduce anulado                            |     1
@@ -55,16 +55,16 @@
              tabla             | admin_alfa | contador_alfa | agente_alfa | admin_beta | super_admin 
 -------------------------------+------------+---------------+-------------+------------+-------------
  api_keys                      |          0 |             0 |           0 |          0 |           0
- asientos_contables            |         20 |            20 |           0 |          1 |          21
+ asientos_contables            |         21 |            21 |           0 |          1 |          22
  clientes                      |          6 |             6 |           6 |          2 |           8
  cobros                        |          4 |             4 |           4 |          0 |           4
  conduces                      |          5 |             5 |           5 |          0 |           0
  cotizaciones                  |          6 |             6 |           6 |          0 |           0
- cuentas_contables             |         35 |            35 |           0 |         35 |          35
+ cuentas_contables             |         36 |            36 |           0 |         36 |          36
  empleados                     |          4 |             4 |           0 |          0 |           0
  facturas                      |         10 |            10 |          10 |          1 |          11
  gastos                        |          3 |             3 |           0 |          0 |           0
- logs_auditoria                |         19 |             0 |           0 |          2 |          22
+ logs_auditoria                |         20 |             0 |           0 |          2 |          23
  nomina_detalle                |          6 |             6 |           0 |          0 |           0
  nominas                       |          2 |             2 |           0 |          0 |           0
  prestamos_empleado            |          1 |             1 |           0 |          0 |           0

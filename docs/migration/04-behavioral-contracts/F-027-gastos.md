@@ -67,3 +67,6 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 - [V] Crédito con 1 000 de ISR retenido → `pendiente`; se pagan **11 800 (el total)** → `registrar_pago_gasto` 200, "Pago registrado", `pagado` (B-048).
 - [V] El agente llamando a `registrar_pago_gasto` → HTTP 400 "Sin permiso para registrar pagos de gastos" (corrección B-015 en vigor). La lista de gastos le sale vacía.
 - Suite `e2e/r3-gastos-nomina.mjs`: **18/18 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y 6/6 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r3-resultado.txt`.
+
+## Cambio aprobado C3 (2026-12-29)
+- **B-048:** al proveedor se le paga como máximo el **neto** (total − ISR e ITBIS retenidos); el gasto queda pagado al cubrir el neto. La pantalla muestra «Saldo neto a pagar al proveedor».

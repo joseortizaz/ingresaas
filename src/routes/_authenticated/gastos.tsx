@@ -18,6 +18,9 @@ import { fmtMoney, fmtDate, today } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/gastos")({ component: Gastos });
 
+// C3 (B-048): al proveedor se le debe el total menos las retenciones de ISR e ITBIS
+const saldoNeto = (g: any) => Math.max(Number((Number(g.total) - Number(g.itbis_retenido || 0) - Number(g.isr_retenido || 0) - Number(g.monto_pagado || 0)).toFixed(2)), 0);
+
 const CATEGORIAS: { v: string; l: string }[] = [
   { v: "01_personal", l: "01 - Personal" },
   { v: "02_trabajos_suministros", l: "02 - Trabajos / Suministros" },
@@ -369,14 +372,14 @@ function Gastos() {
                     </Button>
                   )}
                   {g.estado === "pendiente" && (
-                    <Dialog open={pagoOpen === g.id} onOpenChange={(o) => { setPagoOpen(o ? g.id : null); if (o) setPago({ ...pago, monto: g.total - g.monto_pagado }); }}>
+                    <Dialog open={pagoOpen === g.id} onOpenChange={(o) => { setPagoOpen(o ? g.id : null); if (o) setPago({ ...pago, monto: saldoNeto(g) }); }}>
                       <DialogTrigger asChild>
                         <Button size="sm" variant="outline"><DollarSign className="h-3 w-3 mr-1" />Pagar</Button>
                       </DialogTrigger>
                       <DialogContent>
                         <DialogHeader><DialogTitle>Registrar pago</DialogTitle></DialogHeader>
                         <div className="space-y-3">
-                          <div className="text-sm text-muted-foreground">Saldo: {fmtMoney(g.total - g.monto_pagado)}</div>
+                          <div className="text-sm text-muted-foreground">Saldo neto a pagar al proveedor: {fmtMoney(saldoNeto(g))}{(Number(g.itbis_retenido) + Number(g.isr_retenido)) > 0 && " (sin las retenciones, que se pagan a la DGII)"}</div>
                           <div><Label>Fecha</Label><Input type="date" value={pago.fecha} onChange={(e) => setPago({ ...pago, fecha: e.target.value })} /></div>
                           <div><Label>Monto</Label><Input type="number" step="0.01" value={pago.monto} onChange={(e) => setPago({ ...pago, monto: parseFloat(e.target.value) || 0 })} /></div>
                           <div><Label>Cuenta de pago</Label>

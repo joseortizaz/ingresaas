@@ -31,3 +31,6 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Cambio aprobado C2b (2026-12-28)
 - **B-016:** con las claves foráneas, la lista **muestra sus registros** (antes, 400 PGRST200 y lista vacía).
+
+## Cambio aprobado C3 (2026-12-29)
+- **B-013:** el préstamo se registra con su **asiento** (débito 1.1.02.02 Préstamos a Empleados, crédito la caja o banco elegido en «Sale de»); la cuota no puede superar el monto. El cierre de nómina acredita las cuotas descontadas a 1.1.02.02 y el asiento cuadra. Cancelar sigue sin asiento (B-077).

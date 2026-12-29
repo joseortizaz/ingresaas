@@ -149,19 +149,23 @@ if (COMPLETO) {
     const t = await esperarToast(page, "Gasto registrado").catch(() => false); await page.waitForTimeout(1000);
     const concepto = `[SINT] Gasto R3 credito ${SUF}`;
     const [g] = await db(`gastos?select=id,estado,total&tenant_id=eq.${TENANT_ALFA}&concepto=eq.${encodeURIComponent(concepto)}`);
-    // pagar el TOTAL (11 800) aunque haya 1 000 de ISR retenido: el original lo permite (B-048)
+    // C3 (B-048): pagar el TOTAL (11 800) con 1 000 de ISR retenido se rechaza; el neto (10 800) lo deja pagado
     const fila = page.locator("tr").filter({ hasText: concepto }).first();
     await fila.getByRole("button", { name: /Pagar/ }).click();
     const d = page.getByRole("dialog");
     await campo(d, "Monto").fill("11800");
     await elegir(page, d.getByRole("combobox").first(), /Caja|Banco|1\.1\.01/);
+    const rp0 = page.waitForResponse((x) => x.url().includes("/rpc/registrar_pago_gasto"));
+    await d.getByRole("button", { name: "Registrar pago" }).click(); const p0 = await rp0;
+    const t0 = await esperarToast(page, "excede el saldo neto").catch(() => false);
+    await campo(d, "Monto").fill("10800");
     const rp = page.waitForResponse((x) => x.url().includes("/rpc/registrar_pago_gasto"));
     await d.getByRole("button", { name: "Registrar pago" }).click(); const p = await rp;
     const t2 = await esperarToast(page, "Pago registrado").catch(() => false); await page.waitForTimeout(1000);
     const [g2] = await db(`gastos?select=estado,monto_pagado&id=eq.${g.id}`); const pagos = await db(`pagos_gasto?select=monto&gasto_id=eq.${g.id}`);
     await ctx.close();
-    return { ok: r.status() === 200 && t && g.estado === "pendiente" && p.status() === 200 && t2 && g2.estado === "pagado" && Number(g2.monto_pagado) === 11800 && pagos.length === 1,
-      detalle: `crédito → ${g.estado}; pago de 11 800 con 1 000 de ISR retenido → ${p.status()} ${t2} (conocido: B-048, se paga de más al proveedor); ${g2.estado}, pagado ${g2.monto_pagado}; pagos_gasto ${pagos.length}` };
+    return { ok: r.status() === 200 && t && g.estado === "pendiente" && p0.status() >= 400 && t0 && p.status() === 200 && t2 && g2.estado === "pagado" && Number(g2.monto_pagado) === 10800 && pagos.length === 1,
+      detalle: `crédito → ${g.estado}; pago de 11 800 con 1 000 de ISR retenido → ${p0.status()} rechazado ${t0}; pago del neto 10 800 → ${p.status()} ${t2} (B-048 corregido en C3); ${g2.estado}, pagado ${g2.monto_pagado}; pagos_gasto ${pagos.length}` };
   });
   await caso("F027-agente-rpc", "F-027", async () => {
     // tras B-015/ADR-003, el agente no puede pagar gastos por la RPC
@@ -241,8 +245,8 @@ if (COMPLETO) {
     const [n2] = await db(`nominas?select=estado&id=eq.${id}`); await ctx.close();
     const descuadre = Math.round((deb - cre) * 100) / 100;
     const ok = c.status() === 201 && t1 && p.status() < 300 && t2 && det.length === activos.length && det.some((d) => Number(d.isr) > 0) &&
-      cl.status() < 300 && t3 && n1.estado === "cerrada" && Math.abs(Math.abs(descuadre) - prest) < 0.01 && pg.status() < 300 && t4 && n2.estado === "pagada";
-    return { ok, detalle: `crear → ${c.status()} ${t1}; procesar → ${p.status()} ${t2}: ${det.length} empleados (activos mensuales ${activos.length}), ISR > 0 ${det.some((d) => Number(d.isr) > 0)} (escala 2026); cerrar → ${cl.status()} ${t3}, ${n1.estado}; asiento débitos−créditos = ${descuadre} = préstamos ${prest.toFixed(2)} (conocido: B-013); pagar → ${pg.status()} ${t4}, ${n2.estado}` };
+      cl.status() < 300 && t3 && n1.estado === "cerrada" && prest > 0 && Math.abs(descuadre) < 0.01 && pg.status() < 300 && t4 && n2.estado === "pagada";
+    return { ok, detalle: `crear → ${c.status()} ${t1}; procesar → ${p.status()} ${t2}: ${det.length} empleados (activos mensuales ${activos.length}), ISR > 0 ${det.some((d) => Number(d.isr) > 0)} (escala 2026); cerrar → ${cl.status()} ${t3}, ${n1.estado}; asiento débitos−créditos = ${descuadre} con préstamos ${prest.toFixed(2)} (B-013 corregido en C3: cuadra); pagar → ${pg.status()} ${t4}, ${n2.estado}` };
   });
 
   // ============================== F-034 / F-035 altas ==============================
@@ -251,7 +255,8 @@ if (COMPLETO) {
     await ir(page, "/nomina/prestamos"); await page.getByRole("button", { name: "Nuevo préstamo" }).click();
     let d = page.getByRole("dialog"); await elegir(page, d.getByRole("combobox").first(), /\[SINT\]/);
     await campo(d, "Monto total").fill("6000"); await campo(d, "Cuota mensual").fill("1000");
-    const rp = page.waitForResponse((r) => r.url().includes("/rest/v1/prestamos_empleado") && r.request().method() === "POST");
+    await elegir(page, d.getByRole("combobox").nth(1), /1\.1\.01\.02/);  // C3 (B-013): de qué cuenta sale el dinero
+    const rp = page.waitForResponse((r) => r.url().includes("/rpc/registrar_prestamo_empleado"));
     await d.getByRole("button", { name: "Guardar" }).click(); const p = await rp;
     const t1 = await esperarToast(page, "Préstamo registrado").catch(() => false);
     await ir(page, "/nomina/ausencias"); await page.getByRole("button", { name: "Registrar" }).click();
@@ -259,7 +264,7 @@ if (COMPLETO) {
     const ra = page.waitForResponse((r) => r.url().includes("/rest/v1/ausencias") && r.request().method() === "POST");
     await d.getByRole("button", { name: "Guardar" }).click(); const a = await ra;
     const t2 = await esperarToast(page, "Ausencia registrada").catch(() => false); await ctx.close();
-    return { ok: p.status() === 201 && t1 && a.status() === 201 && t2, detalle: `préstamo → ${p.status()} ${t1}; ausencia → ${a.status()} ${t2} (se registran aunque las listas fallen, B-016)` };
+    return { ok: p.status() === 200 && t1 && a.status() === 201 && t2, detalle: `préstamo con asiento → ${p.status()} ${t1}; ausencia → ${a.status()} ${t2}` };
   });
 
   // ============================== F-036 regalía ==============================
@@ -275,16 +280,20 @@ if (COMPLETO) {
       detalle: `dos veces "Generar regalía" → ${g1} ${g2} (abre la nómina nueva ${abre}); regalías ${antes.length}→${despues.length} (permite duplicar el mismo año, como el original); "${despues.slice(-1)[0].nombre}" en ${despues.slice(-1)[0].estado}` };
   });
 
-  // ============================== F-037 terminaciones (rota) ==============================
+  // ============================== F-037 terminaciones (C3, B-012) ==============================
   await caso("F037-terminacion", "F-037", async () => {
     const ctx = await contexto(); const page = await ctx.newPage(); await iniciarSesion(page, correo("admin.alfa")); await ir(page, "/nomina/terminaciones");
     await page.getByRole("button", { name: "Nueva terminación" }).click(); const d = page.getByRole("dialog");
-    await elegir(page, d.getByRole("combobox").first(), /\[SINT\]/);
+    await elegir(page, d.getByRole("combobox").first(), /Saliente/);
     const rc = page.waitForResponse((r) => r.url().includes("/rpc/calcular_prestaciones"));
-    await d.getByRole("button", { name: "Calcular prestaciones" }).click(); const r = await rc;
-    const t = await esperarToast(page, "extract").catch(() => false);
-    const deshab = await d.getByRole("button", { name: "Registrar terminación" }).isDisabled(); await ctx.close();
-    return { ok: r.status() >= 400 && t && deshab, detalle: `calcular_prestaciones → HTTP ${r.status()} con el error de extract ${t}; "Registrar terminación" sigue deshabilitado ${deshab} (conocido: B-012)` };
+    await d.getByRole("button", { name: "Calcular prestaciones" }).click(); const r = await rc; const calc = await r.json().catch(() => ({}));
+    const hab = await d.getByRole("button", { name: "Registrar terminación" }).isEnabled();
+    const rt = page.waitForResponse((x) => x.url().includes("/rpc/registrar_terminacion"));
+    await d.getByRole("button", { name: "Registrar terminación" }).click(); const rr = await rt;
+    const t = await esperarToast(page, "Terminación registrada").catch(() => false); await ctx.close();
+    const [emp] = await db(`empleados?select=estado&tenant_id=eq.${TENANT_ALFA}&apellidos=eq.${encodeURIComponent("Empleado Saliente")}`);
+    return { ok: r.status() === 200 && Number(calc.total) > 0 && hab && rr.status() === 200 && t && emp?.estado === "terminado",
+      detalle: `calcular_prestaciones → ${r.status()} (años ${calc.anos_servicio}, preaviso ${calc.preaviso_dias} d, cesantía ${calc.cesantia_dias} d, total ${calc.total}); registrar → ${rr.status()} ${t}; empleado ${emp?.estado} (B-012 corregido en C3)` };
   });
 
   // ============================== F-038 reportes de nómina ==============================

@@ -88,17 +88,19 @@ BEGIN
   EXCEPTION WHEN SQLSTATE 'P0099' THEN NULL; WHEN OTHERS THEN r := 'falla: '||left(SQLERRM,70); END;
   EXECUTE 'RESET ROLE'; INSERT INTO _r VALUES ('W07','F-028 desactivar cuenta no tiene efecto', r);
 
-  -- W08 F-027: se puede pagar un gasto hasta el total aunque tenga retención
+  -- W08 F-027 (C3, B-048): el pago al proveedor se limita al neto (total − retenciones)
   BEGIN
     g := 'a6000000-0000-4000-8000-000000000002';   -- total 11 800, ISR retenido 1 000, pagado 4 000
     PERFORM pg_temp.como(CONT);
-    PERFORM public.registrar_pago_gasto(g, 7800, (SELECT id FROM cuentas_contables WHERE tenant_id=t AND codigo='1.1.01.02'), current_date, 'transferencia');
+    BEGIN PERFORM public.registrar_pago_gasto(g, 7800, (SELECT id FROM cuentas_contables WHERE tenant_id=t AND codigo='1.1.01.02'), current_date, 'transferencia'); x := 'pago 7800 permitido';
+    EXCEPTION WHEN OTHERS THEN x := 'pago 7800 rechazado'; END;
+    PERFORM public.registrar_pago_gasto(g, 6800, (SELECT id FROM cuentas_contables WHERE tenant_id=t AND codigo='1.1.01.02'), current_date, 'transferencia');
     EXECUTE 'RESET ROLE';
-    r := format('pagado %s de total %s (neto tras retención %s) → estado %s', (SELECT monto_pagado FROM gastos WHERE id=g), (SELECT total FROM gastos WHERE id=g),
+    r := format('%s; pagado %s de total %s (neto tras retención %s) → estado %s', x, (SELECT monto_pagado FROM gastos WHERE id=g), (SELECT total FROM gastos WHERE id=g),
       (SELECT total - isr_retenido - itbis_retenido FROM gastos WHERE id=g), (SELECT estado FROM gastos WHERE id=g));
     RAISE EXCEPTION 'x' USING ERRCODE='P0099';
   EXCEPTION WHEN SQLSTATE 'P0099' THEN NULL; WHEN OTHERS THEN r := 'error: '||left(SQLERRM,70); END;
-  EXECUTE 'RESET ROLE'; INSERT INTO _r VALUES ('W08','F-027 pago hasta el total con retención', r);
+  EXECUTE 'RESET ROLE'; INSERT INTO _r VALUES ('W08','F-027 pago limitado al neto (C3)', r);
 END $$;
 SELECT * FROM _r ORDER BY id;
 ROLLBACK;
