@@ -1,0 +1,18 @@
+ claves_foraneas_en_public 
+---------------------------
+                        90
+(1 row)
+
+ tablas_sin_clave_a_tenants 
+----------------------------
+                          0
+(1 row)
+
+ n |                             caso                              |                     resultado                      
+---+---------------------------------------------------------------+----------------------------------------------------
+ 1 | borrar empresa → su ISR y TSS se borran                       | ISR 9 → 0, TSS restantes 0
+ 2 | borrar producto → movimientos en cascada, líneas sin producto | movimientos restantes 0, líneas con ese producto 0
+ 3 | borrar empleado con ausencias → se impide                     | impedido (clave foránea)
+ 4 | ausencia de un empleado inexistente                           | rechazada (clave foránea)
+(4 rows)
+

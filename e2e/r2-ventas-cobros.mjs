@@ -376,8 +376,8 @@ if (COMPLETO) {
     const despuesBeta = antesBeta.length ? await db(`facturas_recurrentes?select=id,proxima_emision&id=eq.${antesBeta[0].id}`) : [];
     await ctx.close();
     const avanzoBeta = antesBeta.length > 0 && despuesBeta[0]?.proxima_emision !== antesBeta[0].proxima_emision;
-    return { ok: lista.status() === 400 && vacia && g.status() === 200 && t && facDespues === facAntes && antesBeta.length > 0 && !avanzoBeta,
-      detalle: `lista → HTTP ${lista.status()} (PGRST200 sin FK, B-016) y "Sin plantillas recurrentes" ${vacia}; Ejecutar pendientes → ${g.status()}, ${n} plantillas, aviso ${t}; facturas ${facAntes}→${facDespues} (no emite, conocido: B-031); plantilla de Beta avanzada desde Alfa ${avanzoBeta} (B-020 corregido en C1b: ya no)` };
+    return { ok: lista.status() === 200 && !vacia && g.status() === 200 && t && facDespues === facAntes && antesBeta.length > 0 && !avanzoBeta,
+      detalle: `lista → HTTP ${lista.status()} con plantillas (vacía ${vacia}; B-016 corregido en C2b); Ejecutar pendientes → ${g.status()}, ${n} plantillas, aviso ${t}; facturas ${facAntes}→${facDespues} (no emite, conocido: B-031); plantilla de Beta avanzada desde Alfa ${avanzoBeta} (B-020 corregido en C1b: ya no)` };
   });
 
   // ============================== F-021 / F-022 / F-023 cobros ==============================

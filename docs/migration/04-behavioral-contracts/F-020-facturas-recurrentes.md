@@ -73,3 +73,6 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Cambio aprobado C1b (2026-12-26, ADR-017)
 - **B-020:** "Generar" solo procesa las plantillas de la empresa del usuario (antes, las de todas las empresas) y exige administrador o agente.
+
+## Cambio aprobado C2b (2026-12-28)
+- **B-016:** con las claves foráneas, la lista **muestra sus registros** (antes, 400 PGRST200 y lista vacía).
