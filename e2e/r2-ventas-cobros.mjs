@@ -237,30 +237,33 @@ if (COMPLETO) {
     const desc = "[SINT] Crédito R2 " + SUF;
     const pago = page.waitForResponse((r) => r.url().includes("/rpc/registrar_cobro"), { timeout: 30000 }).catch(() => null);
     const r = await emitir(page, { condicion: "credito", ncf: "B01", desc, cant: 1, precio: 3000, inicial: 540, cuotas: 2 }); const id = await r.json();
-    const p = await pago; const t = await esperarToast(page, "no se pudo registrar el pago inicial").catch(() => false);
+    const p = await pago; const t = await esperarToast(page, "y pago inicial registrado").catch(() => false);
     await page.waitForTimeout(1500);
     const [f] = await db(`facturas?select=ncf,estado,monto_pagado,total,fecha_vencimiento&id=eq.${id}`);
     const cuotas = await db(`factura_cuotas?select=numero_cuota,monto&factura_id=eq.${id}&order=numero_cuota`);
-    const cobros = await db(`cobros?select=id&factura_id=eq.${id}`);
+    const cobros = await db(`cobros?select=id,monto,asiento_id&factura_id=eq.${id}`);
     await ctx.close();
     const suma = cuotas.reduce((s, c) => s + Number(c.monto), 0);
-    const ok = r.status() === 200 && p?.status() === 300 && t && /^B01\d{8}$/.test(f.ncf) && f.estado === "pendiente" && cuotas.length === 2 &&
-      Math.abs(suma - (Number(f.total) - 540)) < 0.06 && cobros.length === 0 && !!f.fecha_vencimiento;
-    return { ok, detalle: `crédito con 2 cuotas y pago inicial 540 → crear_factura ${r.status()}; registrar_cobro (4 parámetros) → HTTP ${p?.status()} (conocido: B-032, PGRST203); aviso ${t}; NCF ${f.ncf} ${f.estado}; cuotas ${cuotas.length} suman ${suma.toFixed(2)} de ${(Number(f.total) - 540).toFixed(2)}; cobros ${cobros.length}; vencimiento ${f.fecha_vencimiento}` };
+    const ok = r.status() === 200 && p?.status() === 200 && t && /^B01\d{8}$/.test(f.ncf) && f.estado === "pendiente" && cuotas.length === 2 &&
+      Math.abs(suma - (Number(f.total) - 540)) < 0.06 && cobros.length === 1 && Number(cobros[0].monto) === 540 && !!cobros[0].asiento_id && Number(f.monto_pagado) === 540 && !!f.fecha_vencimiento;
+    return { ok, detalle: `crédito con 2 cuotas y pago inicial 540 → crear_factura ${r.status()}; registrar_cobro (4 parámetros) → HTTP ${p?.status()} (B-032 corregido en C2a); aviso "pago inicial registrado" ${t}; cobro ${cobros[0]?.monto} con asiento ${!!cobros[0]?.asiento_id}; pagado ${f.monto_pagado}; NCF ${f.ncf} ${f.estado}; cuotas ${cuotas.length} suman ${suma.toFixed(2)} de ${(Number(f.total) - 540).toFixed(2)}; cobros ${cobros.length}; vencimiento ${f.fecha_vencimiento}` };
   });
 
-  // ============================== F-014 editar factura (falla siempre) ==============================
+  // ============================== F-014 editar factura (C2a: funciona) ==============================
   await caso("F014-editar", "F-014", async () => {
-    const [f] = await db(`facturas?select=id,total,cliente_id&tenant_id=eq.${TENANT_ALFA}&estado=eq.pagada&order=created_at.desc&limit=1`);
+    const [f] = await db(`facturas?select=id,total,cliente_id&tenant_id=eq.${TENANT_ALFA}&estado=eq.pagada&condicion_pago=eq.contado&order=created_at.desc&limit=1`);
     const ctx = await contexto(); const page = await ctx.newPage();
     await iniciarSesion(page, correo("admin.alfa")); await ir(page, `/facturas/nueva?id=${f.id}`);
     await page.getByPlaceholder("Precio").first().waitFor({ timeout: 15000 }); await page.waitForTimeout(1000);
     await page.getByPlaceholder("Precio").first().fill("777");
     const rr = page.waitForResponse((r) => r.url().includes("/rpc/actualizar_factura"));
     await page.getByRole("button", { name: "Guardar factura" }).click(); const r = await rr;
-    const t = await esperarToast(page, "facturas_asiento_id_fkey").catch(() => false);
-    const [f2] = await db(`facturas?select=total&id=eq.${f.id}`); await ctx.close();
-    return { ok: r.status() >= 400 && t && Number(f2.total) === Number(f.total), detalle: `actualizar_factura → HTTP ${r.status()}; error crudo facturas_asiento_id_fkey ${t}; total sin cambios ${f2.total} (conocido: B-024)` };
+    const t = await esperarToast(page, "Factura actualizada").catch(() => false); await page.waitForTimeout(1000);
+    const [f2] = await db(`facturas?select=total,asiento_id,factura_lineas(total)&id=eq.${f.id}`); await ctx.close();
+    const lineas = await db(`asiento_lineas?select=debito,credito&asiento_id=eq.${f2.asiento_id}`);
+    const cuadra = lineas.length > 0 && Math.abs(lineas.reduce((x, l) => x + Number(l.debito) - Number(l.credito), 0)) < 0.01;
+    return { ok: r.status() < 300 && t && Number(f2.total) !== Number(f.total) && f2.factura_lineas.every((l) => Number(l.total) > 0) && cuadra,
+      detalle: `actualizar_factura → HTTP ${r.status()} "Factura actualizada" ${t}; total ${f.total}→${f2.total}; líneas con total ${f2.factura_lineas.every((l) => Number(l.total) > 0)}; asiento nuevo cuadrado ${cuadra} (B-024 corregido en C2a)` };
   });
 
   // ============================== F-016 anular y cerrar ==============================
@@ -427,8 +430,8 @@ if (COMPLETO) {
     const t2 = await esperarToast(page, "Cobro anulado").catch(() => false); await page.waitForTimeout(1000);
     const [ca] = await db(`cobros?select=estado&id=eq.${c.id}`); const [fa] = await db(`facturas?select=estado,monto_pagado&id=eq.${c.factura_id}`);
     await ctx.close();
-    return { ok: e.status() < 300 && t1 && Number(ce.monto) === Number(c.monto) - 100 && ce.asiento_id === null && a.status() < 300 && t2 && ca.estado === "anulado",
-      detalle: `editar → ${e.status()} ${t1}; monto ${c.monto}→${ce.monto}; asiento tras editar ${ce.asiento_id} (conocido: B-021); anular → ${a.status()} ${t2}; cobro ${ca.estado}; factura ${fa.estado} pagado ${fa.monto_pagado}` };
+    return { ok: e.status() < 300 && t1 && Number(ce.monto) === Number(c.monto) - 100 && !!ce.asiento_id && a.status() < 300 && t2 && ca.estado === "anulado",
+      detalle: `editar → ${e.status()} ${t1}; monto ${c.monto}→${ce.monto}; asiento recreado tras editar ${!!ce.asiento_id} (B-021 corregido en C2a); anular → ${a.status()} ${t2}; cobro ${ca.estado}; factura ${fa.estado} pagado ${fa.monto_pagado}` };
   });
 
   // ============================== F-015 PDF y correo ==============================

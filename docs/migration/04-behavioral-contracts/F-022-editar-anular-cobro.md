@@ -54,3 +54,6 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 ## Verificación R2 (2026-12-23)
 - [V] Editar (204, "Cobro actualizado") deja el cobro **sin asiento** (B-021); anular (204, "Cobro anulado") devuelve la factura a `pendiente` con pagado 0.
 - Suite `e2e/r2-ventas-cobros.mjs`: **19/19 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y 6/6 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r2-resultado.txt`.
+
+## Cambio aprobado C2a (2026-12-28, ADR-018)
+- **B-021:** editar un cobro **recrea su asiento** (cuenta según el método) y valida el nuevo importe contra el saldo. Los 15 cobros de producción que habían perdido su asiento se reparan en la migración (función `reparar_asientos_cobros`, auditada).

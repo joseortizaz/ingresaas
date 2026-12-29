@@ -68,3 +68,6 @@ Dos fallos independientes; cualquiera de ellos basta:
 ## Verificación R2 (2026-12-23)
 - [V] Editar → `actualizar_factura` HTTP 409 con el error crudo `facturas_asiento_id_fkey`; la factura no cambia (B-024).
 - Suite `e2e/r2-ventas-cobros.mjs`: **19/19 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y 6/6 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r2-resultado.txt`.
+
+## Cambio aprobado C2a (2026-12-28, ADR-018)
+- **B-024:** editar una factura **funciona**: asiento nuevo cuadrado con la cuenta de ingresos 4.1.01 y líneas con su total. No se pueden editar facturas con cobros activos ("La factura tiene cobros registrados: anúlalos antes de editarla") ni mover su fecha a otro mes; el cliente debe ser de la empresa.

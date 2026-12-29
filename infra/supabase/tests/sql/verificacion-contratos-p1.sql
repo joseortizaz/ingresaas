@@ -23,9 +23,13 @@ BEGIN
   BEGIN
     SELECT id INTO fid FROM facturas WHERE tenant_id=t AND tipo_ncf='B02' AND estado='pagada' LIMIT 1;
     PERFORM pg_temp.como(ADMIN);
-    PERFORM public.actualizar_factura(fid, (SELECT cliente_id FROM facturas WHERE id=fid), 'contado', current_date, 'monto', 0,
+    PERFORM public.actualizar_factura(fid, (SELECT cliente_id FROM facturas WHERE id=fid), 'contado', (SELECT fecha FROM facturas WHERE id=fid), 'monto', 0,
       '[{"descripcion":"[SINT] editada","cantidad":1,"precio":100,"tasa_itbis":18}]'::jsonb, NULL);
-    r := 'EDICIÓN OK (la afirmación es FALSA)'; EXECUTE 'RESET ROLE'; RAISE EXCEPTION 'x' USING ERRCODE='P0099';
+    EXECUTE 'RESET ROLE';
+    SELECT 'EDICIÓN OK (C2a): total ' || f.total || ', líneas con total ' || (SELECT bool_and(l.total > 0) FROM factura_lineas l WHERE l.factura_id = fid)
+      || ', asiento cuadrado ' || (SELECT bool_and(a.total_debito = a.total_credito) AND sum(li.debito) = sum(li.credito) FROM asientos_contables a JOIN asiento_lineas li ON li.asiento_id = a.id WHERE a.id = f.asiento_id)
+      INTO r FROM facturas f WHERE f.id = fid;
+    RAISE EXCEPTION 'x' USING ERRCODE='P0099';
   EXCEPTION WHEN SQLSTATE 'P0099' THEN NULL; WHEN OTHERS THEN r := 'falla: '||left(SQLERRM,70); END;
   EXECUTE 'RESET ROLE'; INSERT INTO _r VALUES ('V01','F-014/U-024 editar factura falla (cuenta 4.1.01.01)', r);
 
@@ -124,7 +128,7 @@ BEGIN
     PERFORM pg_temp.como(ADMIN);
     PERFORM public.editar_cobro(cid, (SELECT monto FROM cobros WHERE id=cid), current_date, 'efectivo', NULL, '[SINT] editado');
     EXECUTE 'RESET ROLE';
-    r := 'asiento tras editar: ' || coalesce((SELECT asiento_id::text FROM cobros WHERE id=cid), 'NULL (sin asiento)');
+    r := 'asiento tras editar: ' || coalesce((SELECT CASE WHEN c.asiento_id IS NULL THEN NULL ELSE 'recreado, cuadrado ' || (SELECT sum(li.debito) = sum(li.credito) FROM asiento_lineas li WHERE li.asiento_id = c.asiento_id) END FROM cobros c WHERE c.id=cid), 'NULL (sin asiento)');
     RAISE EXCEPTION 'x' USING ERRCODE='P0099';
   EXCEPTION WHEN SQLSTATE 'P0099' THEN NULL; WHEN OTHERS THEN r := 'error: '||left(SQLERRM,70); END;
   EXECUTE 'RESET ROLE'; INSERT INTO _r VALUES ('V09','F-022/B-021 editar cobro pierde el asiento', r);
