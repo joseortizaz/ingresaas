@@ -442,6 +442,16 @@
 
 ### 2026-12-29 — **C3 aprobado por el usuario (L3)**.
 
+### 2026-12-29 — **C3 CERRADO**: migración en producción y en pruebas, Worker desplegado; 3 de 3 empresas con la cuenta 1.1.02.02.
+
+### 2026-12-29 — Fase B · C4 Correcciones pequeñas (B-076, B-055, B-078) (en verificación)
+- Rama `correccion/c4`. Decisión del usuario: C4 solo con las correcciones pequeñas; B-059, B-064, B-065, B-017, B-007 y B-077 pasan a C4b. B-055: cambiar el texto (sin correo), una solicitud pendiente por empresa en la base. Hallazgo B-078 (el administrador podía insertar su suscripción activa y con cualquier precio): corregido en C4 por decisión del usuario. B-006 ya estaba hecho en C1a: se marca.
+- Recuento en producción (usuario): 0 empresas con varias solicitudes pendientes, 0 pendientes, 0 suscripciones activas sin activador, 0 facturas con cliente de otra empresa: el índice se puede crear y nadie aprovechó los fallos.
+- Migración `20261229160000_planes_facturas.sql`: `crear_factura` valida el cliente; `precio_plan` y `solicitar_plan` (administrador, estado pendiente, precios del servidor, auditoría `solicitar_plan`); se quita `susc_insert_admin`; índice único parcial `uq_suscripciones_pendiente_tenant`. UI de planes con la RPC, texto nuevo y botones «Solicitud pendiente».
+- Pruebas: `prueba-c4` 10/10; datos sintéticos con la RPC (registros de auditoría +2); `planes.test.ts` compara los precios de `planes.ts` con los de la migración; vitest 61/61; `tsc` limpio; **R4 11/11** (F042-solicitar por la RPC, total 3 190, botones bloqueados); **R2 19/19** (una primera ronda tuvo 2 fallos de red del equipo, `ERR_NETWORK_IO_SUSPENDED`; repetida limpia).
+
+### 2026-12-29 — **C4 aprobado por el usuario (L3)**.
+
 ### Siguiente
 - **Fase B:** C2 (facturación y cobros: B-024, B-032, B-029, B-031, B-020 ya hecho, B-021, B-016, B-054, B-048). **S7b** tras el periodo estable.
 - B-015, B-018/B-019 y B-041 **aplicadas en producción** (2026-12-21). B-061 también aplicada y probada en la app.

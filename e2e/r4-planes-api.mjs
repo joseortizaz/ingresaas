@@ -76,14 +76,17 @@ if (COMPLETO) {
 
   // ============================== F-042 solicitar plan ==============================
   await caso("F042-solicitar", "F-042", async () => {
+    // C4 (B-055): por la RPC solicitar_plan; precios del servidor; texto sin "fue notificado"; una sola pendiente.
     const ctx = await contexto(); const page = await ctx.newPage(); await iniciarSesion(page, emailN); await ir(page, "/planes");
-    const ri = page.waitForResponse((r) => r.url().includes("/rest/v1/suscripciones") && r.request().method() === "POST");
+    const ri = page.waitForResponse((r) => r.url().includes("/rest/v1/rpc/solicitar_plan") && r.request().method() === "POST");
     await page.getByRole("button", { name: /Solicitar este plan/ }).nth(1).click(); const r = await ri;
-    const t = await esperarToast(page, "El SuperAdministrador fue notificado").catch(() => false); await ctx.close();
-    const [s] = await db(`suscripciones?select=plan,estado,nomina_estado&tenant_id=eq.${TN}`);
+    const t = await esperarToast(page, "Solicitud registrada").catch(() => false);
+    await ir(page, "/planes"); const bloqueados = await page.getByRole("button", { name: /Solicitud pendiente/ }).count(); await ctx.close();
+    const subs = await db(`suscripciones?select=plan,estado,nomina_estado,precio_total&tenant_id=eq.${TN}`);
+    const [s] = subs;
     const correos = await db(`email_send_log?select=id&created_at=gte.${new Date(Date.now() - 120000).toISOString()}`);
-    return { ok: r.status() === 201 && t && s?.estado === "pendiente" && correos.length === 0,
-      detalle: `solicitar → ${r.status()} "…El SuperAdministrador fue notificado…" ${t}; suscripción ${s?.plan} ${s?.estado}, nómina ${s?.nomina_estado}; correos enviados ${correos.length} (no se notifica a nadie, conocido: B-055)` };
+    return { ok: r.status() === 200 && t && subs.length === 1 && s?.estado === "pendiente" && Number(s?.precio_total) === 3190 && bloqueados === 3 && correos.length === 0,
+      detalle: `solicitar → ${r.status()} "Solicitud registrada…" ${t}; suscripciones ${subs.length}: ${s?.plan} ${s?.estado}, total ${s?.precio_total}, nómina ${s?.nomina_estado}; botones "Solicitud pendiente" ${bloqueados}; correos ${correos.length} (no se envía ninguno: el texto ya no lo promete)` };
   });
 
   // ============================== F-044 activar suscripción y nómina, eliminar empresa ==============================

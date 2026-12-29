@@ -23,3 +23,7 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 - [V] El administrador ve los 3 planes; una empresa nueva solicita Mipyme → `insert suscripciones` 201, `pendiente`, nómina `no_solicitado`, aviso "…El SuperAdministrador fue notificado…" y **ningún correo enviado** (B-055).
 - [V] **Matiz:** para un no administrador los tres botones "Solicitar este plan" están **deshabilitados** y se ve la nota "Solo el administrador de la empresa puede solicitar una suscripción."; el aviso "Solo los administradores pueden solicitar un plan" no llega a mostrarse desde la UI.
 - Suite `e2e/r4-planes-api.mjs`: **11/11 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y 5/5 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r4-resultado.txt`.
+
+## Cambio aprobado C4 (2026-12-29)
+- **B-055:** la solicitud se hace con la RPC `solicitar_plan`: estado `pendiente` y precios fijados por el servidor (`precio_plan`, iguales a `src/lib/planes.ts`). El aviso dice «Solicitud registrada. Activaremos tu plan cuando confirmemos el pago.» (ya no promete una notificación). Con una solicitud pendiente no se puede crear otra: los botones dicen «Solicitud pendiente» y la base lo impide (índice único parcial).
+- **B-078:** el administrador de la empresa ya no inserta directamente en `suscripciones` (antes podía crearla `activa` y con cualquier precio). El super admin activa igual que antes.

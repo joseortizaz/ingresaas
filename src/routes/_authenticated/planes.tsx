@@ -10,7 +10,7 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { fmtMoney } from "@/lib/format";
-import { PLANES, type PlanCodigo, getPlan } from "@/lib/planes";
+import { PLANES, type PlanCodigo } from "@/lib/planes";
 import { Check, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
@@ -34,29 +34,26 @@ function PlanesPage() {
       .order("created_at", { ascending: false }).limit(1).maybeSingle()).data,
   });
 
+  const pendiente = (actual as any)?.estado === "pendiente";
+
   const solicitar = async (codigo: PlanCodigo) => {
     if (!auth.hasRole("administrador")) {
       toast.error("Solo los administradores pueden solicitar un plan");
       return;
     }
-    const plan = getPlan(codigo);
-    const incluyeNomina = nomina[codigo];
-    const precioNomina = incluyeNomina ? plan.precioNomina : 0;
+    if (pendiente) {
+      toast.error("Ya tienes una solicitud pendiente de activación");
+      return;
+    }
     setSaving(true);
-    const { error } = await supabase.from("suscripciones").insert({
-      tenant_id: auth.tenantId!,
-      plan: codigo,
-      incluye_nomina: incluyeNomina,
-      nomina_estado: incluyeNomina ? "pendiente" : "no_solicitado",
-      precio_plan: plan.precio,
-      precio_nomina: precioNomina,
-      precio_total: plan.precio + precioNomina,
-      limite_facturacion_mensual: plan.limiteFacturacion,
-      created_by: auth.user?.id,
+    // C4 (B-055): la RPC fija el estado y los precios en el servidor y admite una sola solicitud pendiente.
+    const { error } = await supabase.rpc("solicitar_plan", {
+      _plan: codigo,
+      _incluye_nomina: nomina[codigo],
     });
     setSaving(false);
     if (error) return toast.error(error.message);
-    toast.success("Solicitud enviada. El SuperAdministrador fue notificado y activará tu plan tras confirmar el pago.");
+    toast.success("Solicitud registrada. Activaremos tu plan cuando confirmemos el pago.");
     qc.invalidateQueries({ queryKey: ["suscripcion-actual"] });
     navigate({ to: "/suscripcion" });
   };
@@ -67,7 +64,7 @@ function PlanesPage() {
         title="Planes de suscripción"
         description="Elige el plan que mejor se adapta a tu empresa. Pagos mediante transferencia bancaria."
       />
-      {actual && (actual as any).estado === "pendiente" && (
+      {pendiente && (
         <Card className="p-4 mb-6 border-amber-500/40 bg-amber-500/5">
           <div className="text-sm">
             Tienes una solicitud <strong>pendiente de activación</strong>.{" "}
@@ -134,10 +131,10 @@ function PlanesPage() {
               <Button
                 className="w-full"
                 variant={p.destacado ? "default" : "outline"}
-                disabled={saving || !auth.hasRole("administrador")}
+                disabled={saving || pendiente || !auth.hasRole("administrador")}
                 onClick={(e) => { e.stopPropagation(); solicitar(p.codigo); }}
               >
-                {saving ? "Procesando…" : "Solicitar este plan"}
+                {saving ? "Procesando…" : pendiente ? "Solicitud pendiente" : "Solicitar este plan"}
               </Button>
             </Card>
           );
