@@ -53,7 +53,7 @@ BEGIN
   EXCEPTION WHEN SQLSTATE 'P0099' THEN NULL; WHEN OTHERS THEN r := 'error: '||left(SQLERRM,70); END;
   EXECUTE 'RESET ROLE'; INSERT INTO _r VALUES ('V02','F-018 conversión con stock, una sola vez (C2c)', r);
 
-  -- V03 F-020: el generador no crea facturas y avanza plantillas de TODAS las empresas
+  -- V03 F-020 (C2d, B-031): el generador emite la factura de la plantilla de Alfa y no toca la de Beta
   BEGIN
     INSERT INTO facturas_recurrentes (tenant_id, nombre, cliente_id, frecuencia, proxima_emision, activo)
       SELECT id, '[SINT] beta rec', 'b2000000-0000-4000-8000-000000000001', 'mensual', current_date - 1, true FROM tenants WHERE email_registro LIKE 'admin.beta%';
@@ -67,7 +67,7 @@ BEGIN
       (SELECT proxima_emision > current_date FROM facturas_recurrentes WHERE nombre='[SINT] beta rec'));
     RAISE EXCEPTION 'x' USING ERRCODE='P0099';
   EXCEPTION WHEN SQLSTATE 'P0099' THEN NULL; WHEN OTHERS THEN r := 'error: '||left(SQLERRM,70); END;
-  EXECUTE 'RESET ROLE'; INSERT INTO _r VALUES ('V03','F-020 generador sin facturas, alcance global (pulsado por Alfa)', r);
+  EXECUTE 'RESET ROLE'; INSERT INTO _r VALUES ('V03','F-020 generador emite, solo su empresa (C2d)', r);
 
   -- V04 U-022: agente crea cliente (RLS lo rechaza)
   BEGIN

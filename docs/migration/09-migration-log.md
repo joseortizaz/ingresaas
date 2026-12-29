@@ -422,6 +422,16 @@
 
 ### 2026-12-29 — **C2c aprobado por el usuario (L3)**.
 
+### 2026-12-29 — **C2c CERRADO**: migración en producción y en pruebas, Worker desplegado; el usuario comprobó la conversión de cotizaciones.
+
+### 2026-12-29 — Fase B · C2d Facturas recurrentes (B-031) (en verificación)
+- Rama `correccion/c2d-recurrentes`. Decisiones del usuario: emisión automática diaria (6:00 RD) más el botón; una sola factura por plantilla atrasada; sin correo automático.
+- Migración `20261229120000_facturas_recurrentes.sql`: columnas `ultima_emision`, `ultima_factura_id` (FK SET NULL) y `ultimo_error`; generador reescrito sobre `crear_factura_api` con `FOR UPDATE SKIP LOCKED`, subtransacción por plantilla y auditoría `emitir_factura_recurrente`; cron `emitir-facturas-recurrentes` (`0 10 * * *`). UI: aviso de facturas emitidas, columna de última emisión con el error, botón desactivado mientras corre, errores al guardar líneas o eliminar ya no se ignoran.
+- Recuento en producción (usuario): 1 plantilla activa, de 1 empresa, atrasada más de un mes, a crédito en cuotas. Decisión del usuario: **desactivarla antes de aplicar la migración** para que no emita sola. Hecho por el usuario el 2026-12-29 (desactivadas: 1).
+- Pruebas: `prueba-c2d` 11/11 (emite y salta de periodo, cuotas 333,33+333,33+333,34, NCF agotado guarda el error y no avanza, sin líneas, otra empresa intacta, segunda ejecución 0, cron emite todas); V03 invertido; cron-trabajos y recuento de claves actualizados. Ensayo de migración completo; **R2 19/19** (el botón emite la factura de la plantilla de Alfa, próxima al mes siguiente; Beta intacta).
+
+### 2026-12-29 — **C2d aprobado por el usuario (L3)**.
+
 ### Siguiente
 - **Fase B:** C2 (facturación y cobros: B-024, B-032, B-029, B-031, B-020 ya hecho, B-021, B-016, B-054, B-048). **S7b** tras el periodo estable.
 - B-015, B-018/B-019 y B-041 **aplicadas en producción** (2026-12-21). B-061 también aplicada y probada en la app.

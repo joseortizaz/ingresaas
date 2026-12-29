@@ -1219,6 +1219,9 @@ export type Database = {
           tenant_id: string
           tipo_descuento: Database["public"]["Enums"]["tipo_descuento"]
           tipo_ncf: Database["public"]["Enums"]["tipo_ncf"]
+          ultima_emision: string | null
+          ultima_factura_id: string | null
+          ultimo_error: string | null
         }
         Insert: {
           activo?: boolean
@@ -1239,6 +1242,9 @@ export type Database = {
           tenant_id: string
           tipo_descuento?: Database["public"]["Enums"]["tipo_descuento"]
           tipo_ncf?: Database["public"]["Enums"]["tipo_ncf"]
+          ultima_emision?: string | null
+          ultima_factura_id?: string | null
+          ultimo_error?: string | null
         }
         Update: {
           activo?: boolean
@@ -1259,6 +1265,9 @@ export type Database = {
           tenant_id?: string
           tipo_descuento?: Database["public"]["Enums"]["tipo_descuento"]
           tipo_ncf?: Database["public"]["Enums"]["tipo_ncf"]
+          ultima_emision?: string | null
+          ultima_factura_id?: string | null
+          ultimo_error?: string | null
         }
         Relationships: []
       }

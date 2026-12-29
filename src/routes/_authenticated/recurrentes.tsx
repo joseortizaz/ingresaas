@@ -49,9 +49,14 @@ function Recurrentes() {
     }).select().single();
     if (error) return toast.error(error.message);
 
-    await supabase.from("factura_recurrente_lineas").insert(
+    // C2d (B-031): si las líneas no se guardan, no queda una plantilla vacía
+    const { error: errLineas } = await supabase.from("factura_recurrente_lineas").insert(
       lineas.map((l) => ({ ...l, recurrente_id: rec.id, tenant_id: rec.tenant_id }))
     );
+    if (errLineas) {
+      await supabase.from("facturas_recurrentes").delete().eq("id", rec.id);
+      return toast.error("No se pudieron guardar las líneas: " + errLineas.message);
+    }
     toast.success("Plantilla recurrente creada");
     setOpen(false);
     qc.invalidateQueries({ queryKey: ["recurrentes"] });
@@ -67,15 +72,25 @@ function Recurrentes() {
 
   const eliminar = async (id: string) => {
     if (!confirm("¿Eliminar plantilla?")) return;
-    await supabase.from("facturas_recurrentes").delete().eq("id", id);
+    const { error } = await supabase.from("facturas_recurrentes").delete().eq("id", id);
+    if (error) return toast.error(error.message);
+    toast.success("Plantilla eliminada");
     qc.invalidateQueries({ queryKey: ["recurrentes"] });
   };
 
+  const [ejecutando, setEjecutando] = useState(false);
   const ejecutarAhora = async () => {
+    if (ejecutando) return;
+    setEjecutando(true);
     const { data, error } = await supabase.rpc("generar_facturas_recurrentes");
-    if (error) return toast.error(error.message);
-    toast.success(`Proceso ejecutado: ${data ?? 0} plantillas avanzaron`);
+    setEjecutando(false);
     qc.invalidateQueries({ queryKey: ["recurrentes"] });
+    if (error) return toast.error(error.message);
+    const n = data ?? 0;
+    toast.success(n === 1 ? "1 factura emitida" : `${n} facturas emitidas`);
+    qc.invalidateQueries({ queryKey: ["recurrentes"] });
+    qc.invalidateQueries({ queryKey: ["facturas"] });
+    qc.invalidateQueries({ queryKey: ["estado-ncf"] });
   };
 
   const setLinea = (i: number, p: Partial<Linea>) => setLineas(lineas.map((l, idx) => idx === i ? { ...l, ...p } : l));
@@ -85,7 +100,7 @@ function Recurrentes() {
       <PageHeader title="Facturas recurrentes" description="Plantillas que se emiten automáticamente según la frecuencia"
         action={
           <div className="flex gap-2">
-            <Button variant="outline" onClick={ejecutarAhora}><RefreshCw className="h-4 w-4 mr-2" />Ejecutar pendientes</Button>
+            <Button variant="outline" onClick={ejecutarAhora} disabled={ejecutando}><RefreshCw className="h-4 w-4 mr-2" />Ejecutar pendientes</Button>
             <Dialog open={open} onOpenChange={setOpen}>
               <DialogTrigger asChild><Button><Plus className="h-4 w-4 mr-2" />Nueva plantilla</Button></DialogTrigger>
               <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
@@ -176,7 +191,7 @@ function Recurrentes() {
         <table className="w-full text-sm">
           <thead className="bg-secondary"><tr>
             <th className="text-left p-3">Nombre</th><th className="text-left p-3">Cliente</th>
-            <th className="text-left p-3">Frecuencia</th><th className="text-left p-3">Próxima emisión</th>
+            <th className="text-left p-3">Frecuencia</th><th className="text-left p-3">Próxima emisión</th><th className="text-left p-3">Última emisión</th>
             <th className="text-center p-3">Activo</th><th className="text-right p-3">Acciones</th>
           </tr></thead>
           <tbody>
@@ -186,11 +201,15 @@ function Recurrentes() {
                 <td className="p-3">{r.clientes?.razon_social}</td>
                 <td className="p-3 capitalize">{r.frecuencia}</td>
                 <td className="p-3">{fmtDate(r.proxima_emision)}</td>
+                <td className="p-3">
+                  {r.ultima_emision ? fmtDate(r.ultima_emision) : "—"}
+                  {r.ultimo_error && <div role="alert" className="text-xs text-destructive mt-1">No se emitió: {r.ultimo_error}</div>}
+                </td>
                 <td className="p-3 text-center"><Switch checked={r.activo} onCheckedChange={(v) => toggleActivo.mutate({ id: r.id, activo: v })} /></td>
                 <td className="p-3 text-right"><Button variant="ghost" size="icon" onClick={() => eliminar(r.id)}><Trash2 className="h-4 w-4" /></Button></td>
               </tr>
             ))}
-            {(!items || items.length === 0) && <tr><td colSpan={6} className="p-6 text-center text-muted-foreground">Sin plantillas recurrentes</td></tr>}
+            {(!items || items.length === 0) && <tr><td colSpan={7} className="p-6 text-center text-muted-foreground">Sin plantillas recurrentes</td></tr>}
           </tbody>
         </table>
       </Card>
