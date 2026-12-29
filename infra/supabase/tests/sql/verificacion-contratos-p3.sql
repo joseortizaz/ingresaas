@@ -67,7 +67,7 @@ BEGIN
   EXCEPTION WHEN SQLSTATE 'P0099' THEN NULL; WHEN OTHERS THEN r := coalesce(r,'') || ' | error: '||left(SQLERRM,80); END;
   EXECUTE 'RESET ROLE'; INSERT INTO _r VALUES ('X03','F-005 qué protege la 2FA (aal1 con factor verificado)', r);
 
-  -- X04 F-009: el tope de la secuencia NCF no se comprueba
+  -- X04 F-009 (C2c, B-054): la factura por encima del tope de la secuencia NCF se rechaza
   BEGIN
     UPDATE ncf_secuencias SET secuencia_hasta = secuencia_actual WHERE tenant_id = t_alfa AND tipo = 'B02';
     PERFORM pg_temp.como(ADMIN_A, 'aal1');
@@ -77,7 +77,7 @@ BEGIN
       (SELECT ncf FROM facturas WHERE tenant_id=t_alfa AND tipo_ncf='B02' ORDER BY created_at DESC LIMIT 1));
     RAISE EXCEPTION 'x' USING ERRCODE='P0099';
   EXCEPTION WHEN SQLSTATE 'P0099' THEN NULL; WHEN OTHERS THEN r := 'rechazado: '||left(SQLERRM,80); END;
-  EXECUTE 'RESET ROLE'; INSERT INTO _r VALUES ('X04','F-009 tope de NCF sin comprobar', r);
+  EXECUTE 'RESET ROLE'; INSERT INTO _r VALUES ('X04','F-009 tope de NCF comprobado (C2c)', r);
 END $$;
 SELECT * FROM _r ORDER BY id;
 ROLLBACK;

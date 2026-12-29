@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
 import { validarRNC } from "@/lib/format";
+import { AvisoNcf } from "@/components/AvisoNcf";
 
 export const Route = createFileRoute("/_authenticated/configuracion")({ component: Configuracion });
 
@@ -81,6 +82,7 @@ function Configuracion() {
     if (error) return toast.error(error.message);
     toast.success("Secuencia NCF actualizada");
     qc.invalidateQueries({ queryKey: ["ncfs"] });
+    qc.invalidateQueries({ queryKey: ["estado-ncf"] });
   };
 
   const addBanco = async () => {
@@ -224,6 +226,7 @@ function Configuracion() {
         <Card className="p-5">
           <h2 className="font-semibold mb-4">Secuencias NCF</h2>
           <p className="text-sm text-muted-foreground mb-4">Configura los rangos autorizados por la DGII.</p>
+          <div className="mb-4"><AvisoNcf /></div>
           <div className="space-y-3">
             {(ncfs ?? []).map((n: any) => (
               <div key={n.id} className="border border-border rounded-md p-3">

@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 import { Plus, Trash2 } from "lucide-react";
 import { fmtMoney, fmtDate, today } from "@/lib/format";
+import { AvisoNcf } from "@/components/AvisoNcf";
 
 export const Route = createFileRoute("/_authenticated/facturas/nueva")({
   component: NuevaFactura,
@@ -213,6 +214,7 @@ function NuevaFactura() {
                   <SelectItem value="B15">B15 - Gubernamental</SelectItem>
                 </SelectContent>
               </Select>
+              {!isEdit && <div className="mt-2"><AvisoNcf tipo={tipoNcf} /></div>}
             </div>
             <div>
               <Label htmlFor="fac-condicion">Condición</Label>

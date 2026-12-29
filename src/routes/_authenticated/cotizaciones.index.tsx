@@ -9,6 +9,11 @@ import { fmtMoney, fmtDate } from "@/lib/format";
 import { toast } from "sonner";
 import { useNavigate } from "@tanstack/react-router";
 import { generateFacturaPdf } from "@/lib/factura-pdf";
+import { useState } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { AvisoNcf } from "@/components/AvisoNcf";
 
 export const Route = createFileRoute("/_authenticated/cotizaciones/")({ component: Cotizaciones });
 
@@ -86,13 +91,24 @@ function Cotizaciones() {
     }
   };
 
-  const convertir = async (id: string) => {
-    const { data: fid, error } = await supabase.rpc("convertir_cotizacion_a_factura", {
-      _cotizacion_id: id, _tipo_ncf: "B02", _condicion: "contado", _cuotas: null,
+  // C2c (B-029): se eligen tipo NCF y condición; el botón se desactiva mientras se factura (sin doble clic)
+  const [convirtiendo, setConvirtiendo] = useState<{ id: string; numero: string } | null>(null);
+  const [tipoNcf, setTipoNcf] = useState<"B01" | "B02" | "B15">("B02");
+  const [condicion, setCondicion] = useState<"contado" | "credito">("contado");
+  const [enviando, setEnviando] = useState(false);
+  const abrirConvertir = (c: any) => { setTipoNcf("B02"); setCondicion("contado"); setConvirtiendo({ id: c.id, numero: c.numero }); };
+  const convertir = async () => {
+    if (!convirtiendo || enviando) return;
+    setEnviando(true);
+    const { error } = await supabase.rpc("convertir_cotizacion_a_factura", {
+      _cotizacion_id: convirtiendo.id, _tipo_ncf: tipoNcf, _condicion: condicion, _cuotas: null,
     });
-    if (error) return toast.error(error.message);
+    setEnviando(false);
+    if (error) { qc.invalidateQueries({ queryKey: ["cotizaciones"] }); return toast.error(error.message); }
+    setConvirtiendo(null);
     toast.success("Cotización convertida a factura");
     qc.invalidateQueries({ queryKey: ["cotizaciones"] });
+    qc.invalidateQueries({ queryKey: ["estado-ncf"] });
     navigate({ to: "/facturas" });
   };
 
@@ -140,7 +156,7 @@ function Cotizaciones() {
                     <Button size="sm" variant="outline" onClick={() => cambiarEstado.mutate({ id: c.id, estado: "enviada" })}>Reabrir</Button>
                   )}
                   {(c.estado === "aprobada" || c.estado === "enviada") && (
-                    <Button size="sm" onClick={() => convertir(c.id)}><FileCheck className="h-3 w-3 mr-1" />Facturar</Button>
+                    <Button size="sm" onClick={() => abrirConvertir(c)}><FileCheck className="h-3 w-3 mr-1" />Facturar</Button>
                   )}
                 </td>
               </tr>
@@ -150,6 +166,41 @@ function Cotizaciones() {
           </tbody>
         </table>
       </Card>
+
+      <Dialog open={!!convirtiendo} onOpenChange={(o) => { if (!o && !enviando) setConvirtiendo(null); }}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Facturar {convirtiendo?.numero}</DialogTitle></DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="conv-tipo-ncf">Tipo NCF</Label>
+              <Select value={tipoNcf} onValueChange={(v) => setTipoNcf(v as any)}>
+                <SelectTrigger id="conv-tipo-ncf"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="B01">B01 - Crédito Fiscal</SelectItem>
+                  <SelectItem value="B02">B02 - Consumo</SelectItem>
+                  <SelectItem value="B15">B15 - Gubernamental</SelectItem>
+                </SelectContent>
+              </Select>
+              <div className="mt-2"><AvisoNcf tipo={tipoNcf} /></div>
+            </div>
+            <div>
+              <Label htmlFor="conv-condicion">Condición</Label>
+              <Select value={condicion} onValueChange={(v) => setCondicion(v as any)}>
+                <SelectTrigger id="conv-condicion"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="contado">Contado</SelectItem>
+                  <SelectItem value="credito">Crédito (vence a 30 días)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <p className="text-xs text-muted-foreground">La factura se emite con fecha de hoy y descuenta el stock de los productos.</p>
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setConvirtiendo(null)} disabled={enviando}>Cancelar</Button>
+              <Button onClick={convertir} disabled={enviando}>{enviando ? "Facturando…" : "Emitir factura"}</Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

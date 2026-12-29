@@ -28,3 +28,6 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 ## Verificación R1 (2026-12-23)
 - [V] RNC no válido rechazado; guardar (PATCH 204, "Configuración guardada"; las tasas no tienen efecto, B-054); tope de NCF B02 guardado al salir del campo ("Secuencia NCF actualizada"); banco creado y desactivado. El contador ve "Solo el administrador puede ver esta sección." (también en pruebas).
 - Misma suite (`e2e/r1-acceso-empresa.mjs`) **23/23 con la construcción propia y con la de Lovable** (local) y 15/15 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r1-resultado.txt`.
+
+## Cambio aprobado C2c (2026-12-28)
+- **B-054 (parte):** con la secuencia **agotada** (actual ≥ hasta) o **vencida** no se emite la factura (app y API) y el error lo explica. Aviso en Configuración, Nueva factura y el diálogo de conversión cuando quedan **menos de 50** números o vence en **30 días** (RPC `estado_ncf`, para los roles que facturan). ITBIS, retenciones y régimen siguen sin uso.

@@ -30,7 +30,7 @@
  factura B15/credito/pendiente              |     1
  gasto contado/pagado                       |     1
  gasto credito/pendiente                    |     2
- movimientos_inventario                     |    12
+ movimientos_inventario                     |    13
  nomina borrador                            |     1
  nomina pagada                              |     1
  nomina_detalle                             |     6

@@ -33,23 +33,25 @@ BEGIN
   EXCEPTION WHEN SQLSTATE 'P0099' THEN NULL; WHEN OTHERS THEN r := 'falla: '||left(SQLERRM,70); END;
   EXECUTE 'RESET ROLE'; INSERT INTO _r VALUES ('V01','F-014/U-024 editar factura falla (cuenta 4.1.01.01)', r);
 
-  -- V02 F-018: convertir no descuenta stock y la RPC permite convertir dos veces
+  -- V02 F-018 (C2c, B-029): convertir descuenta stock y la segunda conversión se rechaza
   BEGIN
     PERFORM pg_temp.como(ADMIN);
     SELECT public.crear_cotizacion('a2000000-0000-4000-8000-000000000001', current_date, 15, 'monto', 0, '[SINT] v02',
       '[{"producto_id":"a4000000-0000-4000-8000-000000000002","descripcion":"[SINT] p16","cantidad":3,"precio":250,"tasa_itbis":16}]'::jsonb) INTO cid;
     EXECUTE 'RESET ROLE';
     SELECT stock INTO s1 FROM productos WHERE id='a4000000-0000-4000-8000-000000000002';
+    UPDATE cotizaciones SET estado = 'enviada' WHERE id = cid;
     PERFORM pg_temp.como(ADMIN);
     PERFORM public.convertir_cotizacion_a_factura(cid, 'B02', 'contado', NULL);
-    PERFORM public.convertir_cotizacion_a_factura(cid, 'B02', 'contado', NULL);
+    BEGIN PERFORM public.convertir_cotizacion_a_factura(cid, 'B02', 'contado', NULL); x := 'permitida';
+    EXCEPTION WHEN OTHERS THEN x := 'rechazada: ' || left(SQLERRM, 40); END;
     EXECUTE 'RESET ROLE';
     SELECT stock INTO s2 FROM productos WHERE id='a4000000-0000-4000-8000-000000000002';
     SELECT count(*) INTO n1 FROM facturas f JOIN factura_lineas l ON l.factura_id=f.id WHERE l.descripcion='[SINT] p16';
-    r := format('stock antes %s, después %s (sin cambio=%s); facturas creadas de la misma cotización: %s', s1, s2, s1=s2, n1);
+    r := format('stock antes %s, después %s; facturas de la cotización: %s; segunda conversión %s', s1, s2, n1, x);
     RAISE EXCEPTION 'x' USING ERRCODE='P0099';
   EXCEPTION WHEN SQLSTATE 'P0099' THEN NULL; WHEN OTHERS THEN r := 'error: '||left(SQLERRM,70); END;
-  EXECUTE 'RESET ROLE'; INSERT INTO _r VALUES ('V02','F-018 conversión sin stock y doble conversión', r);
+  EXECUTE 'RESET ROLE'; INSERT INTO _r VALUES ('V02','F-018 conversión con stock, una sola vez (C2c)', r);
 
   -- V03 F-020: el generador no crea facturas y avanza plantillas de TODAS las empresas
   BEGIN
