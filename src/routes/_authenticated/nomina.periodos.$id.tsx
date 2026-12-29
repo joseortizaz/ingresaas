@@ -62,6 +62,10 @@ function Detalle() {
         <Card className="p-4"><div className="text-xs text-muted-foreground">Aportes patronales</div><div className="text-xl font-semibold">{fmtMoney(nomina.total_aportes_patronales)}</div></Card>
       </div>
 
+      {nomina.aviso_isr && (
+        <div role="alert" className="mb-4 rounded-md border border-amber-500 px-3 py-2 text-sm text-amber-700">{nomina.aviso_isr}</div>
+      )}
+
       <div className="flex flex-wrap gap-2 mb-4">
         {nomina.estado === "borrador" && <>
           <Button onClick={procesar}><Play className="h-4 w-4 mr-2" />Procesar / Recalcular</Button>

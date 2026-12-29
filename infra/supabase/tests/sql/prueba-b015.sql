@@ -24,7 +24,7 @@ BEGIN
     (7, 'sesión sin usuario (rol authenticated, sin sub)',     'No autenticado',       'authenticated', NULL, alfa, 100),
     (8, 'ANÓNIMO (rol anon, sin cuenta)',                      'permission denied',    'anon', NULL, alfa, 100),
     (9, 'admin.alfa monto negativo',                           'Monto inválido',       'authenticated', 'a0000000-0000-4000-8000-000000000001', alfa, -500),
-    (10,'admin.alfa paga más que el saldo',                    'Pago excede saldo',    'authenticated', 'a0000000-0000-4000-8000-000000000001', alfa, 5000)
+    (10,'admin.alfa paga más que el saldo',                    'excede el saldo',      'authenticated', 'a0000000-0000-4000-8000-000000000001', alfa, 5000)
   ) v(n, caso, esperado, rol, uid, cta, monto) LOOP
     res := NULL; mp := NULL; est := NULL; cuadra := NULL;
     BEGIN

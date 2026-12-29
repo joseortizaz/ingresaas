@@ -1,0 +1,19 @@
+ n  |                      caso                       |                 esperado                  |                                                resultado                                                 | veredicto 
+----+-------------------------------------------------+-------------------------------------------+----------------------------------------------------------------------------------------------------------+-----------
+  1 | desahucio con 2 meses: sin preaviso ni cesantía | preaviso 0, cesantía 0                    | preaviso 0, cesantía 0                                                                                   | OK
+  2 | desahucio con 4 meses                           | preaviso 7, cesantía 6                    | preaviso 7, cesantía 6                                                                                   | OK
+  3 | desahucio con 10 meses                          | preaviso 14, cesantía 13                  | preaviso 14, cesantía 13                                                                                 | OK
+  4 | desahucio con 3 años                            | preaviso 28, cesantía 63, diario 1000.00  | preaviso 28, cesantía 63, diario 1000.00                                                                 | OK
+  5 | registrar terminación                           | registrada, empleado terminado            | registrada, empleado terminado                                                                           | OK
+  6 | segunda terminación del mismo empleado          | ya tiene una terminación                  | El empleado ya tiene una terminación registrada                                                          | OK
+  7 | préstamo: asiento débito Préstamos a Empleados  | asiento true, débito 6000.00 en 1.1.02.02 | asiento true, débito 6000.00 en 1.1.02.02                                                                | OK
+  8 | préstamo creado sin la función (sin asiento)    | permission denied                         | permission denied for table prestamos_empleado                                                           | OK
+  9 | cuota mayor que el monto                        | no superar el monto                       | La cuota debe ser mayor que cero y no superar el monto                                                   | OK
+ 10 | nómina con préstamo: asiento cuadrado           | cuadra true, préstamos true               | cuadra true, préstamos true                                                                              | OK
+ 11 | período sin escala del año                      | No hay escala de ISR de 2031              | No hay escala de ISR de 2031: se usó la de 2027. Cárgala cuando la publique la DGII y vuelve a procesar. | OK
+ 12 | la escala de respaldo calcula ISR (antes 0)     | empleados con ISR                         | 1 empleados con ISR > 0                                                                                  | OK
+ 13 | período con escala del año                      | sin aviso                                 | sin aviso                                                                                                | OK
+ 14 | pagar el total bruto con retención              | excede el saldo neto                      | El pago excede el saldo neto del proveedor (6800.00)                                                     | OK
+ 15 | pagar el neto deja el gasto pagado              | pagado                                    | pagado                                                                                                   | OK
+(15 rows)
+

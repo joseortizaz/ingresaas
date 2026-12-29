@@ -432,6 +432,16 @@
 
 ### 2026-12-29 — **C2d aprobado por el usuario (L3)**.
 
+### 2026-12-29 — **C2d CERRADO** y con él **C2**: migración en producción y en pruebas, Worker desplegado; recuento 1 trabajo programado y 0 plantillas activas.
+
+### 2026-12-29 — Fase B · C3 Gastos, contabilidad y nómina (B-048, B-012, B-013, B-060) (en verificación)
+- Rama `correccion/c3`. Decisiones del usuario: cuenta 1.1.02.02 Préstamos a Empleados con asiento al prestar; preaviso y cesantía según los arts. 76 y 80. Recuento en producción: 0 asientos de nómina descuadrados, 0 préstamos, 0 terminaciones, 0 gastos a crédito pagados de más; escala ISR del año en las 3 empresas.
+- Migración `20261229140000_gastos_nomina.sql` (de las definiciones vigentes): cuenta 1.1.02.02 en todas las empresas y en `seed_tenant_defaults`; `registrar_prestamo_empleado` con asiento y `REVOKE INSERT` en `prestamos_empleado`; `cerrar_nomina` acredita las cuotas; `calcular_prestaciones` con días, tramos legales, rol y 2FA; `registrar_terminacion` no duplica; `registrar_pago_gasto` y `registrar_gasto` al neto; `anio_escala_isr`, `calcular_isr_mensual(_tenant, _gravable, _anio)` y `nominas.aviso_isr`. UI: «Sale de» en préstamos, saldo neto en gastos, aviso ISR en el período.
+- Hallazgo registrado: B-077 (cancelar un préstamo no salda la cuenta).
+- Pruebas: `prueba-c3` 15/15; W08 invertido (7 800 rechazado, 10 800 → pagado); datos sintéticos: el préstamo se crea con la función y los asientos descuadrados pasan de 1 a 0. **R3 18/18** (pago del total rechazado y del neto aceptado, préstamo con asiento, nómina con asiento cuadrado, terminación calculada y registrada).
+
+### 2026-12-29 — **C3 aprobado por el usuario (L3)**.
+
 ### Siguiente
 - **Fase B:** C2 (facturación y cobros: B-024, B-032, B-029, B-031, B-020 ya hecho, B-021, B-016, B-054, B-048). **S7b** tras el periodo estable.
 - B-015, B-018/B-019 y B-041 **aplicadas en producción** (2026-12-21). B-061 también aplicada y probada en la app.

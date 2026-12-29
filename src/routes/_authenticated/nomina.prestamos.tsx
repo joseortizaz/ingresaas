@@ -13,20 +13,23 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
 import { toast } from "sonner";
-import { useAuth } from "@/hooks/use-auth";
 import { fmtMoney, fmtDate, today } from "@/lib/format";
 import { Plus } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/nomina/prestamos")({ component: Prestamos });
 
 function Prestamos() {
-  const auth = useAuth();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   const [f, setF] = useState<any>({
     empleado_id: "", fecha_inicio: today(), monto_original: 0, cuota: 0,
-    descontar_en_nomina: true, notas: "",
+    descontar_en_nomina: true, notas: "", cuenta_pago_id: "",
   });
+  const { data: cuentasPago } = useQuery({
+    queryKey: ["cuentas-caja-banco"],
+    queryFn: async () => (await supabase.from("cuentas_contables").select("id, codigo, nombre").eq("es_movimiento", true).like("codigo", "1.1.01.%").order("codigo")).data ?? [],
+  });
+  const [guardando, setGuardando] = useState(false);
 
   const { data: prestamos } = useQuery({
     queryKey: ["prestamos"],
@@ -41,15 +44,20 @@ function Prestamos() {
 
   const guardar = async () => {
     if (!f.empleado_id || Number(f.monto_original) <= 0) return toast.error("Empleado y monto requeridos");
-    const { error } = await (supabase as any).from("prestamos_empleado").insert({
-      ...f, monto_original: Number(f.monto_original), cuota: Number(f.cuota),
-      saldo: Number(f.monto_original), tenant_id: auth.tenantId, created_by: auth.user?.id,
+    if (!f.cuenta_pago_id) return toast.error("Elige de qué cuenta sale el dinero");
+    if (guardando) return;
+    // C3 (B-013): se registra con su asiento (débito Préstamos a Empleados, crédito caja o banco)
+    setGuardando(true);
+    const { error } = await (supabase as any).rpc("registrar_prestamo_empleado", {
+      _empleado_id: f.empleado_id, _monto: Number(f.monto_original), _cuota: Number(f.cuota), _fecha: f.fecha_inicio,
+      _cuenta_pago_id: f.cuenta_pago_id, _descontar_en_nomina: f.descontar_en_nomina, _notas: f.notas || null,
     });
+    setGuardando(false);
     if (error) return toast.error(error.message);
     toast.success("Préstamo registrado");
     qc.invalidateQueries({ queryKey: ["prestamos"] });
     setOpen(false);
-    setF({ empleado_id: "", fecha_inicio: today(), monto_original: 0, cuota: 0, descontar_en_nomina: true, notas: "" });
+    setF({ empleado_id: "", fecha_inicio: today(), monto_original: 0, cuota: 0, descontar_en_nomina: true, notas: "", cuenta_pago_id: "" });
   };
 
   const cancelar = async (id: string) => {
@@ -77,9 +85,14 @@ function Prestamos() {
                   <div><Label>Monto total</Label><Input type="number" step="0.01" value={f.monto_original} onChange={(e) => setF({ ...f, monto_original: e.target.value })} /></div>
                   <div><Label>Cuota mensual</Label><Input type="number" step="0.01" value={f.cuota} onChange={(e) => setF({ ...f, cuota: e.target.value })} /></div>
                 </div>
+                <div><Label>Sale de</Label>
+                  <Select value={f.cuenta_pago_id} onValueChange={(v) => setF({ ...f, cuenta_pago_id: v })}>
+                    <SelectTrigger><SelectValue placeholder="Caja o banco…" /></SelectTrigger>
+                    <SelectContent>{(cuentasPago ?? []).map((c: any) => <SelectItem key={c.id} value={c.id}>{c.codigo} · {c.nombre}</SelectItem>)}</SelectContent>
+                  </Select></div>
                 <div className="flex items-center gap-2"><Switch checked={f.descontar_en_nomina} onCheckedChange={(v) => setF({ ...f, descontar_en_nomina: v })} /><Label>Descontar en nómina automáticamente</Label></div>
                 <div><Label>Notas</Label><Textarea value={f.notas} onChange={(e) => setF({ ...f, notas: e.target.value })} /></div>
-                <Button onClick={guardar} className="w-full">Guardar</Button>
+                <Button onClick={guardar} className="w-full" disabled={guardando}>{guardando ? "Guardando…" : "Guardar"}</Button>
               </div>
             </DialogContent>
           </Dialog>

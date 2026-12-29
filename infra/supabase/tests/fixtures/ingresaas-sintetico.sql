@@ -300,8 +300,9 @@ INSERT INTO public.empleados (id, tenant_id, codigo, nombres, apellidos, cedula,
   ('a9000000-0000-4000-8000-000000000004', :'t_alfa', 'E004', '[SINT] Tomás', 'Empleado Saliente', '99900001004', 'M', 'a7000000-0000-4000-8000-000000000001', 'a8000000-0000-4000-8000-000000000003',
    'indefinido', 'mensual', 30000, current_date - 700, 0, 'activo', NULL, NULL, NULL, NULL);
 
-INSERT INTO public.prestamos_empleado (tenant_id, empleado_id, fecha_inicio, monto_original, saldo, cuota, descontar_en_nomina, estado, notas, created_by) VALUES
-  (:'t_alfa', 'a9000000-0000-4000-8000-000000000002', current_date - 60, 20000, 20000, 2000, true, 'activo', '[SINT] Préstamo personal', 'a0000000-0000-4000-8000-000000000002');
+-- C3 (B-013): los préstamos se registran con su asiento (débito 1.1.02.02, crédito banco), como en la app
+SELECT public.registrar_prestamo_empleado('a9000000-0000-4000-8000-000000000002', 20000, 2000, current_date - 60,
+  (SELECT id FROM public.cuentas_contables WHERE tenant_id = :'t_alfa' AND codigo = '1.1.01.02'), true, '[SINT] Préstamo personal');
 INSERT INTO public.ausencias (tenant_id, empleado_id, tipo, fecha_inicio, fecha_fin, dias, con_goce, notas, created_by) VALUES
   (:'t_alfa', 'a9000000-0000-4000-8000-000000000001', 'vacaciones', current_date - 20, current_date - 14, 5, true, '[SINT] Vacaciones', 'a0000000-0000-4000-8000-000000000002'),
   (:'t_alfa', 'a9000000-0000-4000-8000-000000000003', 'licencia_medica', current_date - 10, current_date + 5, 12, true, '[SINT] Licencia ficticia', 'a0000000-0000-4000-8000-000000000002');
