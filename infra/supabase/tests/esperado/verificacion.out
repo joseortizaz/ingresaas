@@ -64,7 +64,7 @@
  empleados                     |          4 |             4 |           0 |          0 |           0
  facturas                      |         10 |            10 |          10 |          1 |          11
  gastos                        |          3 |             3 |           0 |          0 |           0
- logs_auditoria                |         20 |             0 |           0 |          2 |          23
+ logs_auditoria                |         21 |             0 |           0 |          3 |          25
  nomina_detalle                |          6 |             6 |           0 |          0 |           0
  nominas                       |          2 |             2 |           0 |          0 |           0
  prestamos_empleado            |          1 |             1 |           0 |          0 |           0

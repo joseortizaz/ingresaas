@@ -2788,6 +2788,13 @@ export type Database = {
       }
       seed_nomina_defaults: { Args: { _tenant_id: string }; Returns: undefined }
       seed_tenant_defaults: { Args: { _tenant_id: string }; Returns: undefined }
+      solicitar_plan: {
+        Args: {
+          _incluye_nomina?: boolean
+          _plan: Database["public"]["Enums"]["plan_codigo"]
+        }
+        Returns: string
+      }
       siguiente_ncf_libre: {
         Args: {
           _tenant: string

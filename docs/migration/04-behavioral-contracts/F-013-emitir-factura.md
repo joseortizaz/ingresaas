@@ -92,3 +92,6 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Cambio aprobado C2a (2026-12-28, ADR-018)
 - **B-032:** el pago inicial al crear una factura a crédito **se registra** (antes fallaba siempre: PGRST203), con su asiento en Caja.
+
+## Cambio aprobado C4 (2026-12-29)
+- **B-076:** `crear_factura` rechaza un cliente de otra empresa con «Cliente no encontrado», como ya hacían la API y `actualizar_factura`.

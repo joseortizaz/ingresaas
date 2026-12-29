@@ -113,10 +113,8 @@ SELECT set_config('request.jwt.claims',
 SET LOCAL ROLE authenticated;
 
 -- 2a. Suscripción solicitada por el administrador (planes.tsx). La activa el super admin en el §4.
-INSERT INTO public.suscripciones (tenant_id, plan, incluye_nomina, estado, precio_plan, precio_nomina, precio_total,
-  limite_facturacion_mensual, metodo_pago, nomina_estado, created_by)
-VALUES (:'t_alfa', 'mipyme', true, 'pendiente', 1000, 500, 1500, 500000, 'transferencia_bancaria', 'pendiente',
-  'a0000000-0000-4000-8000-000000000001');
+-- C4: por la RPC (los precios los fija el servidor).
+SELECT public.solicitar_plan('mipyme', true);
 
 -- 2b. Bancos, clientes, proveedores, productos
 INSERT INTO public.bancos (id, tenant_id, nombre) VALUES
@@ -343,8 +341,7 @@ RESET ROLE;
 SELECT set_config('request.jwt.claims',
   '{"sub":"b0000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal1"}', true);
 SET LOCAL ROLE authenticated;
-INSERT INTO public.suscripciones (tenant_id, plan, incluye_nomina, estado, precio_plan, precio_total, limite_facturacion_mensual, metodo_pago, created_by)
-VALUES (:'t_beta', 'emprendedor', false, 'pendiente', 500, 500, 150000, 'transferencia_bancaria', 'b0000000-0000-4000-8000-000000000001');
+SELECT public.solicitar_plan('emprendedor', false);
 INSERT INTO public.clientes (id, tenant_id, tipo_documento, documento, razon_social, email) VALUES
   ('b2000000-0000-4000-8000-000000000001', :'t_beta', 'rnc_empresa', '999300001', '[SINT] Cliente Exclusivo de Beta SRL', 'beta-cli1@ingresaas-sintetico.test'),
   ('b2000000-0000-4000-8000-000000000002', :'t_beta', 'cedula', '99900003002', '[SINT] Cliente Persona de Beta', NULL);

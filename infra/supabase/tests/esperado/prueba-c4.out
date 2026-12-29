@@ -1,0 +1,14 @@
+ n  |                     caso                      |                              esperado                               |                                     resultado                                      | veredicto 
+----+-----------------------------------------------+---------------------------------------------------------------------+------------------------------------------------------------------------------------+-----------
+  1 | factura con cliente de otra empresa           | Cliente no encontrado                                               | Cliente no encontrado                                                              | OK
+  2 | factura con cliente propio                    | creada true                                                         | creada true                                                                        | OK
+  3 | solicitar corporativo con nómina              | corporativo pendiente, nómina pendiente, total 6090, límite 4500000 | corporativo pendiente, nómina pendiente, total 6090, límite 4500000                | OK
+  4 | segunda solicitud con una pendiente           | solicitud pendiente                                                 | Ya tienes una solicitud pendiente de activación                                    | OK
+  5 | insertar una suscripción activa a mano        | row-level security                                                  | new row violates row-level security policy for table "suscri                       | OK
+  6 | contador solicita un plan                     | Solo los administradores                                            | Solo los administradores pueden solicitar un plan                                  | OK
+  7 | Beta con solicitud pendiente                  | solicitud pendiente                                                 | Ya tienes una solicitud pendiente de activación                                    | OK
+  8 | super admin activa la solicitud               | activa                                                              | activa                                                                             | OK
+  9 | dos pendientes de una empresa (como postgres) | uq_suscripciones_pendiente_tenant                                   | duplicate key value violates unique constraint "uq_suscripciones_pendiente_tenant" | OK
+ 10 | anon ejecuta solicitar_plan                   | false                                                               | false                                                                              | OK
+(10 rows)
+
