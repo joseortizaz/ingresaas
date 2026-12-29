@@ -49,3 +49,6 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 ## Verificación R2 (2026-12-23)
 - [V] Facturar una aprobada → 200, "Cotización convertida a factura"; factura B02 de contado `pagada`; cotización `convertida`; el stock del producto **no cambia** (la línea no guarda el producto, B-029).
 - Suite `e2e/r2-ventas-cobros.mjs`: **19/19 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y 6/6 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r2-resultado.txt`.
+
+## Cambio aprobado C2c (2026-12-28)
+- **B-029:** se facturan cotizaciones **enviadas o aprobadas**, **una sola vez** (bloqueo de fila; el botón se desactiva mientras se emite). Un diálogo pide **tipo NCF** (B01/B02/B15) y **condición**; a crédito vence a **30 días**, sin cuotas; fecha de hoy. Las líneas conservan el producto y la factura **descuenta stock**. Cliente y productos deben ser de la empresa.

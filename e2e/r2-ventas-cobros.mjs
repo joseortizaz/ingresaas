@@ -304,7 +304,7 @@ if (COMPLETO) {
     const ctx = await contexto(); const page = await ctx.newPage();
     await iniciarSesion(page, correo("admin.alfa")); await ir(page, "/cotizaciones/nueva");
     await elegir(page, page.getByRole("combobox").first(), /\[SINT\]/);
-    // línea con producto que controla inventario (para comprobar que la conversión no descuenta stock)
+    // línea con producto que controla inventario (C2c, B-029: la conversión descuenta stock)
     await page.getByText("Elegir producto…").first().click(); await page.getByRole("option", { name: /Producto con ITBIS 18%/ }).first().click();
     const filaLinea = page.getByPlaceholder("Descripción").first().locator("xpath=ancestor::div[contains(@class,'grid')][1]");
     await filaLinea.locator('input[type="number"]').nth(0).fill("3");
@@ -313,7 +313,7 @@ if (COMPLETO) {
     const t1 = await esperarToast(page, "Cotización creada").catch(() => false);
     const [cot] = await db(`cotizaciones?select=numero,estado&id=eq.${idCot}`);
     const [lin] = await db(`cotizacion_lineas?select=producto_id&cotizacion_id=eq.${idCot}`);
-    // crear_cotizacion no guarda producto_id (la columna existe): causa de B-029. Se mide el stock del producto elegido.
+    // C2c (B-029): crear_cotizacion guarda producto_id. Se mide el stock del producto elegido.
     const prodQ = `productos?select=stock&tenant_id=eq.${TENANT_ALFA}&nombre=eq.${encodeURIComponent("[SINT] Producto con ITBIS 18%")}`;
     const stock0 = (await db(prodQ))[0]?.stock;
     await ir(page, "/cotizaciones");
@@ -321,16 +321,21 @@ if (COMPLETO) {
     for (const b of ["Enviar", "Aprobar"]) { await fila.getByRole("button", { name: b }).click(); await esperarToast(page, "Estado actualizado").catch(() => false); await page.waitForTimeout(800); }
     const [aprob] = await db(`cotizaciones?select=estado&id=eq.${idCot}`);
     const rf = page.waitForResponse((r) => r.url().includes("/rpc/convertir_cotizacion_a_factura"));
-    await fila.getByRole("button", { name: "Facturar" }).click(); const rconv = await rf;
+    // C2c: diálogo con tipo NCF y condición (B01 a crédito)
+    await fila.getByRole("button", { name: "Facturar" }).click();
+    const dlg = page.getByRole("dialog");
+    await elegir(page, dlg.getByRole("combobox").nth(0), /^B01/);
+    await elegir(page, dlg.getByRole("combobox").nth(1), /^Crédito/);
+    await dlg.getByRole("button", { name: "Emitir factura" }).click(); const rconv = await rf;
     const t2 = await esperarToast(page, "Cotización convertida a factura").catch(() => false); await page.waitForTimeout(1000);
     const [conv] = await db(`cotizaciones?select=estado,factura_id&id=eq.${idCot}`);
-    const [fac] = conv.factura_id ? await db(`facturas?select=ncf,condicion_pago,estado&id=eq.${conv.factura_id}`) : [{}];
+    const [fac] = conv.factura_id ? await db(`facturas?select=ncf,condicion_pago,estado,fecha,fecha_vencimiento&id=eq.${conv.factura_id}`) : [{}];
     const stock1 = (await db(prodQ))[0]?.stock;
     await ctx.close();
     const ok = rcot.status() === 200 && t1 && /^COT-\d{6}$/.test(cot.numero) && cot.estado === "borrador" && aprob.estado === "aprobada" &&
-      rconv.status() === 200 && t2 && conv.estado === "convertida" && /^B02\d{8}$/.test(fac.ncf) && fac.condicion_pago === "contado" && fac.estado === "pagada" &&
-      lin && lin.producto_id === null && stock0 != null && Number(stock0) === Number(stock1);
-    return { ok, detalle: `crear → ${rcot.status()} ${t1} ${cot.numero} (${cot.estado}); Enviar+Aprobar → ${aprob.estado}; Facturar → ${rconv.status()} ${t2}; cotización ${conv.estado}; factura ${fac.ncf} ${fac.condicion_pago} ${fac.estado}; línea guardada sin producto_id ${lin?.producto_id === null}; stock del producto ${stock0} → ${stock1} (no descuenta, conocido: B-029)` };
+      rconv.status() === 200 && t2 && conv.estado === "convertida" && /^B01\d{8}$/.test(fac.ncf) && fac.condicion_pago === "credito" && fac.estado === "pendiente" &&
+      !!fac.fecha_vencimiento && lin && lin.producto_id !== null && stock0 != null && Number(stock0) - Number(stock1) === 3;
+    return { ok, detalle: `crear → ${rcot.status()} ${t1} ${cot.numero} (${cot.estado}); Enviar+Aprobar → ${aprob.estado}; Facturar → ${rconv.status()} ${t2}; cotización ${conv.estado}; factura ${fac.ncf} ${fac.condicion_pago} ${fac.estado}; vence ${fac.fecha_vencimiento}; línea con producto ${lin?.producto_id !== null}; stock del producto ${stock0} → ${stock1} (descuenta 3, B-029 corregido en C2c)` };
   });
 
   // ============================== F-019 conduces ==============================

@@ -412,6 +412,16 @@
 
 ### 2026-12-28 — **C2b aprobado por el usuario (L3)**.
 
+### 2026-12-28 — **C2b CERRADO**: migración en producción (aviso: 20 y 5 filas borradas; recuento posterior 0 y 0) y en pruebas (90 claves); facturas recurrentes visibles (préstamos y ausencias sin datos en producción).
+
+### 2026-12-28 — Fase B · C2c Cotizaciones y NCF (B-029, B-054) (en verificación)
+- Rama `correccion/c2c-cotizaciones-ncf`. Decisiones del usuario: facturar cotizaciones enviadas o aprobadas, una vez; al convertir, tipo NCF y condición (crédito a 30 días, sin cuotas); bloquear la emisión con secuencia agotada o vencida y avisar antes (menos de 50 números o 30 días).
+- Migración `20261228160000_cotizaciones_ncf.sql` generada de las definiciones vigentes: `crear_cotizacion` y `actualizar_cotizacion` guardan `producto_id` y validan cliente y productos; `convertir_cotizacion_a_factura` con `FOR UPDATE`, estado y vencimiento a 30 días; `siguiente_ncf_libre` comprueba tope y vencimiento; `crear_factura_api` usa el mismo asignador; `fn_descontar_stock_factura` rechaza productos de otra empresa (antes una factura podía descontar el stock de otra empresa); RPC nueva `estado_ncf`. UI: diálogo de conversión y componente `AvisoNcf`.
+- Hallazgo registrado: B-076 (`crear_factura` no valida que el cliente sea de la empresa).
+- Pruebas: `prueba-c2c` 10/10; V02 (stock 196→193, segunda conversión rechazada) y X04 (tope rechazado) invertidos; movimientos de inventario de los datos sintéticos 12→13 por la conversión que ahora descuenta stock. **R2 19/19** (conversión B01 a crédito por el diálogo, vence a 30 días, stock −3), **R1 24/24**. Recuento en producción (usuario): 0 secuencias agotadas, vencidas, por agotarse o por vencer (12 activas) → nadie queda bloqueado.
+
+### 2026-12-29 — **C2c aprobado por el usuario (L3)**.
+
 ### Siguiente
 - **Fase B:** C2 (facturación y cobros: B-024, B-032, B-029, B-031, B-020 ya hecho, B-021, B-016, B-054, B-048). **S7b** tras el periodo estable.
 - B-015, B-018/B-019 y B-041 **aplicadas en producción** (2026-12-21). B-061 también aplicada y probada en la app.

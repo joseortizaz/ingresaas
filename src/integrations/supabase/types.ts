@@ -2631,6 +2631,15 @@ export type Database = {
         Returns: number
       }
       facturacion_mes_actual: { Args: never; Returns: number }
+      estado_ncf: {
+        Args: never
+        Returns: {
+          aviso: string | null
+          fecha_vencimiento: string | null
+          restantes: number
+          tipo: Database["public"]["Enums"]["tipo_ncf"]
+        }[]
+      }
       generar_facturas_recurrentes: { Args: never; Returns: number }
       generar_ir3: { Args: { _anio: number; _mes: number }; Returns: Json }
       generar_regalia_pascual: { Args: { _anio: number }; Returns: string }
