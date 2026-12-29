@@ -1,6 +1,7 @@
-        jobname         | schedule  | active 
-------------------------+-----------+--------
- despachar-webhooks     | * * * * * | t
- marcar-cuotas-vencidas | 5 4 * * * | t
-(2 rows)
+           jobname           |  schedule  | active 
+-----------------------------+------------+--------
+ despachar-webhooks          | * * * * *  | t
+ emitir-facturas-recurrentes | 0 10 * * * | t
+ marcar-cuotas-vencidas      | 5 4 * * *  | t
+(3 rows)
 

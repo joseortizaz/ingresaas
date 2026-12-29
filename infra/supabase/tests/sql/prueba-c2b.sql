@@ -1,7 +1,7 @@
 -- C2b: claves foráneas nuevas (B-016) y sus reglas de borrado. Todo se deshace (ROLLBACK).
 \set ON_ERROR_STOP 1
 BEGIN;
-SELECT count(*) AS claves_foraneas_en_public FROM pg_constraint c WHERE c.contype = 'f' AND c.connamespace = 'public'::regnamespace;  -- 52 antes de C2b + 38
+SELECT count(*) AS claves_foraneas_en_public FROM pg_constraint c WHERE c.contype = 'f' AND c.connamespace = 'public'::regnamespace;  -- 52 antes de C2b + 38 (C2b) + 1 (C2d: ultima_factura_id)
 SELECT count(*) AS tablas_sin_clave_a_tenants FROM information_schema.columns col
  WHERE col.table_schema = 'public' AND col.column_name = 'tenant_id'
    AND col.table_name IN (SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE')

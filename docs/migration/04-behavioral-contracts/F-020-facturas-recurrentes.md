@@ -76,3 +76,6 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Cambio aprobado C2b (2026-12-28)
 - **B-016:** con las claves foráneas, la lista **muestra sus registros** (antes, 400 PGRST200 y lista vacía).
+
+## Cambio aprobado C2d (2026-12-29)
+- **B-031:** el generador **emite la factura** de cada plantilla vencida (NCF con tope y vencimiento, asiento, cuotas iguales mensuales; a crédito sin cuotas vence a 30 días) con fecha de hoy y autor el creador de la plantilla. Se ejecuta **cada día a las 6:00 de RD** (cron `emitir-facturas-recurrentes`) y con **Ejecutar pendientes** (solo la empresa del usuario). Una plantilla atrasada emite **una** factura y salta al primer periodo futuro. Si falla, guarda el motivo (`ultimo_error`, visible en la lista) y se reintenta al día siguiente. Sin correo automático.

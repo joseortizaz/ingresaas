@@ -1,0 +1,20 @@
+ n  |                              caso                               |                           esperado                           |                                                         resultado                                                          | veredicto 
+----+-----------------------------------------------------------------+--------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------------+-----------
+  1 | botón de Alfa: facturas emitidas                                | 2                                                            | 2                                                                                                                          | OK
+  2 | mensual atrasada: una factura de hoy y salta al próximo periodo | B02 contado pagada 1180.00 hoy autor salto                   | B02 contado pagada 1180.00 hoy autor salto                                                                                 | OK
+  3 | mensual: facturas de esa plantilla                              | 1                                                            | 1                                                                                                                          | OK
+  4 | crédito en 3 cuotas                                             | 333.33 + 333.33 + 333.34 = 1000.00, asiento true, vence true | 333.33 + 333.33 + 333.34 = 1000.00, asiento true, vence true                                                               | OK
+  5 | secuencia agotada: guarda el error y no avanza                  | agotada                                                      | La secuencia NCF B15 está agotada (tope 1). Solicita un nuevo rango a la DGII y actualízalo en Configuración; avanzó false | OK
+  6 | secuencia agotada: no avanza                                    | avanzó false                                                 | La secuencia NCF B15 está agotada (tope 1). Solicita un nuevo rango a la DGII y actualízalo en Configuración; avanzó false | OK
+  7 | plantilla sin líneas                                            | no tiene líneas                                              | La plantilla no tiene líneas                                                                                               | OK
+  8 | plantilla de otra empresa no se toca desde Alfa                 | última ninguna, próxima hoy true                             | última ninguna, próxima hoy true                                                                                           | OK
+  9 | segunda ejecución el mismo día                                  | 0                                                            | 0                                                                                                                          | OK
+ 10 | cron: emite las pendientes de todas las empresas                | 1 ajena                                                      | 1 ajena                                                                                                                    | OK
+ 11 | facturas nuevas en total                                        | 3                                                            | 3                                                                                                                          | OK
+(11 rows)
+
+           jobname           |  schedule  
+-----------------------------+------------
+ emitir-facturas-recurrentes | 0 10 * * *
+(1 row)
+

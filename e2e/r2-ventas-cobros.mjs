@@ -367,6 +367,11 @@ if (COMPLETO) {
     const [cliB] = await db(`clientes?select=id&tenant_id=eq.${tBeta}&limit=1`);
     await db("facturas_recurrentes", { method: "POST", headers: { prefer: "return=minimal" }, body: JSON.stringify({ tenant_id: tBeta, nombre: "[SINT] Plantilla Beta R2", cliente_id: cliB.id, activo: true, proxima_emision: hoy.toISOString().slice(0, 10) }) });
     const antesBeta = await db(`facturas_recurrentes?select=id,proxima_emision&tenant_id=eq.${tBeta}&activo=eq.true&proxima_emision=lte.${hoy.toISOString().slice(0, 10)}`);
+    TENANT_ALFA ??= await tenantDe("admin.alfa");
+    // C2d (B-031): una plantilla de Alfa vencida hoy, con una línea; el botón debe emitir su factura
+    const [cliA] = await db(`clientes?select=id&tenant_id=eq.${TENANT_ALFA}&limit=1`);
+    const [recA] = await db("facturas_recurrentes", { method: "POST", headers: { prefer: "return=representation" }, body: JSON.stringify({ tenant_id: TENANT_ALFA, nombre: "[SINT] Plantilla Alfa R2", cliente_id: cliA.id, activo: true, proxima_emision: hoy.toISOString().slice(0, 10) }) });
+    await db("factura_recurrente_lineas", { method: "POST", headers: { prefer: "return=minimal" }, body: JSON.stringify({ tenant_id: TENANT_ALFA, recurrente_id: recA.id, descripcion: "[SINT] servicio recurrente", cantidad: 1, precio: 1000, tasa_itbis: 18 }) });
     const facAntes = (await db(`facturas?select=id`)).length;
     const ctx = await contexto(); const page = await ctx.newPage();
     await iniciarSesion(page, correo("admin.alfa"));
@@ -375,14 +380,15 @@ if (COMPLETO) {
     const vacia = await page.getByText("Sin plantillas recurrentes").first().isVisible().catch(() => false);
     const rg = page.waitForResponse((r) => r.url().includes("/rpc/generar_facturas_recurrentes"));
     await page.getByRole("button", { name: "Ejecutar pendientes" }).click(); const g = await rg; const n = await g.json();
-    const t = await esperarToast(page, "plantillas avanzaron").catch(() => false);
+    const t = await esperarToast(page, "emitida").catch(() => false);
     await page.waitForTimeout(1000);
     const facDespues = (await db(`facturas?select=id`)).length;
+    const [recA2] = await db(`facturas_recurrentes?select=ultima_factura_id,proxima_emision,ultimo_error&id=eq.${recA.id}`);
     const despuesBeta = antesBeta.length ? await db(`facturas_recurrentes?select=id,proxima_emision&id=eq.${antesBeta[0].id}`) : [];
     await ctx.close();
     const avanzoBeta = antesBeta.length > 0 && despuesBeta[0]?.proxima_emision !== antesBeta[0].proxima_emision;
-    return { ok: lista.status() === 200 && !vacia && g.status() === 200 && t && facDespues === facAntes && antesBeta.length > 0 && !avanzoBeta,
-      detalle: `lista → HTTP ${lista.status()} con plantillas (vacía ${vacia}; B-016 corregido en C2b); Ejecutar pendientes → ${g.status()}, ${n} plantillas, aviso ${t}; facturas ${facAntes}→${facDespues} (no emite, conocido: B-031); plantilla de Beta avanzada desde Alfa ${avanzoBeta} (B-020 corregido en C1b: ya no)` };
+    return { ok: lista.status() === 200 && !vacia && g.status() === 200 && n >= 1 && t && facDespues === facAntes + n && !!recA2.ultima_factura_id && !recA2.ultimo_error && antesBeta.length > 0 && !avanzoBeta,
+      detalle: `lista → HTTP ${lista.status()} con plantillas (vacía ${vacia}; B-016 corregido en C2b); Ejecutar pendientes → ${g.status()}, ${n} plantillas, aviso ${t}; facturas ${facAntes}→${facDespues}, plantilla de Alfa con factura ${!!recA2.ultima_factura_id} y próxima ${recA2.proxima_emision} (B-031 corregido en C2d); plantilla de Beta avanzada desde Alfa ${avanzoBeta} (B-020 corregido en C1b: ya no)` };
   });
 
   // ============================== F-021 / F-022 / F-023 cobros ==============================
