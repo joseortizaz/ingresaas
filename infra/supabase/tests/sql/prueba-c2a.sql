@@ -15,9 +15,11 @@ DECLARE
   pend uuid := (SELECT f.id FROM public.facturas f WHERE f.tenant_id = t AND f.estado = 'pendiente' AND f.monto_pagado = 0
                 AND NOT EXISTS (SELECT 1 FROM public.cobros c WHERE c.factura_id = f.id) ORDER BY f.ncf LIMIT 1);
   con_cobro uuid := (SELECT c.factura_id FROM public.cobros c JOIN public.facturas f ON f.id = c.factura_id
-                     WHERE c.tenant_id = t AND c.estado = 'activo' AND f.estado = 'pendiente' LIMIT 1);
+                     WHERE c.tenant_id = t AND c.estado = 'activo' AND f.estado = 'pendiente' ORDER BY f.ncf LIMIT 1);
   pagada uuid := (SELECT id FROM public.facturas WHERE tenant_id = t AND estado = 'pagada' ORDER BY ncf LIMIT 1);
-  cob uuid := (SELECT c.id FROM public.cobros c WHERE c.tenant_id = t AND c.estado = 'activo' LIMIT 1);
+  -- C5d: orden determinista (con los índices nuevos el plan cambió y LIMIT 1 sin ORDER BY daba otro cobro)
+  cob uuid := (SELECT c.id FROM public.cobros c JOIN public.facturas f ON f.id = c.factura_id
+               WHERE c.tenant_id = t AND c.estado = 'activo' ORDER BY f.ncf, c.monto, c.fecha LIMIT 1);
   lineas jsonb := '[{"descripcion":"[SINT] c2a","cantidad":1,"precio":100,"tasa_itbis":18}]';
   c record; res text;
 BEGIN
