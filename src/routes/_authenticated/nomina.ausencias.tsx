@@ -62,7 +62,7 @@ function Ausencias() {
     queryKey: ["ausencias"],
     queryFn: async () =>
       (
-        await (supabase as any)
+        await supabase
           .from("ausencias")
           .select("*, empleados(nombres, apellidos, cedula)")
           .order("fecha_inicio", { ascending: false })
@@ -72,7 +72,7 @@ function Ausencias() {
     queryKey: ["empleados-activos"],
     queryFn: async () =>
       (
-        await (supabase as any)
+        await supabase
           .from("empleados")
           .select("id, nombres, apellidos, cedula")
           .eq("estado", "activo")
@@ -83,7 +83,7 @@ function Ausencias() {
   const guardar = async () => {
     if (!f.empleado_id) return toast.error("Empleado requerido");
     const dias = diff(f.fecha_inicio, f.fecha_fin);
-    const { error } = await (supabase as any).from("ausencias").insert({
+    const { error } = await supabase.from("ausencias").insert({
       ...f,
       dias,
       tenant_id: auth.tenantId,
@@ -129,7 +129,7 @@ function Ausencias() {
                         <SelectValue placeholder="Seleccione…" />
                       </SelectTrigger>
                       <SelectContent>
-                        {(empleados ?? []).map((e: any) => (
+                        {(empleados ?? []).map((e) => (
                           <SelectItem key={e.id} value={e.id}>
                             {e.apellidos}, {e.nombres}
                           </SelectItem>
@@ -207,7 +207,7 @@ function Ausencias() {
             </tr>
           </thead>
           <tbody>
-            {(ausencias ?? []).map((a: any) => (
+            {(ausencias ?? []).map((a) => (
               <tr key={a.id} className="border-t border-border">
                 <td className="p-3">
                   {a.empleados?.apellidos}, {a.empleados?.nombres}

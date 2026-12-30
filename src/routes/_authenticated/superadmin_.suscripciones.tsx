@@ -59,7 +59,7 @@ function SuscripcionesAdmin() {
     );
   }
 
-  const tenantById = new Map((tenants ?? []).map((t: any) => [t.id, t]));
+  const tenantById = new Map((tenants ?? []).map((t) => [t.id, t]));
   const filtered = (subs ?? []).filter((s: Susc) => {
     const t = tenantById.get(s.tenant_id) as any;
     const matchQ =

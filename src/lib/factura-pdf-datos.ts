@@ -61,7 +61,7 @@ export async function datosFacturaPdf(
     clienteEmail: c.email,
     clienteTelefono: c.telefono,
     clienteDireccion: c.direccion,
-    lineas: (lineas ?? []).map((l: any) => ({
+    lineas: (lineas ?? []).map((l) => ({
       descripcion: l.descripcion,
       cantidad: Number(l.cantidad),
       precio: Number(l.precio),

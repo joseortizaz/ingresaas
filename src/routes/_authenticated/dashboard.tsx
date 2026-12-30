@@ -17,7 +17,7 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
     } = await supabase.auth.getUser();
     if (!user) return;
     const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", user.id);
-    if ((roles ?? []).some((r: any) => r.role === "super_admin")) {
+    if ((roles ?? []).some((r) => r.role === "super_admin")) {
       throw redirect({ to: "/superadmin" });
     }
   },

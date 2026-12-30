@@ -151,13 +151,8 @@ function Gastos() {
   const { data: gastos } = useQuery({
     queryKey: ["gastos"],
     queryFn: async () =>
-      (
-        await (supabase as any)
-          .from("gastos")
-          .select("*")
-          .order("fecha", { ascending: false })
-          .limit(200)
-      ).data ?? [],
+      (await supabase.from("gastos").select("*").order("fecha", { ascending: false }).limit(200))
+        .data ?? [],
   });
 
   const { data: cuentasAll } = useQuery({
@@ -238,7 +233,7 @@ function Gastos() {
       return toast.error("Seleccione cuenta de pago");
 
     if (editId) {
-      const { error } = await (supabase as any).rpc("actualizar_gasto", {
+      const { error } = await supabase.rpc("actualizar_gasto", {
         _gasto_id: editId,
         _fecha: f.fecha,
         _proveedor_id: f.proveedor_id,
@@ -267,10 +262,10 @@ function Gastos() {
       return;
     }
 
-    const { data, error } = await (supabase as any)
+    const { data, error } = await supabase
       .from("gastos")
       .insert({
-        tenant_id: auth.tenantId,
+        tenant_id: auth.tenantId!,
         fecha: f.fecha,
         proveedor_id: f.proveedor_id,
         ncf: f.ncf || null,
@@ -293,7 +288,7 @@ function Gastos() {
       .single();
     if (error) return toast.error(error.message);
 
-    const { error: e2 } = await (supabase as any).rpc("registrar_gasto", { _gasto_id: data.id });
+    const { error: e2 } = await supabase.rpc("registrar_gasto", { _gasto_id: data.id });
     if (e2) return toast.error("Gasto guardado pero falló asiento: " + e2.message);
 
     toast.success("Gasto registrado");
@@ -306,7 +301,7 @@ function Gastos() {
   const registrarPago = async (gastoId: string) => {
     if (!pago.cuenta_pago_id) return toast.error("Cuenta de pago requerida");
     if (Number(pago.monto) <= 0) return toast.error("Monto inválido");
-    const { error } = await (supabase as any).rpc("registrar_pago_gasto", {
+    const { error } = await supabase.rpc("registrar_pago_gasto", {
       _gasto_id: gastoId,
       _monto: pago.monto,
       _cuenta_pago_id: pago.cuenta_pago_id,
@@ -321,10 +316,10 @@ function Gastos() {
     qc.invalidateQueries({ queryKey: ["asientos"] });
   };
 
-  const filtered = (gastos ?? []).filter((g: any) => {
+  const filtered = (gastos ?? []).filter((g) => {
     if (!search) return true;
     const s = search.toLowerCase();
-    const prov = (provAll ?? []).find((p: any) => p.id === g.proveedor_id);
+    const prov = (provAll ?? []).find((p) => p.id === g.proveedor_id);
     return (
       g.concepto?.toLowerCase().includes(s) ||
       g.ncf?.toLowerCase().includes(s) ||
@@ -377,7 +372,7 @@ function Gastos() {
                       <SelectValue placeholder="Seleccione" />
                     </SelectTrigger>
                     <SelectContent>
-                      {(proveedores ?? []).map((p: any) => (
+                      {(proveedores ?? []).map((p) => (
                         <SelectItem key={p.id} value={p.id}>
                           {p.razon_social} ({p.documento})
                         </SelectItem>
@@ -436,7 +431,7 @@ function Gastos() {
                       <SelectValue placeholder="Seleccione" />
                     </SelectTrigger>
                     <SelectContent>
-                      {(cuentasGasto ?? []).map((c: any) => (
+                      {(cuentasGasto ?? []).map((c) => (
                         <SelectItem key={c.id} value={c.id}>
                           {c.codigo} - {c.nombre}
                         </SelectItem>
@@ -534,7 +529,7 @@ function Gastos() {
                         <SelectValue placeholder="Caja/Banco" />
                       </SelectTrigger>
                       <SelectContent>
-                        {(cuentasPago ?? []).map((c: any) => (
+                        {(cuentasPago ?? []).map((c) => (
                           <SelectItem key={c.id} value={c.id}>
                             {c.codigo} - {c.nombre}
                           </SelectItem>
@@ -606,9 +601,9 @@ function Gastos() {
             </tr>
           </thead>
           <tbody>
-            {filtered.map((g: any) => {
-              const prov = (provAll ?? []).find((p: any) => p.id === g.proveedor_id);
-              const ctaGasto = (cuentasAll ?? []).find((c: any) => c.id === g.cuenta_gasto_id);
+            {filtered.map((g) => {
+              const prov = (provAll ?? []).find((p) => p.id === g.proveedor_id);
+              const ctaGasto = (cuentasAll ?? []).find((c) => c.id === g.cuenta_gasto_id);
               return (
                 <tr key={g.id} className="border-t border-border">
                   <td className="p-3">{fmtDate(g.fecha)}</td>
@@ -698,7 +693,7 @@ function Gastos() {
                                   <SelectValue placeholder="Seleccione" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                  {(cuentasPago ?? []).map((c: any) => (
+                                  {(cuentasPago ?? []).map((c) => (
                                     <SelectItem key={c.id} value={c.id}>
                                       {c.codigo} - {c.nombre}
                                     </SelectItem>

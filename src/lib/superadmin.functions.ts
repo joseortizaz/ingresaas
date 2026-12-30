@@ -59,7 +59,7 @@ export const eliminarEmpresa = createServerFn({ method: "POST" })
       .eq("id", data.tenantId)
       .maybeSingle();
     if (!tenant) throw new Error("La empresa ya no existe");
-    const { data: tEmail } = await (supabaseAdmin as any)
+    const { data: tEmail } = await supabaseAdmin
       .from("tenants")
       .select("email_registro, origen")
       .eq("id", data.tenantId)
@@ -83,7 +83,7 @@ export const eliminarEmpresa = createServerFn({ method: "POST" })
     // Solo si no tiene datos de negocio
     const tablas = ["facturas", "cobros", "clientes", "proveedores", "asientos_contables"] as const;
     for (const t of tablas) {
-      const { count } = await (supabaseAdmin as any)
+      const { count } = await supabaseAdmin
         .from(t)
         .select("id", { count: "exact", head: true })
         .eq("tenant_id", data.tenantId);

@@ -60,7 +60,7 @@ function Prestamos() {
     queryKey: ["prestamos"],
     queryFn: async () =>
       (
-        await (supabase as any)
+        await supabase
           .from("prestamos_empleado")
           .select("*, empleados(nombres, apellidos, cedula)")
           .order("created_at", { ascending: false })
@@ -70,7 +70,7 @@ function Prestamos() {
     queryKey: ["empleados-activos"],
     queryFn: async () =>
       (
-        await (supabase as any)
+        await supabase
           .from("empleados")
           .select("id, nombres, apellidos, cedula")
           .eq("estado", "activo")
@@ -85,7 +85,7 @@ function Prestamos() {
     if (guardando) return;
     // C3 (B-013): se registra con su asiento (débito Préstamos a Empleados, crédito caja o banco)
     setGuardando(true);
-    const { error } = await (supabase as any).rpc("registrar_prestamo_empleado", {
+    const { error } = await supabase.rpc("registrar_prestamo_empleado", {
       _empleado_id: f.empleado_id,
       _monto: Number(f.monto_original),
       _cuota: Number(f.cuota),
@@ -128,10 +128,10 @@ function Prestamos() {
     if (conSaldo && cancel.forma === "devuelto" && !cancel.cuenta)
       return toast.error("Elige la cuenta donde entra el dinero");
     setCancelGuardando(true);
-    const { error } = await (supabase as any).rpc("cancelar_prestamo_empleado", {
+    const { error } = await supabase.rpc("cancelar_prestamo_empleado", {
       _prestamo_id: cancelando.id,
       _forma: cancel.forma,
-      _cuenta_pago_id: cancel.forma === "devuelto" && cancel.cuenta ? cancel.cuenta : null,
+      _cuenta_pago_id: cancel.forma === "devuelto" && cancel.cuenta ? cancel.cuenta : undefined,
       _fecha: cancel.fecha,
     });
     setCancelGuardando(false);
@@ -175,7 +175,7 @@ function Prestamos() {
                         <SelectValue placeholder="Seleccione…" />
                       </SelectTrigger>
                       <SelectContent>
-                        {(empleados ?? []).map((e: any) => (
+                        {(empleados ?? []).map((e) => (
                           <SelectItem key={e.id} value={e.id}>
                             {e.apellidos}, {e.nombres}
                           </SelectItem>
@@ -221,7 +221,7 @@ function Prestamos() {
                         <SelectValue placeholder="Caja o banco…" />
                       </SelectTrigger>
                       <SelectContent>
-                        {(cuentasPago ?? []).map((c: any) => (
+                        {(cuentasPago ?? []).map((c) => (
                           <SelectItem key={c.id} value={c.id}>
                             {c.codigo} · {c.nombre}
                           </SelectItem>
@@ -266,7 +266,7 @@ function Prestamos() {
             </tr>
           </thead>
           <tbody>
-            {(prestamos ?? []).map((p: any) => (
+            {(prestamos ?? []).map((p) => (
               <tr key={p.id} className="border-t border-border">
                 <td className="p-3">
                   {p.empleados?.apellidos}, {p.empleados?.nombres}
@@ -351,7 +351,7 @@ function Prestamos() {
                           <SelectValue placeholder="Caja o banco…" />
                         </SelectTrigger>
                         <SelectContent>
-                          {(cuentasPago ?? []).map((c: any) => (
+                          {(cuentasPago ?? []).map((c) => (
                             <SelectItem key={c.id} value={c.id}>
                               {c.codigo} · {c.nombre}
                             </SelectItem>

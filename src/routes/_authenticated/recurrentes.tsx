@@ -189,7 +189,7 @@ function Recurrentes() {
                         <SelectValue placeholder="Selecciona" />
                       </SelectTrigger>
                       <SelectContent>
-                        {(clientes ?? []).map((c: any) => (
+                        {(clientes ?? []).map((c) => (
                           <SelectItem key={c.id} value={c.id}>
                             {c.razon_social}
                           </SelectItem>
@@ -373,7 +373,7 @@ function Recurrentes() {
             </tr>
           </thead>
           <tbody>
-            {(items ?? []).map((r: any) => (
+            {(items ?? []).map((r) => (
               <tr key={r.id} className="border-t border-border">
                 <td className="p-3 font-medium">{r.nombre}</td>
                 <td className="p-3">{r.clientes?.razon_social}</td>

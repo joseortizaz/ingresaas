@@ -10,6 +10,22 @@ import { toast } from "sonner";
 import { fmtMoney } from "@/lib/format";
 import { Download, FileText } from "lucide-react";
 
+// Respuesta de la RPC generar_ir3 (jsonb)
+type Ir3Empleado = {
+  cedula: string | null;
+  nombre: string;
+  bruto: number;
+  sfs: number;
+  afp: number;
+  isr: number;
+};
+type Ir3 = {
+  periodo: string;
+  total_isr: number;
+  total_bruto: number;
+  empleados: Ir3Empleado[] | null;
+};
+
 export const Route = createFileRoute("/_authenticated/nomina/reportes")({ component: Reportes });
 
 function descargar(nombre: string, contenido: string, mime = "text/plain") {
@@ -25,28 +41,28 @@ function descargar(nombre: string, contenido: string, mime = "text/plain") {
 function Reportes() {
   const [anio, setAnio] = useState(new Date().getFullYear());
   const [mes, setMes] = useState(new Date().getMonth() + 1);
-  const [ir3, setIr3] = useState<any>(null);
+  const [ir3, setIr3] = useState<Ir3 | null>(null);
 
   const generarIR3 = async () => {
-    const { data, error } = await (supabase as any).rpc("generar_ir3", { _anio: anio, _mes: mes });
+    const { data, error } = await supabase.rpc("generar_ir3", { _anio: anio, _mes: mes });
     if (error) return toast.error(error.message);
-    setIr3(data);
+    setIr3(data as unknown as Ir3);
   };
 
   const descargarIR3CSV = () => {
     if (!ir3) return;
     const filas = [["Cédula", "Nombre", "Bruto", "SFS", "AFP", "ISR"].join(",")];
-    for (const e of ir3.empleados) {
+    for (const e of ir3.empleados ?? []) {
       filas.push([e.cedula, `"${e.nombre}"`, e.bruto, e.sfs, e.afp, e.isr].join(","));
     }
     descargar(`IR3_${ir3.periodo}.csv`, filas.join("\n"), "text/csv");
   };
 
   const descargarTSS = async () => {
-    const { data, error } = await (supabase as any).rpc("generar_ir3", { _anio: anio, _mes: mes });
+    const { data, error } = await supabase.rpc("generar_ir3", { _anio: anio, _mes: mes });
     if (error) return toast.error(error.message);
     const lineas: string[] = [];
-    for (const e of data.empleados ?? []) {
+    for (const e of (data as unknown as Ir3 | null)?.empleados ?? []) {
       const ced = (e.cedula ?? "").padEnd(11, "0").slice(0, 11);
       const sal = Math.round(Number(e.bruto) * 100)
         .toString()
@@ -66,7 +82,7 @@ function Reportes() {
   };
 
   const descargarDGT3 = async () => {
-    const { data: emp, error } = await (supabase as any)
+    const { data: emp, error } = await supabase
       .from("empleados")
       .select(
         "cedula, nombres, apellidos, fecha_ingreso, salario_base, estado, sexo, fecha_nacimiento",
@@ -176,7 +192,7 @@ function Reportes() {
               </tr>
             </thead>
             <tbody>
-              {(ir3.empleados ?? []).map((e: any, i: number) => (
+              {(ir3.empleados ?? []).map((e, i) => (
                 <tr key={i} className="border-t border-border">
                   <td className="p-3 font-mono text-xs">{e.cedula}</td>
                   <td className="p-3">{e.nombre}</td>

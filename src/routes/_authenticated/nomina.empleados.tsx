@@ -64,7 +64,7 @@ function Empleados() {
     queryKey: ["empleados"],
     queryFn: async () =>
       (
-        await (supabase as any)
+        await supabase
           .from("empleados")
           .select("*, departamentos(nombre), cargos(nombre)")
           .order("apellidos")
@@ -73,14 +73,13 @@ function Empleados() {
   const { data: deps } = useQuery({
     queryKey: ["departamentos"],
     queryFn: async () =>
-      (await (supabase as any).from("departamentos").select("*").eq("activo", true).order("nombre"))
-        .data ?? [],
+      (await supabase.from("departamentos").select("*").eq("activo", true).order("nombre")).data ??
+      [],
   });
   const { data: cargos } = useQuery({
     queryKey: ["cargos"],
     queryFn: async () =>
-      (await (supabase as any).from("cargos").select("*").eq("activo", true).order("nombre"))
-        .data ?? [],
+      (await supabase.from("cargos").select("*").eq("activo", true).order("nombre")).data ?? [],
   });
 
   const abrirNuevo = () => {
@@ -113,8 +112,8 @@ function Empleados() {
     delete payload.departamentos;
     delete payload.cargos;
     const op = editId
-      ? (supabase as any).from("empleados").update(payload).eq("id", editId)
-      : (supabase as any).from("empleados").insert(payload);
+      ? supabase.from("empleados").update(payload).eq("id", editId)
+      : supabase.from("empleados").insert(payload);
     const { error } = await op;
     if (error) return toast.error(error.message);
     toast.success(editId ? "Empleado actualizado" : "Empleado creado");
@@ -164,7 +163,7 @@ function Empleados() {
             </tr>
           </thead>
           <tbody>
-            {filtered.map((e: any) => (
+            {filtered.map((e) => (
               <tr key={e.id} className="border-t border-border">
                 <td className="p-3 font-mono text-xs">{e.cedula}</td>
                 <td className="p-3">
@@ -291,7 +290,7 @@ function Empleados() {
                       <SelectValue placeholder="Seleccione…" />
                     </SelectTrigger>
                     <SelectContent>
-                      {(deps ?? []).map((d: any) => (
+                      {(deps ?? []).map((d) => (
                         <SelectItem key={d.id} value={d.id}>
                           {d.nombre}
                         </SelectItem>
@@ -309,7 +308,7 @@ function Empleados() {
                       <SelectValue placeholder="Seleccione…" />
                     </SelectTrigger>
                     <SelectContent>
-                      {(cargos ?? []).map((c: any) => (
+                      {(cargos ?? []).map((c) => (
                         <SelectItem key={c.id} value={c.id}>
                           {c.nombre}
                         </SelectItem>

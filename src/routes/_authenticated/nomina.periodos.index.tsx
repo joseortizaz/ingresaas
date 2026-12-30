@@ -13,12 +13,8 @@ function Periodos() {
   const { data } = useQuery({
     queryKey: ["nominas"],
     queryFn: async () =>
-      (
-        await (supabase as any)
-          .from("nominas")
-          .select("*")
-          .order("periodo_fin", { ascending: false })
-      ).data ?? [],
+      (await supabase.from("nominas").select("*").order("periodo_fin", { ascending: false }))
+        .data ?? [],
   });
   return (
     <div>
@@ -49,7 +45,7 @@ function Periodos() {
             </tr>
           </thead>
           <tbody>
-            {(data ?? []).map((n: any) => (
+            {(data ?? []).map((n) => (
               <tr key={n.id} className="border-t border-border">
                 <td className="p-3">{n.nombre}</td>
                 <td className="p-3 capitalize">{n.forma_pago}</td>

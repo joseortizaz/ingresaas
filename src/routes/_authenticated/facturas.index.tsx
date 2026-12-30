@@ -63,7 +63,7 @@ function Facturas() {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return data ?? [];
-    return (data ?? []).filter((f: any) => {
+    return (data ?? []).filter((f) => {
       const cliente = (f.clientes?.razon_social ?? "").toLowerCase();
       const ncf = (f.ncf ?? "").toLowerCase();
       const productos = (lineasPorFactura.get(f.id) ?? "").toLowerCase();
@@ -170,7 +170,7 @@ function Facturas() {
             </tr>
           </thead>
           <tbody>
-            {filtered.map((f: any) => (
+            {filtered.map((f) => (
               <tr key={f.id} className="border-t border-border">
                 <td className="p-3 font-mono">{f.ncf}</td>
                 <td className="p-3">{fmtDate(f.fecha)}</td>

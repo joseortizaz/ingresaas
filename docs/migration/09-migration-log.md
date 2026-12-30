@@ -487,6 +487,14 @@
 
 ### 2026-12-30 — **C5b CERRADO**: fusionado (`e2d9044`), CI en verde con formato y lint bloqueantes. Se añade `.git-blame-ignore-revs` con ese commit (GitHub lo aplica solo; en local, `git config blame.ignoreRevsFile .git-blame-ignore-revs`).
 
+### 2026-12-30 — Fase B · C5c Tipos de la base y `any` (en verificación)
+- Rama `calidad/c5c-tipos`. `src/integrations/supabase/types.ts` regenerado del esquema propio (`supabase gen types --local`, conservando la cabecera de PostgREST): faltaban 2 tablas (`invitaciones_miembro`, `limites_frecuencia`) y 9 funciones de las correcciones. Nuevo `infra/supabase/tests/tipos.sh` y paso «Tipos de la base al día» en el CI: falla si `types.ts` no coincide con las migraciones.
+- Fuera los 59 `(supabase as any)` y 100 `: any` en callbacks; tipados la cola de correo (`PayloadCola` sobre `CorreoEnCola`), la respuesta de `generar_ir3`, los grupos de cobros y los detalles de la actividad del super admin. El tipado destapó `null` sin tratar: filtros de búsqueda con `filter(Boolean)` (clientes, productos, correos del super admin) y la etiqueta del método de cobro. Argumentos opcionales de RPC: `undefined` en lugar de `null` (mismo efecto: valor por defecto NULL).
+- `any`: 366 → 200 (decisión del usuario: el resto, con el código muerto, en C5c2). `tsc` y lint sin errores.
+- Verificación: build comparado con `main` con las mismas variables: solo cambian los archivos tocados, un renombre de variable en la cola de correo y las rutas del manifiesto. vitest 62/62; **R1 24/24, R2 19/19, R3 19/19, R4 11/11**.
+
+### 2026-12-30 — **C5c aprobado por el usuario (L3)**.
+
 ### Siguiente
 - **Fase B:** C2 (facturación y cobros: B-024, B-032, B-029, B-031, B-020 ya hecho, B-021, B-016, B-054, B-048). **S7b** tras el periodo estable.
 - B-015, B-018/B-019 y B-041 **aplicadas en producción** (2026-12-21). B-061 también aplicada y probada en la app.

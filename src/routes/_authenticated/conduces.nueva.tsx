@@ -26,7 +26,6 @@ export const Route = createFileRoute("/_authenticated/conduces/nueva")({
 
 // Las funciones de conduces se crean con la migración 20261117120000; el cliente
 // tipado (types.ts) se regenera después de aplicarla.
-const sb = supabase as any;
 
 type Linea = { descripcion: string; cantidad: number; unidad: string; producto_id?: string | null };
 const UNIDADES = [
@@ -81,7 +80,11 @@ function NuevoConduce() {
   useEffect(() => {
     if (!editId) return;
     (async () => {
-      const { data: con } = await sb.from("conduces").select("*").eq("id", editId).maybeSingle();
+      const { data: con } = await supabase
+        .from("conduces")
+        .select("*")
+        .eq("id", editId)
+        .maybeSingle();
       if (!con) return;
       if (con.estado !== "borrador") {
         toast.error("Solo se editan conduces en borrador");
@@ -94,13 +97,13 @@ function NuevoConduce() {
       setTransportista(con.transportista ?? "");
       setVehiculo(con.vehiculo ?? "");
       setNotas(con.notas ?? "");
-      const { data: ls } = await sb
+      const { data: ls } = await supabase
         .from("conduce_lineas")
         .select("descripcion, cantidad, unidad, producto_id")
         .eq("conduce_id", editId);
       if (ls && ls.length) {
         setLineas(
-          ls.map((l: any) => ({
+          ls.map((l) => ({
             descripcion: l.descripcion,
             cantidad: Number(l.cantidad),
             unidad: l.unidad,
@@ -113,7 +116,7 @@ function NuevoConduce() {
 
   const elegirCliente = (id: string) => {
     setClienteId(id);
-    const c: any = (clientes ?? []).find((x: any) => x.id === id);
+    const c: any = (clientes ?? []).find((x) => x.id === id);
     // Sugiere la dirección del cliente si todavía no se escribió una de entrega.
     if (c?.direccion && !direccion.trim()) setDireccion(c.direccion);
   };
@@ -121,7 +124,7 @@ function NuevoConduce() {
   const setLinea = (i: number, p: Partial<Linea>) =>
     setLineas(lineas.map((l, idx) => (idx === i ? { ...l, ...p } : l)));
   const seleccionarProducto = (i: number, productoId: string) => {
-    const p: any = (productos ?? []).find((x: any) => x.id === productoId);
+    const p: any = (productos ?? []).find((x) => x.id === productoId);
     if (!p) return;
     setLinea(i, {
       producto_id: p.id,
@@ -147,8 +150,8 @@ function NuevoConduce() {
       _lineas: lineas,
     };
     const { error } = isEdit
-      ? await sb.rpc("actualizar_conduce", { _conduce_id: editId, ...args })
-      : await sb.rpc("crear_conduce", args);
+      ? await supabase.rpc("actualizar_conduce", { _conduce_id: editId, ...args })
+      : await supabase.rpc("crear_conduce", args);
     setLoading(false);
     if (error) return toast.error(error.message);
     toast.success(isEdit ? "Conduce actualizado" : "Conduce creado");
@@ -171,7 +174,7 @@ function NuevoConduce() {
                   <SelectValue placeholder="Selecciona cliente" />
                 </SelectTrigger>
                 <SelectContent>
-                  {(clientes ?? []).map((c: any) => (
+                  {(clientes ?? []).map((c) => (
                     <SelectItem key={c.id} value={c.id}>
                       {c.razon_social} — {c.documento}
                     </SelectItem>
@@ -234,7 +237,7 @@ function NuevoConduce() {
                         <SelectValue placeholder="Elegir producto…" />
                       </SelectTrigger>
                       <SelectContent>
-                        {(productos ?? []).map((p: any) => (
+                        {(productos ?? []).map((p) => (
                           <SelectItem key={p.id} value={p.id}>
                             {p.codigo ? `${p.codigo} — ` : ""}
                             {p.nombre}

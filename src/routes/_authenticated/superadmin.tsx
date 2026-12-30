@@ -105,20 +105,20 @@ function SuperAdmin() {
 
   const totalFacturado = (facturas ?? []).reduce((s, f: any) => s + Number(f.total ?? 0), 0);
   const byTenant = new Map<string, { count: number; total: number }>();
-  (facturas ?? []).forEach((f: any) => {
+  (facturas ?? []).forEach((f) => {
     const r = byTenant.get(f.tenant_id) ?? { count: 0, total: 0 };
     r.count++;
     r.total += Number(f.total ?? 0);
     byTenant.set(f.tenant_id, r);
   });
   const usersByTenant = new Map<string, number>();
-  (profiles ?? []).forEach((p: any) =>
+  (profiles ?? []).forEach((p) =>
     usersByTenant.set(p.tenant_id, (usersByTenant.get(p.tenant_id) ?? 0) + 1),
   );
 
   // Latest subscription per tenant
   const subByTenant = new Map<string, any>();
-  (subs ?? []).forEach((s: any) => {
+  (subs ?? []).forEach((s) => {
     if (!subByTenant.has(s.tenant_id)) subByTenant.set(s.tenant_id, s);
   });
 
@@ -227,31 +227,29 @@ function SuperAdmin() {
             </tr>
           </thead>
           <tbody>
-            {(tenants ?? []).map((t: any) => {
+            {(tenants ?? []).map((t) => {
               const stats = byTenant.get(t.id) ?? { count: 0, total: 0 };
               const sub = subByTenant.get(t.id);
               const subActiva = sub?.estado === "activa";
               const nominaActiva = sub?.nomina_estado === "activa";
               const correos = (profiles ?? [])
-                .filter((p: any) => p.tenant_id === t.id)
-                .map((p: any) => p.email)
-                .filter(Boolean);
+                .filter((p) => p.tenant_id === t.id)
+                .map((p) => p.email)
+                .filter((c): c is string => !!c);
               const correoMostrar = correos.length
                 ? correos
                 : t.email_registro
                   ? [t.email_registro]
                   : [];
               const esPlataforma = t.origen === "plataforma";
-              const acceso = correoMostrar
-                .map((c: string) => cuentas?.[c.toLowerCase()])
-                .find(Boolean);
+              const acceso = correoMostrar.map((c) => cuentas?.[c.toLowerCase()]).find(Boolean);
               const sinDatos = stats.count === 0;
               return (
                 <tr key={t.id} className="border-t border-border">
                   <td className="p-3 font-medium">{t.razon_social}</td>
                   <td className="p-3 text-xs">
                     {correoMostrar.length ? (
-                      correoMostrar.map((c: string) => <div key={c}>{c}</div>)
+                      correoMostrar.map((c) => <div key={c}>{c}</div>)
                     ) : (
                       <span className="text-muted-foreground">sin dato (cuenta ya eliminada)</span>
                     )}
@@ -359,8 +357,15 @@ function SuperAdmin() {
             </tr>
           </thead>
           <tbody>
-            {(actividad ?? []).map((a: any) => {
-              const d = a.detalles ?? {};
+            {(actividad ?? []).map((a) => {
+              const d = (a.detalles ?? {}) as {
+                email?: string;
+                email_registro?: string;
+                correos_eliminados?: string[];
+                razon_social?: string;
+                reconstruido?: boolean;
+                motivo?: string;
+              };
               const evento =
                 a.accion === "registro_empresa"
                   ? "Empresa registrada"
@@ -437,11 +442,9 @@ function SuperAdmin() {
             </tr>
           </thead>
           <tbody>
-            {(profiles ?? []).map((p: any) => {
-              const tenant = (tenants ?? []).find((t: any) => t.id === p.tenant_id);
-              const userRoles = (roles ?? [])
-                .filter((r: any) => r.user_id === p.id)
-                .map((r: any) => r.role);
+            {(profiles ?? []).map((p) => {
+              const tenant = (tenants ?? []).find((t) => t.id === p.tenant_id);
+              const userRoles = (roles ?? []).filter((r) => r.user_id === p.id).map((r) => r.role);
               return (
                 <tr key={p.id} className="border-t border-border">
                   <td className="p-3">{p.nombre}</td>

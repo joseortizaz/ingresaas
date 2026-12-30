@@ -37,7 +37,7 @@ function Auditoria() {
             </tr>
           </thead>
           <tbody>
-            {(data ?? []).map((l: any) => (
+            {(data ?? []).map((l) => (
               <tr key={l.id} className="border-t border-border">
                 <td className="p-3 text-xs">{new Date(l.created_at).toLocaleString("es-DO")}</td>
                 {/* C4b (B-064): el correo se guarda al registrar; queda aunque se borre la cuenta */}

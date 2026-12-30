@@ -23,7 +23,7 @@ function NominaHome() {
   const { data: empleados } = useQuery({
     queryKey: ["nomina-empleados-count"],
     queryFn: async () => {
-      const { count } = await (supabase as any)
+      const { count } = await supabase
         .from("empleados")
         .select("*", { count: "exact", head: true })
         .eq("estado", "activo");
@@ -34,7 +34,7 @@ function NominaHome() {
     queryKey: ["nominas-recientes"],
     queryFn: async () =>
       (
-        await (supabase as any)
+        await supabase
           .from("nominas")
           .select("*")
           .order("created_at", { ascending: false })
@@ -161,7 +161,7 @@ function NominaHome() {
             </tr>
           </thead>
           <tbody>
-            {(nominas ?? []).map((n: any) => (
+            {(nominas ?? []).map((n) => (
               <tr key={n.id} className="border-t border-border">
                 <td className="p-3">{n.nombre}</td>
                 <td className="p-3 text-xs">

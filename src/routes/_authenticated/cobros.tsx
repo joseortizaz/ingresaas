@@ -77,7 +77,7 @@ function Cobros() {
     queryKey: ["cobros-registrados"],
     queryFn: async () =>
       (
-        await (supabase as any)
+        await supabase
           .from("cobros")
           .select(
             "*, facturas(ncf, total, estado, monto_pagado, clientes(razon_social, email)), bancos(nombre)",
@@ -91,13 +91,8 @@ function Cobros() {
   const { data: bancos } = useQuery({
     queryKey: ["bancos-activos"],
     queryFn: async () =>
-      (
-        await (supabase as any)
-          .from("bancos")
-          .select("id, nombre")
-          .eq("activo", true)
-          .order("nombre")
-      ).data ?? [],
+      (await supabase.from("bancos").select("id, nombre").eq("activo", true).order("nombre"))
+        .data ?? [],
   });
 
   const { data: tenant } = useQuery({
@@ -126,7 +121,7 @@ function Cobros() {
     const totalFact = Number(sel.total);
     const pagadoPrev = Number(sel.monto_pagado);
     const nuevoPagado = pagadoPrev + Number(monto);
-    const bancoNombre = (bancos ?? []).find((b: any) => b.id === bancoId)?.nombre ?? null;
+    const bancoNombre = (bancos ?? []).find((b) => b.id === bancoId)?.nombre ?? null;
     setRecibo({
       id: cobroId,
       factura: sel,
@@ -162,15 +157,13 @@ function Cobros() {
     setNota("");
   };
 
-  const metodoLabel = (m: string) =>
-    (
-      ({
-        efectivo: "Efectivo",
-        transferencia: "Transferencia",
-        deposito: "Depósito",
-        cheque: "Cheque",
-      }) as any
-    )[m] ?? m;
+  const METODOS: Record<string, string> = {
+    efectivo: "Efectivo",
+    transferencia: "Transferencia",
+    deposito: "Depósito",
+    cheque: "Cheque",
+  };
+  const metodoLabel = (m: string | null) => (m ? (METODOS[m] ?? m) : "");
 
   const openEdit = (c: any) => {
     setEditCobro(c);
@@ -292,7 +285,7 @@ function Cobros() {
     const q = search.trim().toLowerCase();
     const desde = fDesde ? new Date(fDesde) : null;
     const hasta = fHasta ? new Date(fHasta) : null;
-    const filtrados = (cobrosReg ?? []).filter((c: any) => {
+    const filtrados = (cobrosReg ?? []).filter((c) => {
       if (fMetodo !== "todos" && c.metodo !== fMetodo) return false;
       if (fEstado !== "todos" && (c.estado ?? "activo") !== fEstado) return false;
       if (desde && new Date(c.fecha) < desde) return false;
@@ -307,7 +300,17 @@ function Cobros() {
       }
       return true;
     });
-    const map = new Map<string, any>();
+    type Cobro = NonNullable<typeof cobrosReg>[number];
+    type Grupo = {
+      facturaId: string;
+      ncf: string;
+      cliente: string;
+      total: number;
+      estado: string | undefined;
+      cobros: Cobro[];
+      totalAbonos: number;
+    };
+    const map = new Map<string, Grupo>();
     for (const c of filtrados) {
       const key = c.factura_id ?? "sin-factura";
       if (!map.has(key)) {
@@ -317,11 +320,11 @@ function Cobros() {
           cliente: c.facturas?.clientes?.razon_social ?? "—",
           total: Number(c.facturas?.total ?? 0),
           estado: c.facturas?.estado,
-          cobros: [] as any[],
+          cobros: [],
           totalAbonos: 0,
         });
       }
-      const g = map.get(key);
+      const g = map.get(key)!;
       g.cobros.push(c);
       if ((c.estado ?? "activo") !== "anulado") g.totalAbonos += Number(c.monto);
     }
@@ -349,7 +352,7 @@ function Cobros() {
 
   const q = search.trim().toLowerCase();
   const pendientesFiltradas = useMemo(() => {
-    return (pendientes ?? []).filter((f: any) => {
+    return (pendientes ?? []).filter((f) => {
       if (!q) return true;
       const cliente = (f.clientes?.razon_social ?? "").toLowerCase();
       const ncf = (f.ncf ?? "").toLowerCase();
@@ -433,7 +436,7 @@ function Cobros() {
             </tr>
           </thead>
           <tbody>
-            {pendientesFiltradas.map((f: any) => (
+            {pendientesFiltradas.map((f) => (
               <tr key={f.id} className="border-t border-border">
                 <td className="p-3 font-mono">{f.ncf}</td>
                 <td className="p-3">{f.clientes?.razon_social}</td>
@@ -513,7 +516,7 @@ function Cobros() {
                         </tr>
                       </thead>
                       <tbody>
-                        {g.cobros.map((c: any) => {
+                        {g.cobros.map((c) => {
                           const anulado = c.estado === "anulado";
                           const factAnul = c.facturas?.estado === "anulada";
                           const recNum = `REC-${String(c.id ?? "")
@@ -646,7 +649,7 @@ function Cobros() {
                     />
                   </SelectTrigger>
                   <SelectContent>
-                    {(bancos ?? []).map((b: any) => (
+                    {(bancos ?? []).map((b) => (
                       <SelectItem key={b.id} value={b.id}>
                         {b.nombre}
                       </SelectItem>
@@ -788,7 +791,7 @@ function Cobros() {
                     <SelectValue placeholder="Selecciona un banco" />
                   </SelectTrigger>
                   <SelectContent>
-                    {(bancos ?? []).map((b: any) => (
+                    {(bancos ?? []).map((b) => (
                       <SelectItem key={b.id} value={b.id}>
                         {b.nombre}
                       </SelectItem>

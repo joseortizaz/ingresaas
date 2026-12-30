@@ -34,7 +34,7 @@ export default tseslint.config(
       ],
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
       "@typescript-eslint/no-unused-vars": "off",
-      // C5b: aviso hasta C5c, que quita los `any` heredados (366 al formatear)
+      // C5b: aviso mientras queden `any` heredados (366 en C5b, 200 tras C5c; el resto en C5c2)
       "@typescript-eslint/no-explicit-any": "warn",
     },
   },

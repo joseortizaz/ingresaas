@@ -134,7 +134,7 @@ function ReportesInternos() {
     queryKey: ["ri-lineas", inicio, fin, ingresos.length],
     enabled: ingresos.length >= 0,
     queryFn: async () => {
-      const ids = ingresos.map((f: any) => f.id);
+      const ids = ingresos.map((f) => f.id);
       if (!ids.length) return [];
       const out: any[] = [];
       for (let i = 0; i < ids.length; i += 200) {
@@ -360,7 +360,7 @@ function ReportesInternos() {
             titulo="Detalle de ingresos facturados"
             resumen={`${ingresos.length} facturas · Subtotal ${fmtMoney(totIng)}`}
             encabezados={["Fecha", "NCF", "Cliente", "Condición", "Subtotal", "ITBIS", "Total"]}
-            filas={ingresos.map((f: any) => [
+            filas={ingresos.map((f) => [
               f.fecha,
               f.ncf,
               f.clientes?.razon_social ?? "—",
@@ -374,7 +374,7 @@ function ReportesInternos() {
                 `Ingresos_${inicio}_${fin}.xlsx`,
                 "Ingresos",
                 ["Fecha", "NCF", "Cliente", "Condición", "Subtotal", "ITBIS", "Total"],
-                ingresos.map((f: any) => [
+                ingresos.map((f) => [
                   f.fecha,
                   f.ncf,
                   f.clientes?.razon_social ?? "",
@@ -459,7 +459,7 @@ function ReportesInternos() {
             titulo="Detalle de gastos"
             resumen={`${gastos.length} gastos · Subtotal ${fmtMoney(totGas)}`}
             encabezados={["Fecha", "Proveedor", "Concepto", "Cuenta", "Subtotal", "ITBIS", "Total"]}
-            filas={gastos.map((g: any) => [
+            filas={gastos.map((g) => [
               g.fecha,
               g.proveedores?.razon_social ?? "—",
               g.concepto,
@@ -484,7 +484,7 @@ function ReportesInternos() {
                   "ITBIS",
                   "Total",
                 ],
-                gastos.map((g: any) => [
+                gastos.map((g) => [
                   g.fecha,
                   g.proveedores?.razon_social ?? "",
                   g.concepto,

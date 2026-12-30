@@ -1,7 +1,13 @@
 // Procesador de la cola de correo (pgmq → proveedor). Lo llama la base (pg_cron / email_queue_wake) con la
 // clave service_role como Bearer. Rutas: /api/email/queue/process y, hasta actualizar el vault, /lovable/email/queue/process (S7).
-import { enviarCorreo } from "@/lib/email/proveedor.server";
+import type { Database, Json } from "@/integrations/supabase/types";
+import { enviarCorreo, type CorreoEnCola } from "@/lib/email/proveedor.server";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+
+// Mensaje de la cola tal como lo encola enqueue_email (jsonb). C5c: antes iba sin tipo (any).
+type PayloadCola = CorreoEnCola & { queued_at?: string };
+// read_email_batch devuelve msg_id, read_ct y message (enqueued_at no viene: el respaldo queda en undefined, como antes)
+type MensajeCola = { msg_id: number; read_ct: number; message: PayloadCola; enqueued_at?: string };
 
 const MAX_RETRIES = 5;
 const DEFAULT_BATCH_SIZE = 10;
@@ -36,9 +42,9 @@ function getRetryAfterSeconds(error: unknown): number {
 }
 
 async function moveToDlq(
-  supabase: SupabaseClient<any, any>,
+  supabase: SupabaseClient<Database>,
   queue: string,
-  msg: { msg_id: number; message: Record<string, unknown> },
+  msg: MensajeCola,
   reason: string,
 ): Promise<void> {
   const payload = msg.message;
@@ -53,7 +59,7 @@ async function moveToDlq(
     source_queue: queue,
     dlq_name: `${queue}_dlq`,
     message_id: msg.msg_id,
-    payload,
+    payload: payload as unknown as Json,
   });
   if (error) {
     console.error("Failed to move message to DLQ", {
@@ -87,7 +93,7 @@ export async function procesarCola(request: Request): Promise<Response> {
     return Response.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const supabase: SupabaseClient<any, any> = createClient(supabaseUrl, supabaseServiceKey);
+  const supabase: SupabaseClient<Database> = createClient(supabaseUrl, supabaseServiceKey);
 
   // 1. Check rate-limit cooldown and read queue config
   const { data: state } = await supabase
@@ -113,7 +119,7 @@ export async function procesarCola(request: Request): Promise<Response> {
 
   // 2. Process auth_emails first (priority), then transactional_emails
   for (const queue of ["auth_emails", "transactional_emails"]) {
-    const { data: messages, error: readError } = await supabase.rpc("read_email_batch", {
+    const { data: lote, error: readError } = await supabase.rpc("read_email_batch", {
       queue_name: queue,
       batch_size: batchSize,
       vt: 30,
@@ -128,13 +134,14 @@ export async function procesarCola(request: Request): Promise<Response> {
       continue;
     }
 
+    const messages = lote as unknown as MensajeCola[] | null;
     if (!messages?.length) continue;
 
     // Retry budget is based on real send failures, not pgmq read_ct.
     const messageIds = Array.from(
       new Set(
         messages
-          .map((msg: any) =>
+          .map((msg) =>
             msg?.message?.message_id && typeof msg.message.message_id === "string"
               ? msg.message.message_id
               : null,

@@ -22,7 +22,7 @@ function Config() {
     queryKey: ["tss-tasas"],
     queryFn: async () =>
       (
-        await (supabase as any)
+        await supabase
           .from("tss_tasas")
           .select("*")
           .order("vigente_desde", { ascending: false })
@@ -34,7 +34,7 @@ function Config() {
     queryKey: ["isr-escalas"],
     queryFn: async () =>
       (
-        await (supabase as any)
+        await supabase
           .from("isr_escalas")
           .select("*")
           .order("anio", { ascending: false })
@@ -44,12 +44,11 @@ function Config() {
   const { data: deps } = useQuery({
     queryKey: ["departamentos-all"],
     queryFn: async () =>
-      (await (supabase as any).from("departamentos").select("*").order("nombre")).data ?? [],
+      (await supabase.from("departamentos").select("*").order("nombre")).data ?? [],
   });
   const { data: cargos } = useQuery({
     queryKey: ["cargos-all"],
-    queryFn: async () =>
-      (await (supabase as any).from("cargos").select("*").order("nombre")).data ?? [],
+    queryFn: async () => (await supabase.from("cargos").select("*").order("nombre")).data ?? [],
   });
 
   const [t, setT] = useState<any>(null);
@@ -58,7 +57,7 @@ function Config() {
   }, [tasas]);
 
   const guardarTasas = async () => {
-    const { error } = await (supabase as any)
+    const { error } = await supabase
       .from("tss_tasas")
       .update({
         sfs_empleado: t.sfs_empleado,
@@ -82,9 +81,9 @@ function Config() {
 
   const addDep = async () => {
     if (!nuevoDep) return;
-    const { error } = await (supabase as any)
+    const { error } = await supabase
       .from("departamentos")
-      .insert({ nombre: nuevoDep, tenant_id: auth.tenantId });
+      .insert({ nombre: nuevoDep, tenant_id: auth.tenantId! });
     if (error) return toast.error(error.message);
     setNuevoDep("");
     qc.invalidateQueries({ queryKey: ["departamentos-all"] });
@@ -92,16 +91,16 @@ function Config() {
   };
   const addCargo = async () => {
     if (!nuevoCargo) return;
-    const { error } = await (supabase as any)
+    const { error } = await supabase
       .from("cargos")
-      .insert({ nombre: nuevoCargo, tenant_id: auth.tenantId });
+      .insert({ nombre: nuevoCargo, tenant_id: auth.tenantId! });
     if (error) return toast.error(error.message);
     setNuevoCargo("");
     qc.invalidateQueries({ queryKey: ["cargos-all"] });
     qc.invalidateQueries({ queryKey: ["cargos"] });
   };
-  const del = async (table: string, id: string, key: string) => {
-    const { error } = await (supabase as any).from(table).delete().eq("id", id);
+  const del = async (table: "departamentos" | "cargos", id: string, key: string) => {
+    const { error } = await supabase.from(table).delete().eq("id", id);
     if (error) return toast.error(error.message);
     qc.invalidateQueries({ queryKey: [key] });
   };
@@ -167,7 +166,7 @@ function Config() {
                 </tr>
               </thead>
               <tbody>
-                {(escalas ?? []).map((e: any) => (
+                {(escalas ?? []).map((e) => (
                   <tr key={e.id} className="border-t border-border">
                     <td className="p-3">{e.anio}</td>
                     <td className="p-3">{e.tramo}</td>
@@ -205,7 +204,7 @@ function Config() {
                 </Button>
               </div>
               <ul className="space-y-1">
-                {(deps ?? []).map((d: any) => (
+                {(deps ?? []).map((d) => (
                   <li
                     key={d.id}
                     className="flex items-center justify-between text-sm border-b border-border py-1.5"
@@ -235,7 +234,7 @@ function Config() {
                 </Button>
               </div>
               <ul className="space-y-1">
-                {(cargos ?? []).map((c: any) => (
+                {(cargos ?? []).map((c) => (
                   <li
                     key={c.id}
                     className="flex items-center justify-between text-sm border-b border-border py-1.5"
