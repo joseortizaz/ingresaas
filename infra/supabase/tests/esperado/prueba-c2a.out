@@ -8,7 +8,7 @@
   6 | cobro negativo                               | mayor que cero                              | El monto del cobro debe ser mayor que cero                          | OK
   7 | cobro mayor que el saldo                     | excede el saldo                             | El cobro excede el saldo pendiente (7080.00)                        | OK
   8 | cobro de una factura ya pagada               | ya está pagada                              | La factura ya está pagada                                           | OK
-  9 | editar cobro a un importe mayor que el saldo | excede el saldo                             | El cobro excede el saldo pendiente (30400.00)                       | OK
+  9 | editar cobro a un importe mayor que el saldo | excede el saldo                             | El cobro excede el saldo pendiente (23600.00)                       | OK
  10 | cuenta del cobro según el método             | efectivo 1.1.01.01, transferencia 1.1.01.02 | 1.1.01.01 efectivo, 1.1.01.02 transferencia                         | OK
 (10 rows)
 

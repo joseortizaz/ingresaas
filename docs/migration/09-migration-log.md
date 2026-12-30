@@ -497,6 +497,15 @@
 
 ### 2026-12-30 — **C5c CERRADO** (fusionado como `205dff1`). Incidencia en CI tras la fusión: el paso nuevo «Tipos de la base al día» falló porque `public.ecr.aws` rechazó la descarga de `postgres-meta` («Data limit exceeded»); no era un desfase de tipos (en local coinciden). Corrección: `tipos.sh` reintenta con `SUPABASE_INTERNAL_IMAGE_REGISTRY=ghcr.io` (la imagen existe allí; comprobado).
 
+### 2026-12-30 — Fase B · C5d Índices (B-062) (en verificación)
+- Rama `calidad/c5d-indices`. Esquema local: 25 tablas con `tenant_id` sin índice por esa columna y unas 50 claves foráneas sin índice; `user_roles` y `profiles` ya cubiertos (índice único por `user_id`; clave primaria).
+- Estadísticas de producción (usuario, solo números de `pg_stat_user_tables`): `asiento_lineas` 2 483 filas y 1 205 lecturas completas (casi una por asiento), `facturas` 1 350, `cobros` 1 230, `factura_cuotas` 834, `factura_lineas` 66 sin ninguna por índice. Datos todavía pequeños: los índices son para el crecimiento.
+- Migración `20261230120000_indices.sql`: 37 índices (7 por empresa y fecha, 18 de claves foráneas, 9 de `tenant_id`, 3 de autores para el borrado de cuentas de C4b). Sin `CONCURRENTLY` (va en transacción; tablas pequeñas).
+- Efecto en las pruebas: `prueba-c2a` elegía un cobro con `LIMIT 1` sin `ORDER BY` y con los índices salía otro; ahora ordena por NCF. Revisadas las funciones con `LIMIT 1`: todas ordenan o buscan por una clave única. Riesgo registrado como B-079: las líneas no tienen orden explícito.
+- Pruebas: `prueba-c5d` 3/3; pruebas de BD coinciden (dos ejecuciones seguidas); `tipos.sh` al día; **R2 19/19** (facturas con sus líneas, cotizaciones, conduces y cobros).
+
+### 2026-12-30 — **C5d aprobado por el usuario (L3)**.
+
 ### Siguiente
 - **Fase B:** C2 (facturación y cobros: B-024, B-032, B-029, B-031, B-020 ya hecho, B-021, B-016, B-054, B-048). **S7b** tras el periodo estable.
 - B-015, B-018/B-019 y B-041 **aplicadas en producción** (2026-12-21). B-061 también aplicada y probada en la app.

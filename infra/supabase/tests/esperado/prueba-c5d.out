@@ -1,0 +1,7 @@
+ n |                    caso                     | esperado | resultado | veredicto 
+---+---------------------------------------------+----------+-----------+-----------
+ 1 | índices nuevos de C5d                       | 37       | 37        | OK
+ 2 | tablas principales con tenant_id indexado   | 0        | 0         | OK
+ 3 | claves de líneas, cuotas y cobros indexadas | 0        | 0         | OK
+(3 rows)
+
