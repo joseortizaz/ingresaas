@@ -35,7 +35,10 @@ export interface CertificadoParaFirma {
   passphrase: string;
 }
 
-export async function signECFXml(_xml: string, _certificado: CertificadoParaFirma): Promise<string> {
+export async function signECFXml(
+  _xml: string,
+  _certificado: CertificadoParaFirma,
+): Promise<string> {
   throw new Error(
     "signECFXml: pendiente de implementar -- requiere validar la libreria de firma XML-DSig " +
       "contra el runtime del Worker (nodejs_compat) y el detalle exacto que exige la DGII. " +

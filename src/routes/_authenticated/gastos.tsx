@@ -8,8 +8,20 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { Plus, DollarSign, Pencil } from "lucide-react";
@@ -19,7 +31,18 @@ import { fmtMoney, fmtDate, today } from "@/lib/format";
 export const Route = createFileRoute("/_authenticated/gastos")({ component: Gastos });
 
 // C3 (B-048): al proveedor se le debe el total menos las retenciones de ISR e ITBIS
-const saldoNeto = (g: any) => Math.max(Number((Number(g.total) - Number(g.itbis_retenido || 0) - Number(g.isr_retenido || 0) - Number(g.monto_pagado || 0)).toFixed(2)), 0);
+const saldoNeto = (g: any) =>
+  Math.max(
+    Number(
+      (
+        Number(g.total) -
+        Number(g.itbis_retenido || 0) -
+        Number(g.isr_retenido || 0) -
+        Number(g.monto_pagado || 0)
+      ).toFixed(2),
+    ),
+    0,
+  );
 
 const CATEGORIAS: { v: string; l: string }[] = [
   { v: "01_personal", l: "01 - Personal" },
@@ -75,21 +98,44 @@ function Gastos() {
     notas: "",
   });
 
-  const [pago, setPago] = useState<any>({ monto: 0, cuenta_pago_id: "", fecha: today(), metodo: "Transferencia" });
-
-  const resetForm = () => setF({
-    fecha: today(), proveedor_id: "", ncf: "", tipo_ncf_compra: "B01",
-    categoria: "05_operacionales", concepto: "", cuenta_gasto_id: "", condicion_pago: "contado",
-    fecha_vencimiento: "", subtotal: 0, itbis: 0, total: 0, itbis_retenido: 0, isr_retenido: 0,
-    cuenta_pago_id: "", notas: "",
+  const [pago, setPago] = useState<any>({
+    monto: 0,
+    cuenta_pago_id: "",
+    fecha: today(),
+    metodo: "Transferencia",
   });
+
+  const resetForm = () =>
+    setF({
+      fecha: today(),
+      proveedor_id: "",
+      ncf: "",
+      tipo_ncf_compra: "B01",
+      categoria: "05_operacionales",
+      concepto: "",
+      cuenta_gasto_id: "",
+      condicion_pago: "contado",
+      fecha_vencimiento: "",
+      subtotal: 0,
+      itbis: 0,
+      total: 0,
+      itbis_retenido: 0,
+      isr_retenido: 0,
+      cuenta_pago_id: "",
+      notas: "",
+    });
 
   const abrirEdicion = (g: any) => {
     setEditId(g.id);
     setF({
-      fecha: g.fecha, proveedor_id: g.proveedor_id, ncf: g.ncf ?? "",
-      tipo_ncf_compra: g.tipo_ncf_compra, categoria: g.categoria, concepto: g.concepto,
-      cuenta_gasto_id: g.cuenta_gasto_id, condicion_pago: g.condicion_pago,
+      fecha: g.fecha,
+      proveedor_id: g.proveedor_id,
+      ncf: g.ncf ?? "",
+      tipo_ncf_compra: g.tipo_ncf_compra,
+      categoria: g.categoria,
+      concepto: g.concepto,
+      cuenta_gasto_id: g.cuenta_gasto_id,
+      condicion_pago: g.condicion_pago,
       fecha_vencimiento: g.fecha_vencimiento ?? "",
       subtotal: Number(g.subtotal),
       itbis: Number(g.itbis),
@@ -105,46 +151,82 @@ function Gastos() {
   const { data: gastos } = useQuery({
     queryKey: ["gastos"],
     queryFn: async () =>
-      (await (supabase as any)
-        .from("gastos")
-        .select("*")
-        .order("fecha", { ascending: false })
-        .limit(200)).data ?? [],
+      (
+        await (supabase as any)
+          .from("gastos")
+          .select("*")
+          .order("fecha", { ascending: false })
+          .limit(200)
+      ).data ?? [],
   });
 
   const { data: cuentasAll } = useQuery({
     queryKey: ["cuentas-all"],
-    queryFn: async () => (await supabase.from("cuentas_contables").select("id, codigo, nombre")).data ?? [],
+    queryFn: async () =>
+      (await supabase.from("cuentas_contables").select("id, codigo, nombre")).data ?? [],
   });
 
   const { data: provAll } = useQuery({
     queryKey: ["prov-all"],
-    queryFn: async () => (await supabase.from("proveedores").select("id, razon_social, documento")).data ?? [],
+    queryFn: async () =>
+      (await supabase.from("proveedores").select("id, razon_social, documento")).data ?? [],
   });
 
   const { data: proveedores } = useQuery({
     queryKey: ["proveedores-list"],
-    queryFn: async () => (await supabase.from("proveedores").select("id, razon_social, documento").eq("activo", true).order("razon_social")).data ?? [],
+    queryFn: async () =>
+      (
+        await supabase
+          .from("proveedores")
+          .select("id, razon_social, documento")
+          .eq("activo", true)
+          .order("razon_social")
+      ).data ?? [],
   });
 
   const { data: cuentasGasto } = useQuery({
     queryKey: ["cuentas-gasto"],
-    queryFn: async () => (await supabase.from("cuentas_contables").select("id, codigo, nombre, tipo").eq("es_movimiento", true).in("tipo", ["gasto", "costo"]).order("codigo")).data ?? [],
+    queryFn: async () =>
+      (
+        await supabase
+          .from("cuentas_contables")
+          .select("id, codigo, nombre, tipo")
+          .eq("es_movimiento", true)
+          .in("tipo", ["gasto", "costo"])
+          .order("codigo")
+      ).data ?? [],
   });
 
   const { data: cuentasPago } = useQuery({
     queryKey: ["cuentas-pago"],
-    queryFn: async () => (await supabase.from("cuentas_contables").select("id, codigo, nombre").eq("es_movimiento", true).like("codigo", "1.1.01%").order("codigo")).data ?? [],
+    queryFn: async () =>
+      (
+        await supabase
+          .from("cuentas_contables")
+          .select("id, codigo, nombre")
+          .eq("es_movimiento", true)
+          .like("codigo", "1.1.01%")
+          .order("codigo")
+      ).data ?? [],
   });
 
   const itbis = Number(f.itbis || 0);
-  const total = useMemo(() => Number(f.total || 0) || Number(f.subtotal || 0) + itbis, [f.total, f.subtotal, itbis]);
+  const total = useMemo(
+    () => Number(f.total || 0) || Number(f.subtotal || 0) + itbis,
+    [f.total, f.subtotal, itbis],
+  );
   const subtotal = useMemo(() => Number((total - itbis).toFixed(2)), [total, itbis]);
-  const neto = useMemo(() => total - Number(f.itbis_retenido || 0) - Number(f.isr_retenido || 0), [total, f.itbis_retenido, f.isr_retenido]);
+  const neto = useMemo(
+    () => total - Number(f.itbis_retenido || 0) - Number(f.isr_retenido || 0),
+    [total, f.itbis_retenido, f.isr_retenido],
+  );
 
-  const setSubtotal = (v: number) => setF((p: any) => ({ ...p, subtotal: v, total: Number((v + Number(p.itbis || 0)).toFixed(2)) }));
-  const setItbis = (v: number) => setF((p: any) => ({ ...p, itbis: v, total: Number((Number(p.subtotal || 0) + v).toFixed(2)) }));
-  const setTotal = (v: number) => setF((p: any) => ({ ...p, total: v, subtotal: Number((v - Number(p.itbis || 0)).toFixed(2)) }));
+  const setSubtotal = (v: number) =>
+    setF((p: any) => ({ ...p, subtotal: v, total: Number((v + Number(p.itbis || 0)).toFixed(2)) }));
+  const setItbis = (v: number) =>
+    setF((p: any) => ({ ...p, itbis: v, total: Number((Number(p.subtotal || 0) + v).toFixed(2)) }));
+  const setTotal = (v: number) =>
+    setF((p: any) => ({ ...p, total: v, subtotal: Number((v - Number(p.itbis || 0)).toFixed(2)) }));
 
   const guardar = async () => {
     if (!f.proveedor_id) return toast.error("Seleccione un proveedor");
@@ -152,22 +234,34 @@ function Gastos() {
     if (!f.concepto) return toast.error("Concepto requerido");
     if (total <= 0) return toast.error("El total debe ser > 0");
     if (subtotal < 0) return toast.error("El ITBIS no puede ser mayor que el total");
-    if (f.condicion_pago === "contado" && !f.cuenta_pago_id) return toast.error("Seleccione cuenta de pago");
+    if (f.condicion_pago === "contado" && !f.cuenta_pago_id)
+      return toast.error("Seleccione cuenta de pago");
 
     if (editId) {
       const { error } = await (supabase as any).rpc("actualizar_gasto", {
-        _gasto_id: editId, _fecha: f.fecha, _proveedor_id: f.proveedor_id,
-        _ncf: f.ncf || "", _tipo_ncf_compra: f.tipo_ncf_compra, _categoria: f.categoria,
-        _concepto: f.concepto, _cuenta_gasto_id: f.cuenta_gasto_id,
-        _condicion_pago: f.condicion_pago, _fecha_vencimiento: f.fecha_vencimiento || null,
-        _subtotal: subtotal, _itbis: itbis, _total: total,
-        _itbis_retenido: f.itbis_retenido || 0, _isr_retenido: f.isr_retenido || 0,
+        _gasto_id: editId,
+        _fecha: f.fecha,
+        _proveedor_id: f.proveedor_id,
+        _ncf: f.ncf || "",
+        _tipo_ncf_compra: f.tipo_ncf_compra,
+        _categoria: f.categoria,
+        _concepto: f.concepto,
+        _cuenta_gasto_id: f.cuenta_gasto_id,
+        _condicion_pago: f.condicion_pago,
+        _fecha_vencimiento: f.fecha_vencimiento || null,
+        _subtotal: subtotal,
+        _itbis: itbis,
+        _total: total,
+        _itbis_retenido: f.itbis_retenido || 0,
+        _isr_retenido: f.isr_retenido || 0,
         _cuenta_pago_id: f.condicion_pago === "contado" ? f.cuenta_pago_id : null,
         _notas: f.notas || null,
       });
       if (error) return toast.error(error.message);
       toast.success("Gasto actualizado");
-      setOpen(false); setEditId(null); resetForm();
+      setOpen(false);
+      setEditId(null);
+      resetForm();
       qc.invalidateQueries({ queryKey: ["gastos"] });
       qc.invalidateQueries({ queryKey: ["asientos"] });
       return;
@@ -244,57 +338,176 @@ function Gastos() {
         title="Gastos"
         description="Registro de gastos con asiento contable automático"
         action={
-          <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) { setEditId(null); resetForm(); } }}>
+          <Dialog
+            open={open}
+            onOpenChange={(o) => {
+              setOpen(o);
+              if (!o) {
+                setEditId(null);
+                resetForm();
+              }
+            }}
+          >
             <DialogTrigger asChild>
-              <Button><Plus className="h-4 w-4 mr-2" />Nuevo gasto</Button>
+              <Button>
+                <Plus className="h-4 w-4 mr-2" />
+                Nuevo gasto
+              </Button>
             </DialogTrigger>
             <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
-              <DialogHeader><DialogTitle>{editId ? "Editar gasto" : "Registrar gasto"}</DialogTitle></DialogHeader>
+              <DialogHeader>
+                <DialogTitle>{editId ? "Editar gasto" : "Registrar gasto"}</DialogTitle>
+              </DialogHeader>
               <div className="grid grid-cols-2 gap-3">
-                <div><Label>Fecha</Label><Input type="date" value={f.fecha} onChange={(e) => setF({ ...f, fecha: e.target.value })} /></div>
-                <div><Label>Proveedor</Label>
-                  <Select value={f.proveedor_id} onValueChange={(v) => setF({ ...f, proveedor_id: v })}>
-                    <SelectTrigger><SelectValue placeholder="Seleccione" /></SelectTrigger>
+                <div>
+                  <Label>Fecha</Label>
+                  <Input
+                    type="date"
+                    value={f.fecha}
+                    onChange={(e) => setF({ ...f, fecha: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <Label>Proveedor</Label>
+                  <Select
+                    value={f.proveedor_id}
+                    onValueChange={(v) => setF({ ...f, proveedor_id: v })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Seleccione" />
+                    </SelectTrigger>
                     <SelectContent>
                       {(proveedores ?? []).map((p: any) => (
-                        <SelectItem key={p.id} value={p.id}>{p.razon_social} ({p.documento})</SelectItem>
+                        <SelectItem key={p.id} value={p.id}>
+                          {p.razon_social} ({p.documento})
+                        </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </div>
-                <div><Label>NCF</Label><Input value={f.ncf} onChange={(e) => setF({ ...f, ncf: e.target.value })} placeholder="B0100000001" /></div>
-                <div><Label>Tipo NCF</Label>
-                  <Select value={f.tipo_ncf_compra} onValueChange={(v) => setF({ ...f, tipo_ncf_compra: v })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{NCF_TIPOS.map((t) => <SelectItem key={t.v} value={t.v}>{t.l}</SelectItem>)}</SelectContent>
+                <div>
+                  <Label>NCF</Label>
+                  <Input
+                    value={f.ncf}
+                    onChange={(e) => setF({ ...f, ncf: e.target.value })}
+                    placeholder="B0100000001"
+                  />
+                </div>
+                <div>
+                  <Label>Tipo NCF</Label>
+                  <Select
+                    value={f.tipo_ncf_compra}
+                    onValueChange={(v) => setF({ ...f, tipo_ncf_compra: v })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {NCF_TIPOS.map((t) => (
+                        <SelectItem key={t.v} value={t.v}>
+                          {t.l}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
                   </Select>
                 </div>
-                <div className="col-span-2"><Label>Categoría (606 DGII)</Label>
+                <div className="col-span-2">
+                  <Label>Categoría (606 DGII)</Label>
                   <Select value={f.categoria} onValueChange={(v) => setF({ ...f, categoria: v })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{CATEGORIAS.map((c) => <SelectItem key={c.v} value={c.v}>{c.l}</SelectItem>)}</SelectContent>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {CATEGORIAS.map((c) => (
+                        <SelectItem key={c.v} value={c.v}>
+                          {c.l}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
                   </Select>
                 </div>
-                <div className="col-span-2"><Label>Cuenta de gasto</Label>
-                  <Select value={f.cuenta_gasto_id} onValueChange={(v) => setF({ ...f, cuenta_gasto_id: v })}>
-                    <SelectTrigger><SelectValue placeholder="Seleccione" /></SelectTrigger>
+                <div className="col-span-2">
+                  <Label>Cuenta de gasto</Label>
+                  <Select
+                    value={f.cuenta_gasto_id}
+                    onValueChange={(v) => setF({ ...f, cuenta_gasto_id: v })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Seleccione" />
+                    </SelectTrigger>
                     <SelectContent>
                       {(cuentasGasto ?? []).map((c: any) => (
-                        <SelectItem key={c.id} value={c.id}>{c.codigo} - {c.nombre}</SelectItem>
+                        <SelectItem key={c.id} value={c.id}>
+                          {c.codigo} - {c.nombre}
+                        </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="col-span-2"><Label>Concepto</Label><Input value={f.concepto} onChange={(e) => setF({ ...f, concepto: e.target.value })} /></div>
-                <div><Label>Subtotal</Label><Input type="number" step="0.01" value={f.subtotal} onChange={(e) => setSubtotal(parseFloat(e.target.value) || 0)} /></div>
-                <div><Label>ITBIS (monto)</Label><Input type="number" step="0.01" value={f.itbis} onChange={(e) => setItbis(parseFloat(e.target.value) || 0)} /></div>
-                <div><Label>Total factura</Label><Input type="number" step="0.01" value={f.total} onChange={(e) => setTotal(parseFloat(e.target.value) || 0)} /></div>
+                <div className="col-span-2">
+                  <Label>Concepto</Label>
+                  <Input
+                    value={f.concepto}
+                    onChange={(e) => setF({ ...f, concepto: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <Label>Subtotal</Label>
+                  <Input
+                    type="number"
+                    step="0.01"
+                    value={f.subtotal}
+                    onChange={(e) => setSubtotal(parseFloat(e.target.value) || 0)}
+                  />
+                </div>
+                <div>
+                  <Label>ITBIS (monto)</Label>
+                  <Input
+                    type="number"
+                    step="0.01"
+                    value={f.itbis}
+                    onChange={(e) => setItbis(parseFloat(e.target.value) || 0)}
+                  />
+                </div>
+                <div>
+                  <Label>Total factura</Label>
+                  <Input
+                    type="number"
+                    step="0.01"
+                    value={f.total}
+                    onChange={(e) => setTotal(parseFloat(e.target.value) || 0)}
+                  />
+                </div>
                 <div />
-                <div><Label>ITBIS Retenido</Label><Input type="number" step="0.01" value={f.itbis_retenido} onChange={(e) => setF({ ...f, itbis_retenido: parseFloat(e.target.value) || 0 })} /></div>
-                <div><Label>ISR Retenido</Label><Input type="number" step="0.01" value={f.isr_retenido} onChange={(e) => setF({ ...f, isr_retenido: parseFloat(e.target.value) || 0 })} /></div>
-                <div><Label>Condición de pago</Label>
-                  <Select value={f.condicion_pago} onValueChange={(v) => setF({ ...f, condicion_pago: v })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                <div>
+                  <Label>ITBIS Retenido</Label>
+                  <Input
+                    type="number"
+                    step="0.01"
+                    value={f.itbis_retenido}
+                    onChange={(e) =>
+                      setF({ ...f, itbis_retenido: parseFloat(e.target.value) || 0 })
+                    }
+                  />
+                </div>
+                <div>
+                  <Label>ISR Retenido</Label>
+                  <Input
+                    type="number"
+                    step="0.01"
+                    value={f.isr_retenido}
+                    onChange={(e) => setF({ ...f, isr_retenido: parseFloat(e.target.value) || 0 })}
+                  />
+                </div>
+                <div>
+                  <Label>Condición de pago</Label>
+                  <Select
+                    value={f.condicion_pago}
+                    onValueChange={(v) => setF({ ...f, condicion_pago: v })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="contado">Contado</SelectItem>
                       <SelectItem value="credito">Crédito</SelectItem>
@@ -302,37 +515,80 @@ function Gastos() {
                   </Select>
                 </div>
                 {f.condicion_pago === "credito" ? (
-                  <div><Label>Vencimiento</Label><Input type="date" value={f.fecha_vencimiento} onChange={(e) => setF({ ...f, fecha_vencimiento: e.target.value })} /></div>
+                  <div>
+                    <Label>Vencimiento</Label>
+                    <Input
+                      type="date"
+                      value={f.fecha_vencimiento}
+                      onChange={(e) => setF({ ...f, fecha_vencimiento: e.target.value })}
+                    />
+                  </div>
                 ) : (
-                  <div><Label>Cuenta de pago</Label>
-                    <Select value={f.cuenta_pago_id} onValueChange={(v) => setF({ ...f, cuenta_pago_id: v })}>
-                      <SelectTrigger><SelectValue placeholder="Caja/Banco" /></SelectTrigger>
+                  <div>
+                    <Label>Cuenta de pago</Label>
+                    <Select
+                      value={f.cuenta_pago_id}
+                      onValueChange={(v) => setF({ ...f, cuenta_pago_id: v })}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Caja/Banco" />
+                      </SelectTrigger>
                       <SelectContent>
                         {(cuentasPago ?? []).map((c: any) => (
-                          <SelectItem key={c.id} value={c.id}>{c.codigo} - {c.nombre}</SelectItem>
+                          <SelectItem key={c.id} value={c.id}>
+                            {c.codigo} - {c.nombre}
+                          </SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
                   </div>
                 )}
-                <div className="col-span-2"><Label>Notas</Label><Textarea value={f.notas} onChange={(e) => setF({ ...f, notas: e.target.value })} /></div>
-                <div className="col-span-2 bg-secondary p-3 rounded-md space-y-1 text-sm">
-                  <div className="flex justify-between"><span>Subtotal:</span><span>{fmtMoney(subtotal)}</span></div>
-                  <div className="flex justify-between"><span>ITBIS:</span><span>{fmtMoney(itbis)}</span></div>
-                  <div className="flex justify-between font-semibold"><span>Total:</span><span>{fmtMoney(total)}</span></div>
-                  {(f.itbis_retenido > 0 || f.isr_retenido > 0) && (
-                    <div className="flex justify-between text-muted-foreground"><span>Retenciones:</span><span>-{fmtMoney(Number(f.itbis_retenido) + Number(f.isr_retenido))}</span></div>
-                  )}
-                  <div className="flex justify-between font-bold border-t border-border pt-1"><span>Neto a pagar:</span><span>{fmtMoney(neto)}</span></div>
+                <div className="col-span-2">
+                  <Label>Notas</Label>
+                  <Textarea
+                    value={f.notas}
+                    onChange={(e) => setF({ ...f, notas: e.target.value })}
+                  />
                 </div>
-                <Button onClick={guardar} className="col-span-2">{editId ? "Actualizar gasto" : "Guardar gasto"}</Button>
+                <div className="col-span-2 bg-secondary p-3 rounded-md space-y-1 text-sm">
+                  <div className="flex justify-between">
+                    <span>Subtotal:</span>
+                    <span>{fmtMoney(subtotal)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>ITBIS:</span>
+                    <span>{fmtMoney(itbis)}</span>
+                  </div>
+                  <div className="flex justify-between font-semibold">
+                    <span>Total:</span>
+                    <span>{fmtMoney(total)}</span>
+                  </div>
+                  {(f.itbis_retenido > 0 || f.isr_retenido > 0) && (
+                    <div className="flex justify-between text-muted-foreground">
+                      <span>Retenciones:</span>
+                      <span>-{fmtMoney(Number(f.itbis_retenido) + Number(f.isr_retenido))}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between font-bold border-t border-border pt-1">
+                    <span>Neto a pagar:</span>
+                    <span>{fmtMoney(neto)}</span>
+                  </div>
+                </div>
+                <Button onClick={guardar} className="col-span-2">
+                  {editId ? "Actualizar gasto" : "Guardar gasto"}
+                </Button>
               </div>
             </DialogContent>
           </Dialog>
         }
       />
       <div className="mb-3">
-        <Input placeholder="Buscar por proveedor, NCF o concepto..." value={search} onChange={(e) => setSearch(e.target.value)} className="max-w-md" />
+        <Input
+          placeholder="Buscar por proveedor, NCF o concepto..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="max-w-md"
+        />
       </div>
       <Card className="p-0 overflow-hidden">
         <table className="w-full text-sm">
@@ -354,56 +610,126 @@ function Gastos() {
               const prov = (provAll ?? []).find((p: any) => p.id === g.proveedor_id);
               const ctaGasto = (cuentasAll ?? []).find((c: any) => c.id === g.cuenta_gasto_id);
               return (
-              <tr key={g.id} className="border-t border-border">
-                <td className="p-3">{fmtDate(g.fecha)}</td>
-                <td className="p-3">{prov?.razon_social}</td>
-                <td className="p-3 font-mono text-xs">{g.ncf}</td>
-                <td className="p-3">{g.concepto}</td>
-                <td className="p-3 text-xs">{ctaGasto?.codigo} {ctaGasto?.nombre}</td>
-                <td className="p-3 text-right">{fmtMoney(g.total)}</td>
-                <td className="p-3 text-right">{fmtMoney(g.monto_pagado)}</td>
-                <td className="p-3 text-center">
-                  <Badge variant={g.estado === "pagado" ? "default" : g.estado === "anulado" ? "destructive" : "secondary"}>{g.estado}</Badge>
-                </td>
-                <td className="p-3 text-center">
-                  {g.estado !== "anulado" && (
-                    <Button size="sm" variant="ghost" className="mr-1" onClick={() => abrirEdicion(g)}>
-                      <Pencil className="h-3 w-3 mr-1" />Editar
-                    </Button>
-                  )}
-                  {g.estado === "pendiente" && (
-                    <Dialog open={pagoOpen === g.id} onOpenChange={(o) => { setPagoOpen(o ? g.id : null); if (o) setPago({ ...pago, monto: saldoNeto(g) }); }}>
-                      <DialogTrigger asChild>
-                        <Button size="sm" variant="outline"><DollarSign className="h-3 w-3 mr-1" />Pagar</Button>
-                      </DialogTrigger>
-                      <DialogContent>
-                        <DialogHeader><DialogTitle>Registrar pago</DialogTitle></DialogHeader>
-                        <div className="space-y-3">
-                          <div className="text-sm text-muted-foreground">Saldo neto a pagar al proveedor: {fmtMoney(saldoNeto(g))}{(Number(g.itbis_retenido) + Number(g.isr_retenido)) > 0 && " (sin las retenciones, que se pagan a la DGII)"}</div>
-                          <div><Label>Fecha</Label><Input type="date" value={pago.fecha} onChange={(e) => setPago({ ...pago, fecha: e.target.value })} /></div>
-                          <div><Label>Monto</Label><Input type="number" step="0.01" value={pago.monto} onChange={(e) => setPago({ ...pago, monto: parseFloat(e.target.value) || 0 })} /></div>
-                          <div><Label>Cuenta de pago</Label>
-                            <Select value={pago.cuenta_pago_id} onValueChange={(v) => setPago({ ...pago, cuenta_pago_id: v })}>
-                              <SelectTrigger><SelectValue placeholder="Seleccione" /></SelectTrigger>
-                              <SelectContent>
-                                {(cuentasPago ?? []).map((c: any) => (
-                                  <SelectItem key={c.id} value={c.id}>{c.codigo} - {c.nombre}</SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
+                <tr key={g.id} className="border-t border-border">
+                  <td className="p-3">{fmtDate(g.fecha)}</td>
+                  <td className="p-3">{prov?.razon_social}</td>
+                  <td className="p-3 font-mono text-xs">{g.ncf}</td>
+                  <td className="p-3">{g.concepto}</td>
+                  <td className="p-3 text-xs">
+                    {ctaGasto?.codigo} {ctaGasto?.nombre}
+                  </td>
+                  <td className="p-3 text-right">{fmtMoney(g.total)}</td>
+                  <td className="p-3 text-right">{fmtMoney(g.monto_pagado)}</td>
+                  <td className="p-3 text-center">
+                    <Badge
+                      variant={
+                        g.estado === "pagado"
+                          ? "default"
+                          : g.estado === "anulado"
+                            ? "destructive"
+                            : "secondary"
+                      }
+                    >
+                      {g.estado}
+                    </Badge>
+                  </td>
+                  <td className="p-3 text-center">
+                    {g.estado !== "anulado" && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="mr-1"
+                        onClick={() => abrirEdicion(g)}
+                      >
+                        <Pencil className="h-3 w-3 mr-1" />
+                        Editar
+                      </Button>
+                    )}
+                    {g.estado === "pendiente" && (
+                      <Dialog
+                        open={pagoOpen === g.id}
+                        onOpenChange={(o) => {
+                          setPagoOpen(o ? g.id : null);
+                          if (o) setPago({ ...pago, monto: saldoNeto(g) });
+                        }}
+                      >
+                        <DialogTrigger asChild>
+                          <Button size="sm" variant="outline">
+                            <DollarSign className="h-3 w-3 mr-1" />
+                            Pagar
+                          </Button>
+                        </DialogTrigger>
+                        <DialogContent>
+                          <DialogHeader>
+                            <DialogTitle>Registrar pago</DialogTitle>
+                          </DialogHeader>
+                          <div className="space-y-3">
+                            <div className="text-sm text-muted-foreground">
+                              Saldo neto a pagar al proveedor: {fmtMoney(saldoNeto(g))}
+                              {Number(g.itbis_retenido) + Number(g.isr_retenido) > 0 &&
+                                " (sin las retenciones, que se pagan a la DGII)"}
+                            </div>
+                            <div>
+                              <Label>Fecha</Label>
+                              <Input
+                                type="date"
+                                value={pago.fecha}
+                                onChange={(e) => setPago({ ...pago, fecha: e.target.value })}
+                              />
+                            </div>
+                            <div>
+                              <Label>Monto</Label>
+                              <Input
+                                type="number"
+                                step="0.01"
+                                value={pago.monto}
+                                onChange={(e) =>
+                                  setPago({ ...pago, monto: parseFloat(e.target.value) || 0 })
+                                }
+                              />
+                            </div>
+                            <div>
+                              <Label>Cuenta de pago</Label>
+                              <Select
+                                value={pago.cuenta_pago_id}
+                                onValueChange={(v) => setPago({ ...pago, cuenta_pago_id: v })}
+                              >
+                                <SelectTrigger>
+                                  <SelectValue placeholder="Seleccione" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {(cuentasPago ?? []).map((c: any) => (
+                                    <SelectItem key={c.id} value={c.id}>
+                                      {c.codigo} - {c.nombre}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            </div>
+                            <div>
+                              <Label>Método</Label>
+                              <Input
+                                value={pago.metodo}
+                                onChange={(e) => setPago({ ...pago, metodo: e.target.value })}
+                              />
+                            </div>
+                            <Button onClick={() => registrarPago(g.id)} className="w-full">
+                              Registrar pago
+                            </Button>
                           </div>
-                          <div><Label>Método</Label><Input value={pago.metodo} onChange={(e) => setPago({ ...pago, metodo: e.target.value })} /></div>
-                          <Button onClick={() => registrarPago(g.id)} className="w-full">Registrar pago</Button>
-                        </div>
-                      </DialogContent>
-                    </Dialog>
-                  )}
-                </td>
-              </tr>
+                        </DialogContent>
+                      </Dialog>
+                    )}
+                  </td>
+                </tr>
               );
             })}
             {filtered.length === 0 && (
-              <tr><td colSpan={9} className="p-6 text-center text-muted-foreground">Sin gastos registrados</td></tr>
+              <tr>
+                <td colSpan={9} className="p-6 text-center text-muted-foreground">
+                  Sin gastos registrados
+                </td>
+              </tr>
             )}
           </tbody>
         </table>

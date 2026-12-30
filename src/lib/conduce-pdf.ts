@@ -18,7 +18,8 @@ export async function generateConducePdf(args: {
   const { conduce: con, lineas, empresa: t } = args;
   const c: any = con.clientes ?? {};
   const datos: Array<{ label: string; value: string }> = [];
-  if (con.direccion_entrega) datos.push({ label: "Dirección de entrega", value: con.direccion_entrega });
+  if (con.direccion_entrega)
+    datos.push({ label: "Dirección de entrega", value: con.direccion_entrega });
   if (con.transportista) datos.push({ label: "Transportista", value: con.transportista });
   if (con.vehiculo) datos.push({ label: "Vehículo / placa", value: con.vehiculo });
   if (con.facturas?.ncf) datos.push({ label: "Factura relacionada", value: con.facturas.ncf });

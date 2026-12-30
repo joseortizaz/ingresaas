@@ -11,7 +11,11 @@ export const TOLERANCIA_SEGUNDOS = 5 * 60;
 
 export class FirmaWebhookError extends Error {
   constructor(
-    public readonly codigo: "sin_cabeceras" | "marca_de_tiempo" | "firma_invalida" | "secreto_invalido",
+    public readonly codigo:
+      | "sin_cabeceras"
+      | "marca_de_tiempo"
+      | "firma_invalida"
+      | "secreto_invalido",
     mensaje: string,
   ) {
     super(mensaje);
@@ -41,7 +45,10 @@ function igualesEnTiempoConstante(a: string, b: string): boolean {
 }
 
 export function claveDelSecreto(secreto: string): Uint8Array<ArrayBuffer> {
-  const limpio = secreto.trim().replace(/^v1,/, "").replace(/^whsec_/, "");
+  const limpio = secreto
+    .trim()
+    .replace(/^v1,/, "")
+    .replace(/^whsec_/, "");
   if (!limpio) throw new FirmaWebhookError("secreto_invalido", "Secreto de webhook vacío");
   try {
     return base64ABytes(limpio);
@@ -50,7 +57,12 @@ export function claveDelSecreto(secreto: string): Uint8Array<ArrayBuffer> {
   }
 }
 
-export async function firmar(secreto: string, id: string, timestamp: string, cuerpo: string): Promise<string> {
+export async function firmar(
+  secreto: string,
+  id: string,
+  timestamp: string,
+  cuerpo: string,
+): Promise<string> {
   const clave = await crypto.subtle.importKey(
     "raw",
     claveDelSecreto(secreto),
@@ -58,7 +70,11 @@ export async function firmar(secreto: string, id: string, timestamp: string, cue
     false,
     ["sign"],
   );
-  const firma = await crypto.subtle.sign("HMAC", clave, new TextEncoder().encode(`${id}.${timestamp}.${cuerpo}`));
+  const firma = await crypto.subtle.sign(
+    "HMAC",
+    clave,
+    new TextEncoder().encode(`${id}.${timestamp}.${cuerpo}`),
+  );
   return bytesABase64(firma);
 }
 
@@ -75,7 +91,8 @@ export async function verificarWebhook(
   const id = cabeceras.get("webhook-id") ?? cabeceras.get("svix-id");
   const ts = cabeceras.get("webhook-timestamp") ?? cabeceras.get("svix-timestamp");
   const firmas = cabeceras.get("webhook-signature") ?? cabeceras.get("svix-signature");
-  if (!id || !ts || !firmas) throw new FirmaWebhookError("sin_cabeceras", "Faltan cabeceras de firma");
+  if (!id || !ts || !firmas)
+    throw new FirmaWebhookError("sin_cabeceras", "Faltan cabeceras de firma");
 
   const t = Number(ts);
   if (!Number.isFinite(t) || Math.abs(ahora - t) > TOLERANCIA_SEGUNDOS) {

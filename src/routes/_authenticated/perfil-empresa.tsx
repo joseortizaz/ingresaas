@@ -10,14 +10,28 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Trash2, Upload, KeyRound, Building2, Users, UserPlus, ShieldOff } from "lucide-react";
 import { TwoFactorCard } from "@/components/TwoFactorCard";
 import { CambiarPasswordCard } from "@/components/CambiarPasswordCard";
-import { addMember, updateMemberRole, removeMember, resetMemberPassword, resetMemberMfa } from "@/lib/team.functions";
+import {
+  addMember,
+  updateMemberRole,
+  removeMember,
+  resetMemberPassword,
+  resetMemberMfa,
+} from "@/lib/team.functions";
 
-export const Route = createFileRoute("/_authenticated/perfil-empresa")({ component: PerfilEmpresa });
+export const Route = createFileRoute("/_authenticated/perfil-empresa")({
+  component: PerfilEmpresa,
+});
 
 type Role = "administrador" | "contador" | "agente_facturacion";
 
@@ -27,16 +41,34 @@ function PerfilEmpresa() {
 
   return (
     <div>
-      <PageHeader title="Perfil de la Empresa" description="Configura tu empresa, equipo y seguridad" />
+      <PageHeader
+        title="Perfil de la Empresa"
+        description="Configura tu empresa, equipo y seguridad"
+      />
       <Tabs defaultValue="empresa">
         <TabsList>
-          <TabsTrigger value="empresa"><Building2 className="h-4 w-4 mr-2" />Empresa</TabsTrigger>
-          <TabsTrigger value="equipo"><Users className="h-4 w-4 mr-2" />Equipo</TabsTrigger>
-          <TabsTrigger value="seguridad"><KeyRound className="h-4 w-4 mr-2" />Seguridad</TabsTrigger>
+          <TabsTrigger value="empresa">
+            <Building2 className="h-4 w-4 mr-2" />
+            Empresa
+          </TabsTrigger>
+          <TabsTrigger value="equipo">
+            <Users className="h-4 w-4 mr-2" />
+            Equipo
+          </TabsTrigger>
+          <TabsTrigger value="seguridad">
+            <KeyRound className="h-4 w-4 mr-2" />
+            Seguridad
+          </TabsTrigger>
         </TabsList>
-        <TabsContent value="empresa"><EmpresaTab canEdit={isAdmin} /></TabsContent>
-        <TabsContent value="equipo"><EquipoTab canEdit={isAdmin} /></TabsContent>
-        <TabsContent value="seguridad"><SeguridadTab /></TabsContent>
+        <TabsContent value="empresa">
+          <EmpresaTab canEdit={isAdmin} />
+        </TabsContent>
+        <TabsContent value="equipo">
+          <EquipoTab canEdit={isAdmin} />
+        </TabsContent>
+        <TabsContent value="seguridad">
+          <SeguridadTab />
+        </TabsContent>
       </Tabs>
     </div>
   );
@@ -52,7 +84,11 @@ function EmpresaTab({ canEdit }: { canEdit: boolean }) {
     queryKey: ["tenant", auth.tenantId],
     enabled: !!auth.tenantId,
     queryFn: async () => {
-      const { data, error } = await supabase.from("tenants").select("*").eq("id", auth.tenantId!).maybeSingle();
+      const { data, error } = await supabase
+        .from("tenants")
+        .select("*")
+        .eq("id", auth.tenantId!)
+        .maybeSingle();
       if (error) throw error;
       return data;
     },
@@ -79,11 +115,19 @@ function EmpresaTab({ canEdit }: { canEdit: boolean }) {
     if (!auth.tenantId) return;
     const ext = file.name.split(".").pop() ?? "png";
     const path = `${auth.tenantId}/${kind}.${ext}`;
-    const { error } = await supabase.storage.from("tenant-assets").upload(path, file, { upsert: true, contentType: file.type });
-    if (error) { toast.error(error.message); return; }
+    const { error } = await supabase.storage
+      .from("tenant-assets")
+      .upload(path, file, { upsert: true, contentType: file.type });
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     const update = kind === "logo" ? { logo_url: path } : { firma_url: path };
     const { error: upErr } = await supabase.from("tenants").update(update).eq("id", auth.tenantId);
-    if (upErr) { toast.error(upErr.message); return; }
+    if (upErr) {
+      toast.error(upErr.message);
+      return;
+    }
     toast.success(`${kind === "logo" ? "Logo" : "Firma"} actualizada`);
     qc.invalidateQueries({ queryKey: ["tenant"] });
   };
@@ -107,9 +151,15 @@ function EmpresaTab({ canEdit }: { canEdit: boolean }) {
       telefono: String(form.get("telefono") ?? "").trim() || null,
       direccion: String(form.get("direccion") ?? "").trim() || null,
     };
-    if (!payload.razon_social) { toast.error("Razón social requerida"); return; }
+    if (!payload.razon_social) {
+      toast.error("Razón social requerida");
+      return;
+    }
     const { error } = await supabase.from("tenants").update(payload).eq("id", auth.tenantId);
-    if (error) { toast.error(error.message); return; }
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     toast.success("Datos guardados");
     qc.invalidateQueries({ queryKey: ["tenant"] });
   };
@@ -123,16 +173,43 @@ function EmpresaTab({ canEdit }: { canEdit: boolean }) {
         <h3 className="font-semibold mb-4">Información fiscal</h3>
         <form
           className="grid gap-3 md:grid-cols-2"
-          onSubmit={(e) => { e.preventDefault(); saveInfo(new FormData(e.currentTarget)); }}
+          onSubmit={(e) => {
+            e.preventDefault();
+            saveInfo(new FormData(e.currentTarget));
+          }}
         >
-          <Field name="razon_social" label="Razón social *" defaultValue={tenant.razon_social ?? ""} disabled={!canEdit} />
-          <Field name="nombre_comercial" label="Nombre comercial" defaultValue={tenant.nombre_comercial ?? ""} disabled={!canEdit} />
+          <Field
+            name="razon_social"
+            label="Razón social *"
+            defaultValue={tenant.razon_social ?? ""}
+            disabled={!canEdit}
+          />
+          <Field
+            name="nombre_comercial"
+            label="Nombre comercial"
+            defaultValue={tenant.nombre_comercial ?? ""}
+            disabled={!canEdit}
+          />
           <Field name="rnc" label="RNC" defaultValue={tenant.rnc ?? ""} disabled={!canEdit} />
-          <Field name="telefono" label="Teléfono" defaultValue={tenant.telefono ?? ""} disabled={!canEdit} />
+          <Field
+            name="telefono"
+            label="Teléfono"
+            defaultValue={tenant.telefono ?? ""}
+            disabled={!canEdit}
+          />
           <div className="md:col-span-2">
-            <Field name="direccion" label="Dirección" defaultValue={tenant.direccion ?? ""} disabled={!canEdit} />
+            <Field
+              name="direccion"
+              label="Dirección"
+              defaultValue={tenant.direccion ?? ""}
+              disabled={!canEdit}
+            />
           </div>
-          {canEdit && <div className="md:col-span-2"><Button type="submit">Guardar</Button></div>}
+          {canEdit && (
+            <div className="md:col-span-2">
+              <Button type="submit">Guardar</Button>
+            </div>
+          )}
         </form>
       </Card>
 
@@ -145,8 +222,13 @@ function EmpresaTab({ canEdit }: { canEdit: boolean }) {
           onPick={() => logoRef.current?.click()}
           onRemove={() => removeAsset("logo")}
         />
-        <input ref={logoRef} type="file" accept="image/*" className="hidden"
-          onChange={(e) => e.target.files?.[0] && uploadAsset(e.target.files[0], "logo")} />
+        <input
+          ref={logoRef}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={(e) => e.target.files?.[0] && uploadAsset(e.target.files[0], "logo")}
+        />
         <div className="h-4" />
         <AssetSlot
           label="Firma para facturas"
@@ -155,23 +237,56 @@ function EmpresaTab({ canEdit }: { canEdit: boolean }) {
           onPick={() => firmaRef.current?.click()}
           onRemove={() => removeAsset("firma")}
         />
-        <input ref={firmaRef} type="file" accept="image/*" className="hidden"
-          onChange={(e) => e.target.files?.[0] && uploadAsset(e.target.files[0], "firma")} />
+        <input
+          ref={firmaRef}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={(e) => e.target.files?.[0] && uploadAsset(e.target.files[0], "firma")}
+        />
       </Card>
     </div>
   );
 }
 
-function Field({ name, label, defaultValue, disabled }: { name: string; label: string; defaultValue?: string; disabled?: boolean }) {
+function Field({
+  name,
+  label,
+  defaultValue,
+  disabled,
+}: {
+  name: string;
+  label: string;
+  defaultValue?: string;
+  disabled?: boolean;
+}) {
   return (
     <div>
       <Label htmlFor={name}>{label}</Label>
-      <Input id={name} name={name} defaultValue={defaultValue} disabled={disabled} className="mt-1" />
+      <Input
+        id={name}
+        name={name}
+        defaultValue={defaultValue}
+        disabled={disabled}
+        className="mt-1"
+      />
     </div>
   );
 }
 
-function AssetSlot({ label, url, canEdit, onPick, onRemove }: { label: string; url: string | null; canEdit: boolean; onPick: () => void; onRemove: () => void }) {
+function AssetSlot({
+  label,
+  url,
+  canEdit,
+  onPick,
+  onRemove,
+}: {
+  label: string;
+  url: string | null;
+  canEdit: boolean;
+  onPick: () => void;
+  onRemove: () => void;
+}) {
   return (
     <div>
       <Label>{label}</Label>
@@ -179,16 +294,20 @@ function AssetSlot({ label, url, canEdit, onPick, onRemove }: { label: string; u
         {url ? (
           <img src={url} alt={label} className="h-16 w-16 object-contain bg-background rounded" />
         ) : (
-          <div className="h-16 w-16 flex items-center justify-center bg-background rounded text-xs text-muted-foreground">Sin imagen</div>
+          <div className="h-16 w-16 flex items-center justify-center bg-background rounded text-xs text-muted-foreground">
+            Sin imagen
+          </div>
         )}
         {canEdit && (
           <div className="flex flex-col gap-1">
             <Button type="button" size="sm" variant="outline" onClick={onPick}>
-              <Upload className="h-3 w-3 mr-1" />{url ? "Reemplazar" : "Subir"}
+              <Upload className="h-3 w-3 mr-1" />
+              {url ? "Reemplazar" : "Subir"}
             </Button>
             {url && (
               <Button type="button" size="sm" variant="ghost" onClick={onRemove}>
-                <Trash2 className="h-3 w-3 mr-1" />Eliminar
+                <Trash2 className="h-3 w-3 mr-1" />
+                Eliminar
               </Button>
             )}
           </div>
@@ -217,18 +336,24 @@ function EquipoTab({ canEdit }: { canEdit: boolean }) {
   const [nombre, setNombre] = useState("");
   const [role, setRole] = useState<Role>("agente_facturacion");
   const [password, setPassword] = useState(() => generarPasswordProvisional());
-  const [credenciales, setCredenciales] = useState<{ email: string; password: string } | null>(null);
+  const [credenciales, setCredenciales] = useState<{ email: string; password: string } | null>(
+    null,
+  );
 
   const { data: miembros, isLoading } = useQuery({
     queryKey: ["equipo", auth.tenantId],
     enabled: !!auth.tenantId,
     queryFn: async () => {
       const { data: profiles } = await supabase
-        .from("profiles").select("id, nombre, email").eq("tenant_id", auth.tenantId!);
+        .from("profiles")
+        .select("id, nombre, email")
+        .eq("tenant_id", auth.tenantId!);
       const ids = (profiles ?? []).map((p) => p.id);
       if (ids.length === 0) return [];
       const { data: roles } = await supabase
-        .from("user_roles").select("user_id, role").in("user_id", ids);
+        .from("user_roles")
+        .select("user_id, role")
+        .in("user_id", ids);
       return (profiles ?? []).map((p) => ({
         ...p,
         roles: (roles ?? []).filter((r) => r.user_id === p.id).map((r) => r.role as Role),
@@ -241,7 +366,9 @@ function EquipoTab({ canEdit }: { canEdit: boolean }) {
     onSuccess: () => {
       toast.success("Miembro creado. Comparte la contraseña provisional.");
       setCredenciales({ email, password });
-      setEmail(""); setNombre(""); setRole("agente_facturacion");
+      setEmail("");
+      setNombre("");
+      setRole("agente_facturacion");
       setPassword(generarPasswordProvisional());
       qc.invalidateQueries({ queryKey: ["equipo"] });
     },
@@ -250,13 +377,19 @@ function EquipoTab({ canEdit }: { canEdit: boolean }) {
 
   const changeRole = useMutation({
     mutationFn: (v: { userId: string; role: Role }) => updateFn({ data: v }),
-    onSuccess: () => { toast.success("Rol actualizado"); qc.invalidateQueries({ queryKey: ["equipo"] }); },
+    onSuccess: () => {
+      toast.success("Rol actualizado");
+      qc.invalidateQueries({ queryKey: ["equipo"] });
+    },
     onError: (e: Error) => toast.error(e.message),
   });
 
   const drop = useMutation({
     mutationFn: (userId: string) => removeFn({ data: { userId } }),
-    onSuccess: () => { toast.success("Acceso revocado"); qc.invalidateQueries({ queryKey: ["equipo"] }); },
+    onSuccess: () => {
+      toast.success("Acceso revocado");
+      qc.invalidateQueries({ queryKey: ["equipo"] });
+    },
     onError: (e: Error) => toast.error(e.message),
   });
 
@@ -273,7 +406,11 @@ function EquipoTab({ canEdit }: { canEdit: boolean }) {
   const resetMfa = useMutation({
     mutationFn: (userId: string) => resetMfaFn({ data: { userId } }),
     onSuccess: (r) =>
-      toast.success(r.removed > 0 ? "Verificación en dos pasos quitada. El miembro puede volver a activarla." : "Ese miembro no tenía verificación en dos pasos."),
+      toast.success(
+        r.removed > 0
+          ? "Verificación en dos pasos quitada. El miembro puede volver a activarla."
+          : "Ese miembro no tenía verificación en dos pasos.",
+      ),
     onError: (e: Error) => toast.error(e.message),
   });
 
@@ -281,14 +418,50 @@ function EquipoTab({ canEdit }: { canEdit: boolean }) {
     <div className="grid gap-4 mt-4 lg:grid-cols-3">
       {canEdit && (
         <Card className="p-5 lg:col-span-1">
-          <h3 className="font-semibold mb-4 flex items-center gap-2"><UserPlus className="h-4 w-4" />Agregar miembro</h3>
-          <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); if (!email || !nombre) { toast.error("Completa los campos"); return; } if (password.length < 8) { toast.error("La contraseña debe tener al menos 8 caracteres"); return; } add.mutate(); }}>
-            <div><Label>Nombre</Label><Input value={nombre} onChange={(e) => setNombre(e.target.value)} className="mt-1" required /></div>
-            <div><Label>Correo</Label><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1" required /></div>
+          <h3 className="font-semibold mb-4 flex items-center gap-2">
+            <UserPlus className="h-4 w-4" />
+            Agregar miembro
+          </h3>
+          <form
+            className="space-y-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!email || !nombre) {
+                toast.error("Completa los campos");
+                return;
+              }
+              if (password.length < 8) {
+                toast.error("La contraseña debe tener al menos 8 caracteres");
+                return;
+              }
+              add.mutate();
+            }}
+          >
+            <div>
+              <Label>Nombre</Label>
+              <Input
+                value={nombre}
+                onChange={(e) => setNombre(e.target.value)}
+                className="mt-1"
+                required
+              />
+            </div>
+            <div>
+              <Label>Correo</Label>
+              <Input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="mt-1"
+                required
+              />
+            </div>
             <div>
               <Label>Rol</Label>
               <Select value={role} onValueChange={(v) => setRole(v as Role)}>
-                <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="mt-1">
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="contador">Contador</SelectItem>
                   <SelectItem value="agente_facturacion">Agente de Facturación</SelectItem>
@@ -300,7 +473,11 @@ function EquipoTab({ canEdit }: { canEdit: boolean }) {
               <Label>Contraseña provisional</Label>
               <div className="flex gap-2 mt-1">
                 <Input value={password} onChange={(e) => setPassword(e.target.value)} required />
-                <Button type="button" variant="outline" onClick={() => setPassword(generarPasswordProvisional())}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setPassword(generarPasswordProvisional())}
+                >
                   Generar
                 </Button>
               </div>
@@ -316,20 +493,31 @@ function EquipoTab({ canEdit }: { canEdit: boolean }) {
             <div className="mt-4 rounded-md border border-border bg-muted/40 p-3 text-sm">
               <div className="font-medium mb-1">Credenciales provisionales</div>
               <div className="text-muted-foreground break-all">Usuario: {credenciales.email}</div>
-              <div className="text-muted-foreground break-all">Contraseña: {credenciales.password}</div>
+              <div className="text-muted-foreground break-all">
+                Contraseña: {credenciales.password}
+              </div>
               <div className="flex gap-2 mt-2">
                 <Button
                   type="button"
                   size="sm"
                   variant="outline"
                   onClick={() => {
-                    navigator.clipboard.writeText(`Usuario: ${credenciales.email}\nContraseña: ${credenciales.password}`);
+                    navigator.clipboard.writeText(
+                      `Usuario: ${credenciales.email}\nContraseña: ${credenciales.password}`,
+                    );
                     toast.success("Copiado");
                   }}
                 >
                   Copiar
                 </Button>
-                <Button type="button" size="sm" variant="ghost" onClick={() => setCredenciales(null)}>Ocultar</Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setCredenciales(null)}
+                >
+                  Ocultar
+                </Button>
               </div>
             </div>
           )}
@@ -338,21 +526,34 @@ function EquipoTab({ canEdit }: { canEdit: boolean }) {
 
       <Card className={`p-5 ${canEdit ? "lg:col-span-2" : "lg:col-span-3"}`}>
         <h3 className="font-semibold mb-4">Miembros del equipo</h3>
-        {isLoading ? <div className="text-muted-foreground">Cargando…</div> : (
+        {isLoading ? (
+          <div className="text-muted-foreground">Cargando…</div>
+        ) : (
           <div className="space-y-2">
             {(miembros ?? []).map((m) => {
               const primary = (m.roles[0] ?? "agente_facturacion") as Role;
               const isSelf = m.id === auth.user?.id;
               return (
-                <div key={m.id} className="flex flex-wrap items-center justify-between gap-3 py-3 border-b border-border last:border-0">
+                <div
+                  key={m.id}
+                  className="flex flex-wrap items-center justify-between gap-3 py-3 border-b border-border last:border-0"
+                >
                   <div className="min-w-0">
-                    <div className="font-medium truncate">{m.nombre}{isSelf && <span className="text-xs text-muted-foreground ml-2">(tú)</span>}</div>
+                    <div className="font-medium truncate">
+                      {m.nombre}
+                      {isSelf && <span className="text-xs text-muted-foreground ml-2">(tú)</span>}
+                    </div>
                     <div className="text-xs text-muted-foreground truncate">{m.email}</div>
                   </div>
                   <div className="flex items-center gap-2">
                     {canEdit && !isSelf ? (
-                      <Select value={primary} onValueChange={(v) => changeRole.mutate({ userId: m.id, role: v as Role })}>
-                        <SelectTrigger className="w-48"><SelectValue /></SelectTrigger>
+                      <Select
+                        value={primary}
+                        onValueChange={(v) => changeRole.mutate({ userId: m.id, role: v as Role })}
+                      >
+                        <SelectTrigger className="w-48">
+                          <SelectValue />
+                        </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="contador">Contador</SelectItem>
                           <SelectItem value="agente_facturacion">Agente de Facturación</SelectItem>
@@ -360,7 +561,9 @@ function EquipoTab({ canEdit }: { canEdit: boolean }) {
                         </SelectContent>
                       </Select>
                     ) : (
-                      <span className="text-sm text-muted-foreground capitalize">{primary.replace("_", " ")}</span>
+                      <span className="text-sm text-muted-foreground capitalize">
+                        {primary.replace("_", " ")}
+                      </span>
                     )}
                     {canEdit && !isSelf && (
                       <>
@@ -370,8 +573,17 @@ function EquipoTab({ canEdit }: { canEdit: boolean }) {
                           title="Restablecer contraseña provisional"
                           disabled={reset.isPending}
                           onClick={() => {
-                            if (!confirm("¿Generar una nueva contraseña provisional para este miembro?")) return;
-                            reset.mutate({ userId: m.id, email: m.email ?? "", password: generarPasswordProvisional() });
+                            if (
+                              !confirm(
+                                "¿Generar una nueva contraseña provisional para este miembro?",
+                              )
+                            )
+                              return;
+                            reset.mutate({
+                              userId: m.id,
+                              email: m.email ?? "",
+                              password: generarPasswordProvisional(),
+                            });
                           }}
                         >
                           <KeyRound className="h-4 w-4" />
@@ -382,13 +594,24 @@ function EquipoTab({ canEdit }: { canEdit: boolean }) {
                           title="Quitar verificación en dos pasos (si perdió su teléfono)"
                           disabled={resetMfa.isPending}
                           onClick={() => {
-                            if (!confirm("¿Quitar la verificación en dos pasos de este miembro? Podrá volver a activarla desde su perfil.")) return;
+                            if (
+                              !confirm(
+                                "¿Quitar la verificación en dos pasos de este miembro? Podrá volver a activarla desde su perfil.",
+                              )
+                            )
+                              return;
                             resetMfa.mutate(m.id);
                           }}
                         >
                           <ShieldOff className="h-4 w-4" />
                         </Button>
-                        <Button size="sm" variant="ghost" onClick={() => { if (confirm("¿Revocar acceso?")) drop.mutate(m.id); }}>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => {
+                            if (confirm("¿Revocar acceso?")) drop.mutate(m.id);
+                          }}
+                        >
                           <Trash2 className="h-4 w-4" />
                         </Button>
                       </>
@@ -397,7 +620,9 @@ function EquipoTab({ canEdit }: { canEdit: boolean }) {
                 </div>
               );
             })}
-            {(miembros ?? []).length === 0 && <div className="text-sm text-muted-foreground">Sin miembros.</div>}
+            {(miembros ?? []).length === 0 && (
+              <div className="text-sm text-muted-foreground">Sin miembros.</div>
+            )}
           </div>
         )}
       </Card>

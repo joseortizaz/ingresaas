@@ -6,3 +6,14 @@ pnpm-lock.yaml
 package-lock.json
 bun.lock
 routeTree.gen.ts
+
+# C5b: documentación y material archivado fuera del formateo (Prettier rellena las tablas
+# largas de Markdown con espacios y reescribiría todo el historial de docs/migration).
+*.md
+docs/
+archivo/
+infra/
+supabase/
+e2e/package-lock.json
+.output/
+.wrangler/

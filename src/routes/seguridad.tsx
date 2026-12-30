@@ -55,10 +55,7 @@ function Seguridad() {
           <Link to="/" className="flex items-center gap-2">
             <img src={logo} alt="IngreSaaS" className="h-8 w-auto" />
           </Link>
-          <Link
-            to="/"
-            className="text-sm text-slate-600 hover:text-brand-navy transition"
-          >
+          <Link to="/" className="text-sm text-slate-600 hover:text-brand-navy transition">
             Volver al inicio
           </Link>
         </div>
@@ -73,10 +70,9 @@ function Seguridad() {
             Cómo cuidamos tus datos contables
           </h1>
           <p className="mt-4 text-slate-600 max-w-2xl">
-            Esta página la mantiene el equipo de IngreSaaS para responder
-            las preguntas más comunes sobre seguridad, privacidad y manejo de
-            datos de la plataforma. Describe controles habilitados hoy y no
-            constituye una certificación independiente.
+            Esta página la mantiene el equipo de IngreSaaS para responder las preguntas más comunes
+            sobre seguridad, privacidad y manejo de datos de la plataforma. Describe controles
+            habilitados hoy y no constituye una certificación independiente.
           </p>
         </div>
 
@@ -84,11 +80,9 @@ function Seguridad() {
           <Section icon={Building2} title="Responsable del tratamiento">
             <p>
               IngreSaaS es una marca comercial propiedad de{" "}
-              <strong>Narnia Tech Solution, SRL</strong>, RNC{" "}
-              <strong>1-33-74485-6</strong>, sociedad constituida en la
-              República Dominicana. Narnia Tech es la responsable de la
-              plataforma y del tratamiento de los datos que en ella se
-              gestionan.
+              <strong>Narnia Tech Solution, SRL</strong>, RNC <strong>1-33-74485-6</strong>,
+              sociedad constituida en la República Dominicana. Narnia Tech es la responsable de la
+              plataforma y del tratamiento de los datos que en ella se gestionan.
             </p>
             <p>
               Más información sobre el grupo en{" "}
@@ -106,87 +100,78 @@ function Seguridad() {
 
           <Section icon={UserCheck} title="Acceso y autenticación">
             <p>
-              El acceso a la aplicación requiere iniciar sesión con correo y
-              contraseña, o con un proveedor externo cuando esté habilitado.
+              El acceso a la aplicación requiere iniciar sesión con correo y contraseña, o con un
+              proveedor externo cuando esté habilitado.
             </p>
             <p>
-              Cada empresa (tenant) está aislada: los usuarios solo pueden ver y
-              modificar la información de la empresa a la que pertenecen. Los
-              permisos dentro de la empresa se gestionan con roles
-              (administrador, contador y agente de facturación).
+              Cada empresa (tenant) está aislada: los usuarios solo pueden ver y modificar la
+              información de la empresa a la que pertenecen. Los permisos dentro de la empresa se
+              gestionan con roles (administrador, contador y agente de facturación).
             </p>
           </Section>
 
           <Section icon={Database} title="Datos y alojamiento">
             <p>
-              Los datos de clientes, facturas, productos y registros contables
-              se almacenan en una base de datos administrada en la nube,
-              protegida con reglas de acceso a nivel de fila para que cada
-              petición se evalúe contra el usuario autenticado y su empresa.
+              Los datos de clientes, facturas, productos y registros contables se almacenan en una
+              base de datos administrada en la nube, protegida con reglas de acceso a nivel de fila
+              para que cada petición se evalúe contra el usuario autenticado y su empresa.
             </p>
-            <p>
-              La aplicación se publica en Cloudflare Workers y se sirve
-              siempre sobre HTTPS.
-            </p>
+            <p>La aplicación se publica en Cloudflare Workers y se sirve siempre sobre HTTPS.</p>
           </Section>
 
           <Section icon={Lock} title="Datos sensibles y secretos">
             <p>
-              Las credenciales de terceros (proveedores de correo, claves de
-              servicio) se gestionan como secretos del servidor y no se exponen
-              al navegador.
+              Las credenciales de terceros (proveedores de correo, claves de servicio) se gestionan
+              como secretos del servidor y no se exponen al navegador.
             </p>
             <p>
-              Las contraseñas nunca se almacenan en texto plano: el proveedor
-              de autenticación las guarda con hashes resistentes.
+              Las contraseñas nunca se almacenan en texto plano: el proveedor de autenticación las
+              guarda con hashes resistentes.
             </p>
           </Section>
 
           <Section icon={FileText} title="Retención y eliminación">
             <p>
-              Mientras tu cuenta esté activa, conservamos los documentos
-              contables que registras (facturas, NCF, asientos, nómina, etc.)
-              para que cumplas con tus obligaciones tributarias en República
-              Dominicana.
+              Mientras tu cuenta esté activa, conservamos los documentos contables que registras
+              (facturas, NCF, asientos, nómina, etc.) para que cumplas con tus obligaciones
+              tributarias en República Dominicana.
             </p>
             <p>
-              Si deseas eliminar o exportar la información de tu empresa,
-              escríbenos al contacto que aparece abajo y coordinaremos el
-              proceso.
+              Si deseas eliminar o exportar la información de tu empresa, escríbenos al contacto que
+              aparece abajo y coordinaremos el proceso.
             </p>
           </Section>
 
           <Section icon={Mail} title="Comunicaciones por correo">
             <p>
-              Enviamos correos transaccionales (recuperación de contraseña,
-              recibos, notificaciones de cobro) desde un dominio propio. Todo
-              correo incluye opción para gestionar suscripciones cuando aplica.
+              Enviamos correos transaccionales (recuperación de contraseña, recibos, notificaciones
+              de cobro) desde un dominio propio. Todo correo incluye opción para gestionar
+              suscripciones cuando aplica.
             </p>
           </Section>
 
           <Section icon={Shield} title="Reporte de vulnerabilidades">
             <p>
-              Si encuentras un problema de seguridad o privacidad, por favor
-              escríbenos a{" "}
+              Si encuentras un problema de seguridad o privacidad, por favor escríbenos a{" "}
               <a
                 href="mailto:info@ingresaas.net"
                 className="text-brand-blue underline decoration-brand-blue/40 hover:decoration-brand-blue"
               >
                 info@ingresaas.net
               </a>{" "}
-              con los detalles. Daremos seguimiento y te confirmaremos la
-              recepción.
+              con los detalles. Daremos seguimiento y te confirmaremos la recepción.
             </p>
           </Section>
         </div>
 
         <p className="mt-12 text-xs text-slate-500">
-          Esta página describe prácticas vigentes de IngreSaaS y puede
-          actualizarse a medida que evolucione el producto. No constituye un
-          acuerdo de procesamiento de datos (DPA) ni una certificación de
-          cumplimiento.
-          {" "}Consulta también nuestros{" "}
-          <Link to="/terminos" className="text-brand-blue underline decoration-brand-blue/40 hover:decoration-brand-blue">
+          Esta página describe prácticas vigentes de IngreSaaS y puede actualizarse a medida que
+          evolucione el producto. No constituye un acuerdo de procesamiento de datos (DPA) ni una
+          certificación de cumplimiento. Consulta también nuestros{" "}
+          <Link
+            to="/terminos"
+            className="text-brand-blue underline decoration-brand-blue/40 hover:decoration-brand-blue"
+          >
             términos y condiciones
           </Link>
           .

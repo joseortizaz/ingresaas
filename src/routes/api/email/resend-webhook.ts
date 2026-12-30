@@ -22,7 +22,8 @@ export const Route = createFileRoute("/api/email/resend-webhook")({
         try {
           await verificarWebhook(request.headers, cuerpo, secreto);
         } catch (e) {
-          if (e instanceof FirmaWebhookError) return Response.json({ error: "Invalid signature" }, { status: 401 });
+          if (e instanceof FirmaWebhookError)
+            return Response.json({ error: "Invalid signature" }, { status: 401 });
           throw e;
         }
 

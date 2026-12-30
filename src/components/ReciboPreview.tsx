@@ -36,13 +36,19 @@ export function ReciboPreview({ d }: { d: ReciboPreviewData }) {
         <div className="flex flex-col sm:flex-row sm:justify-between gap-6">
           <div className="flex-1 min-w-0">
             {d.companyLogoUrl ? (
-              <img src={d.companyLogoUrl} alt={d.companyName} className="max-h-24 max-w-[180px] object-contain" />
+              <img
+                src={d.companyLogoUrl}
+                alt={d.companyName}
+                className="max-h-24 max-w-[180px] object-contain"
+              />
             ) : (
               <div className="text-xl font-semibold text-neutral-800">{d.companyName}</div>
             )}
           </div>
           <div className="text-left sm:text-right">
-            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-neutral-900">RECIBO</h1>
+            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-neutral-900">
+              RECIBO
+            </h1>
             <div className="mt-2 text-sm font-semibold text-neutral-800">N°: {d.receiptNumber}</div>
             <div className="mt-1 text-sm text-neutral-500">Fecha Emisión: {d.fechaEmision}</div>
           </div>
@@ -76,7 +82,9 @@ export function ReciboPreview({ d }: { d: ReciboPreviewData }) {
             <div className="text-xs font-semibold tracking-widest text-neutral-500 pb-2 border-b border-neutral-200">
               ESTADO
             </div>
-            <div className="mt-3 text-lg font-bold uppercase tracking-wide text-neutral-900">{d.estado}</div>
+            <div className="mt-3 text-lg font-bold uppercase tracking-wide text-neutral-900">
+              {d.estado}
+            </div>
           </div>
         </div>
 
@@ -96,7 +104,8 @@ export function ReciboPreview({ d }: { d: ReciboPreviewData }) {
                 <td className="py-3 pr-2 text-neutral-800">Abono a factura</td>
                 <td className="py-3 px-2 text-neutral-800 font-mono">{d.invoiceNcf}</td>
                 <td className="py-3 px-2 text-neutral-800">
-                  {d.metodoPago}{d.bancoNombre ? ` — ${d.bancoNombre}` : ""}
+                  {d.metodoPago}
+                  {d.bancoNombre ? ` — ${d.bancoNombre}` : ""}
                 </td>
                 <td className="py-3 pl-2 text-right text-neutral-800 whitespace-nowrap">
                   {fmtMoney(d.montoPagado)}

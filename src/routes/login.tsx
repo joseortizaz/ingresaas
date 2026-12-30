@@ -78,7 +78,10 @@ function LoginPage() {
   const verifyMfa = async () => {
     if (!mfaFactorId || mfaCode.length !== 6) return;
     setLoading(true);
-    const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: mfaFactorId, code: mfaCode });
+    const { error } = await supabase.auth.mfa.challengeAndVerify({
+      factorId: mfaFactorId,
+      code: mfaCode,
+    });
     setLoading(false);
     if (error) {
       setMfaCode("");
@@ -111,23 +114,38 @@ function LoginPage() {
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
         <Card className="w-full max-w-md p-8">
           <div className="flex items-center gap-2 mb-6">
-            <Link to="/" aria-label="Ir al inicio" className="inline-flex"><img src={logo} alt="IngreSaaS" className="h-9 w-auto" /></Link>
+            <Link to="/" aria-label="Ir al inicio" className="inline-flex">
+              <img src={logo} alt="IngreSaaS" className="h-9 w-auto" />
+            </Link>
           </div>
           <h1 className="text-2xl font-semibold mb-1">Verificación en dos pasos</h1>
           <p className="text-sm text-muted-foreground mb-6">
             Escribe el código de 6 dígitos de tu app de autenticación.
           </p>
           <div className="flex justify-center mb-6">
-            <InputOTP maxLength={6} value={mfaCode} onChange={setMfaCode} onComplete={verifyMfa} disabled={loading} autoFocus>
+            <InputOTP
+              maxLength={6}
+              value={mfaCode}
+              onChange={setMfaCode}
+              onComplete={verifyMfa}
+              disabled={loading}
+              autoFocus
+            >
               <InputOTPGroup>
-                {[0, 1, 2, 3, 4, 5].map((i) => <InputOTPSlot key={i} index={i} />)}
+                {[0, 1, 2, 3, 4, 5].map((i) => (
+                  <InputOTPSlot key={i} index={i} />
+                ))}
               </InputOTPGroup>
             </InputOTP>
           </div>
           <Button className="w-full" onClick={verifyMfa} disabled={loading || mfaCode.length !== 6}>
             {loading ? "Verificando…" : "Verificar"}
           </Button>
-          <button type="button" onClick={cancelMfa} className="mt-4 w-full text-sm text-muted-foreground hover:text-foreground">
+          <button
+            type="button"
+            onClick={cancelMfa}
+            className="mt-4 w-full text-sm text-muted-foreground hover:text-foreground"
+          >
             Cancelar e iniciar sesión con otra cuenta
           </button>
         </Card>
@@ -140,15 +158,25 @@ function LoginPage() {
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
         <Card className="w-full max-w-md p-8">
           <div className="flex items-center gap-2 mb-6">
-            <Link to="/" aria-label="Ir al inicio" className="inline-flex"><img src={logo} alt="IngreSaaS" className="h-9 w-auto" /></Link>
+            <Link to="/" aria-label="Ir al inicio" className="inline-flex">
+              <img src={logo} alt="IngreSaaS" className="h-9 w-auto" />
+            </Link>
           </div>
           <h1 className="text-2xl font-semibold mb-1">Recuperar contraseña</h1>
           {resetSent ? (
             <>
               <p className="text-sm text-muted-foreground mb-6">
-                Te enviamos un correo con un enlace para restablecer tu contraseña. Revisa tu bandeja de entrada y spam.
+                Te enviamos un correo con un enlace para restablecer tu contraseña. Revisa tu
+                bandeja de entrada y spam.
               </p>
-              <Button variant="outline" className="w-full" onClick={() => { setForgot(false); setResetSent(false); }}>
+              <Button
+                variant="outline"
+                className="w-full"
+                onClick={() => {
+                  setForgot(false);
+                  setResetSent(false);
+                }}
+              >
                 Volver al inicio de sesión
               </Button>
             </>
@@ -160,14 +188,24 @@ function LoginPage() {
               <form onSubmit={submitForgot} className="space-y-4">
                 <div>
                   <Label htmlFor="forgot-email">Email</Label>
-                  <Input id="forgot-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+                  <Input
+                    id="forgot-email"
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
                 </div>
                 <Button type="submit" className="w-full" disabled={loading}>
                   {loading ? "Enviando…" : "Enviar enlace"}
                 </Button>
               </form>
               <p className="text-sm text-center mt-4 text-muted-foreground">
-                <button type="button" className="text-primary font-medium" onClick={() => setForgot(false)}>
+                <button
+                  type="button"
+                  className="text-primary font-medium"
+                  onClick={() => setForgot(false)}
+                >
                   Volver al inicio de sesión
                 </button>
               </p>
@@ -182,14 +220,22 @@ function LoginPage() {
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
       <Card className="w-full max-w-md p-8">
         <div className="flex items-center gap-2 mb-6">
-          <Link to="/" aria-label="Ir al inicio" className="inline-flex"><img src={logo} alt="IngreSaaS" className="h-9 w-auto" /></Link>
+          <Link to="/" aria-label="Ir al inicio" className="inline-flex">
+            <img src={logo} alt="IngreSaaS" className="h-9 w-auto" />
+          </Link>
         </div>
         <h1 className="text-2xl font-semibold mb-1">Iniciar sesión</h1>
         <p className="text-sm text-muted-foreground mb-6">Accede a tu empresa</p>
         <form onSubmit={submit} className="space-y-4">
           <div>
             <Label htmlFor="email">Email</Label>
-            <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+            <Input
+              id="email"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
           </div>
           <div>
             <div className="flex items-center justify-between">
@@ -222,12 +268,19 @@ function LoginPage() {
             </div>
           </div>
           <Turnstile onVerify={setCaptchaToken} onExpire={() => setCaptchaToken(undefined)} />
-          <Button type="submit" className="w-full" disabled={loading || (captchaRequired && !captchaToken)}>
+          <Button
+            type="submit"
+            className="w-full"
+            disabled={loading || (captchaRequired && !captchaToken)}
+          >
             {loading ? "Entrando…" : "Entrar"}
           </Button>
         </form>
         <p className="text-sm text-center mt-4 text-muted-foreground">
-          ¿Nueva empresa? <Link to="/signup" className="text-primary font-medium">Crear cuenta</Link>
+          ¿Nueva empresa?{" "}
+          <Link to="/signup" className="text-primary font-medium">
+            Crear cuenta
+          </Link>
         </p>
       </Card>
     </div>

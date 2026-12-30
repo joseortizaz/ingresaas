@@ -29,18 +29,33 @@ export function supresionDeEventoResend(evento: any): Supresion[] | null {
   const para: string[] = Array.isArray(d.to) ? d.to : d.to ? [d.to] : [];
   const tags = d.tags;
   const messageId =
-    (Array.isArray(tags) ? tags.find((t: any) => t?.name === "message_id")?.value : tags?.message_id) ?? null;
-  const metadata = { proveedor: "resend", evento: tipo, email_id: d.email_id ?? null, bounce: d.bounce ?? null };
-  return para.filter(Boolean).map((email) => ({ email: email.toLowerCase(), reason, message_id: messageId, metadata }));
+    (Array.isArray(tags)
+      ? tags.find((t: any) => t?.name === "message_id")?.value
+      : tags?.message_id) ?? null;
+  const metadata = {
+    proveedor: "resend",
+    evento: tipo,
+    email_id: d.email_id ?? null,
+    bounce: d.bounce ?? null,
+  };
+  return para
+    .filter(Boolean)
+    .map((email) => ({ email: email.toLowerCase(), reason, message_id: messageId, metadata }));
 }
 
-const ESTADO: Record<MotivoSupresion, "bounced" | "complained"> = { bounce: "bounced", complaint: "complained" };
+const ESTADO: Record<MotivoSupresion, "bounced" | "complained"> = {
+  bounce: "bounced",
+  complaint: "complained",
+};
 const MENSAJE: Record<MotivoSupresion, string> = {
   bounce: "Permanent bounce — email address is invalid or rejected",
   complaint: "Spam complaint — recipient marked email as spam",
 };
 
-export async function registrarSupresion(supabase: SupabaseClient<any, any>, s: Supresion): Promise<void> {
+export async function registrarSupresion(
+  supabase: SupabaseClient<any, any>,
+  s: Supresion,
+): Promise<void> {
   const { error } = await supabase
     .from("suppressed_emails")
     .upsert({ email: s.email, reason: s.reason, metadata: s.metadata }, { onConflict: "email" });
@@ -53,5 +68,6 @@ export async function registrarSupresion(supabase: SupabaseClient<any, any>, s: 
     error_message: MENSAJE[s.reason],
     metadata: s.metadata,
   });
-  if (logError) console.warn("[supresión] No se pudo escribir email_send_log", { code: logError.code });
+  if (logError)
+    console.warn("[supresión] No se pudo escribir email_send_log", { code: logError.code });
 }

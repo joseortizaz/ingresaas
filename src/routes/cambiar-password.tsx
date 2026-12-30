@@ -50,7 +50,8 @@ function CambiarPasswordPage() {
     try {
       await cambiarPasswordObligatoria({ data: { password: pwd } });
       // Cambiar la contraseña desde el servidor cierra las sesiones abiertas: se vuelve a entrar con la nueva.
-      if (auth.user?.email) await supabase.auth.signInWithPassword({ email: auth.user.email, password: pwd });
+      if (auth.user?.email)
+        await supabase.auth.signInWithPassword({ email: auth.user.email, password: pwd });
     } catch (err: any) {
       setLoading(false);
       return toast.error(err?.message ?? "No se pudo cambiar la contraseña");
@@ -71,11 +72,25 @@ function CambiarPasswordPage() {
         <form onSubmit={submit} className="space-y-4">
           <div>
             <Label htmlFor="pwd">Nueva contraseña</Label>
-            <Input id="pwd" type="password" value={pwd} onChange={(e) => setPwd(e.target.value)} required className="mt-1" />
+            <Input
+              id="pwd"
+              type="password"
+              value={pwd}
+              onChange={(e) => setPwd(e.target.value)}
+              required
+              className="mt-1"
+            />
           </div>
           <div>
             <Label htmlFor="pwd2">Confirmar contraseña</Label>
-            <Input id="pwd2" type="password" value={pwd2} onChange={(e) => setPwd2(e.target.value)} required className="mt-1" />
+            <Input
+              id="pwd2"
+              type="password"
+              value={pwd2}
+              onChange={(e) => setPwd2(e.target.value)}
+              required
+              className="mt-1"
+            />
           </div>
           <Button type="submit" className="w-full" disabled={loading}>
             {loading ? "Guardando…" : "Guardar contraseña"}

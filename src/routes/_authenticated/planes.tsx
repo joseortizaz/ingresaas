@@ -22,16 +22,25 @@ function PlanesPage() {
   const qc = useQueryClient();
   const [seleccion, setSeleccion] = useState<PlanCodigo | null>(null);
   const [nomina, setNomina] = useState<Record<PlanCodigo, boolean>>({
-    emprendedor: false, mipyme: false, corporativo: false,
+    emprendedor: false,
+    mipyme: false,
+    corporativo: false,
   });
   const [saving, setSaving] = useState(false);
 
   const { data: actual } = useQuery({
     queryKey: ["suscripcion-actual", auth.tenantId],
     enabled: !!auth.tenantId,
-    queryFn: async () => (await supabase.from("suscripciones")
-      .select("*").eq("tenant_id", auth.tenantId!)
-      .order("created_at", { ascending: false }).limit(1).maybeSingle()).data,
+    queryFn: async () =>
+      (
+        await supabase
+          .from("suscripciones")
+          .select("*")
+          .eq("tenant_id", auth.tenantId!)
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle()
+      ).data,
   });
 
   const pendiente = (actual as any)?.estado === "pendiente";
@@ -68,7 +77,10 @@ function PlanesPage() {
         <Card className="p-4 mb-6 border-amber-500/40 bg-amber-500/5">
           <div className="text-sm">
             Tienes una solicitud <strong>pendiente de activación</strong>.{" "}
-            <button className="text-primary font-medium underline" onClick={() => navigate({ to: "/suscripcion" })}>
+            <button
+              className="text-primary font-medium underline"
+              onClick={() => navigate({ to: "/suscripcion" })}
+            >
               Ver instrucciones de pago
             </button>
           </div>
@@ -87,7 +99,10 @@ function PlanesPage() {
               onClick={() => setSeleccion(p.codigo)}
             >
               {p.destacado && (
-                <Badge className="absolute -top-3 left-6 gap-1"><Sparkles className="h-3 w-3" />Recomendado</Badge>
+                <Badge className="absolute -top-3 left-6 gap-1">
+                  <Sparkles className="h-3 w-3" />
+                  Recomendado
+                </Badge>
               )}
               <div className="mb-4">
                 <h3 className="text-xl font-bold">{p.nombre}</h3>
@@ -119,7 +134,9 @@ function PlanesPage() {
                   <Label htmlFor={`nom-${p.codigo}`} className="font-medium cursor-pointer">
                     Añadir módulo Nómina
                   </Label>
-                  <div className="text-xs text-muted-foreground">+{fmtMoney(p.precioNomina)} /mes</div>
+                  <div className="text-xs text-muted-foreground">
+                    +{fmtMoney(p.precioNomina)} /mes
+                  </div>
                 </div>
                 <Switch
                   id={`nom-${p.codigo}`}
@@ -132,7 +149,10 @@ function PlanesPage() {
                 className="w-full"
                 variant={p.destacado ? "default" : "outline"}
                 disabled={saving || pendiente || !auth.hasRole("administrador")}
-                onClick={(e) => { e.stopPropagation(); solicitar(p.codigo); }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  solicitar(p.codigo);
+                }}
               >
                 {saving ? "Procesando…" : pendiente ? "Solicitud pendiente" : "Solicitar este plan"}
               </Button>

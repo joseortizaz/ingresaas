@@ -7,7 +7,13 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Plus, Pencil, FileDown, Search, Ban, Lock, Eye, Mail } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { fmtMoney, fmtDate, condicionFacturaTexto } from "@/lib/format";
 import { generateFacturaPdf } from "@/lib/factura-pdf";
@@ -32,11 +38,18 @@ function Facturas() {
   const [sending, setSending] = useState(false);
   const { data } = useQuery({
     queryKey: ["facturas"],
-    queryFn: async () => (await supabase.from("facturas").select("*, clientes(razon_social, documento, email)").order("created_at", { ascending: false })).data ?? [],
+    queryFn: async () =>
+      (
+        await supabase
+          .from("facturas")
+          .select("*, clientes(razon_social, documento, email)")
+          .order("created_at", { ascending: false })
+      ).data ?? [],
   });
   const { data: lineasAll } = useQuery({
     queryKey: ["factura-lineas-all"],
-    queryFn: async () => (await supabase.from("factura_lineas").select("factura_id, descripcion")).data ?? [],
+    queryFn: async () =>
+      (await supabase.from("factura_lineas").select("factura_id, descripcion")).data ?? [],
   });
 
   const lineasPorFactura = useMemo(() => {
@@ -61,7 +74,9 @@ function Facturas() {
   const descargarPdf = async (facturaId: string) => {
     try {
       const datos = await datosFacturaPdf(supabase as any, facturaId, {
-        logoUrl: async (ruta) => (await supabase.storage.from("tenant-assets").createSignedUrl(ruta, 3600)).data?.signedUrl ?? null,
+        logoUrl: async (ruta) =>
+          (await supabase.storage.from("tenant-assets").createSignedUrl(ruta, 3600)).data
+            ?.signedUrl ?? null,
       });
       if (!datos) return toast.error("Factura no encontrada");
       const doc = await generateFacturaPdf(datos);
@@ -82,7 +97,11 @@ function Facturas() {
     if (!emailTo.trim()) return toast.error("Indica un correo de destino");
     setSending(true);
     try {
-      await sendTransactionalEmail({ templateName: "factura", recipientEmail: emailTo.trim(), documentoId: emailFactura.id });
+      await sendTransactionalEmail({
+        templateName: "factura",
+        recipientEmail: emailTo.trim(),
+        documentoId: emailFactura.id,
+      });
       toast.success("Factura enviada por correo");
       setEmailOpen(false);
     } catch (e: any) {
@@ -93,14 +112,20 @@ function Facturas() {
   };
 
   const abrirMotivo = (id: string, acc: "anular" | "cerrar") => {
-    setTargetId(id); setAccion(acc); setMotivo(""); setMotivoOpen(true);
+    setTargetId(id);
+    setAccion(acc);
+    setMotivo("");
+    setMotivoOpen(true);
   };
   const confirmarMotivo = async () => {
     if (!targetId || !accion) return;
     if (motivo.trim().length < 3) return toast.error("Motivo requerido (mínimo 3 caracteres)");
     setSaving(true);
     const fn = accion === "anular" ? "anular_factura" : "cerrar_factura";
-    const { error } = await supabase.rpc(fn as any, { _factura_id: targetId, _motivo: motivo.trim() });
+    const { error } = await supabase.rpc(fn as any, {
+      _factura_id: targetId,
+      _motivo: motivo.trim(),
+    });
     setSaving(false);
     if (error) return toast.error(error.message);
     toast.success(accion === "anular" ? "Factura anulada" : "Factura cerrada");
@@ -110,19 +135,40 @@ function Facturas() {
 
   return (
     <div>
-      <PageHeader title="Facturas" action={<Link to="/facturas/nueva" search={{ id: undefined }}><Button><Plus className="h-4 w-4 mr-2" />Nueva factura</Button></Link>} />
+      <PageHeader
+        title="Facturas"
+        action={
+          <Link to="/facturas/nueva" search={{ id: undefined }}>
+            <Button>
+              <Plus className="h-4 w-4 mr-2" />
+              Nueva factura
+            </Button>
+          </Link>
+        }
+      />
       <div className="relative mb-3 max-w-md">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-        <Input placeholder="Buscar por cliente, NCF o producto…"
-          value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9" />
+        <Input
+          placeholder="Buscar por cliente, NCF o producto…"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="pl-9"
+        />
       </div>
       <Card className="p-0 overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-secondary"><tr>
-            <th className="text-left p-3">NCF</th><th className="text-left p-3">Fecha</th><th className="text-left p-3">Cliente</th>
-            <th className="text-right p-3">Subtotal</th><th className="text-right p-3">ITBIS</th><th className="text-right p-3">Total</th>
-            <th className="text-left p-3">Estado</th><th className="text-right p-3"></th>
-          </tr></thead>
+          <thead className="bg-secondary">
+            <tr>
+              <th className="text-left p-3">NCF</th>
+              <th className="text-left p-3">Fecha</th>
+              <th className="text-left p-3">Cliente</th>
+              <th className="text-right p-3">Subtotal</th>
+              <th className="text-right p-3">ITBIS</th>
+              <th className="text-right p-3">Total</th>
+              <th className="text-left p-3">Estado</th>
+              <th className="text-right p-3"></th>
+            </tr>
+          </thead>
           <tbody>
             {filtered.map((f: any) => (
               <tr key={f.id} className="border-t border-border">
@@ -133,42 +179,80 @@ function Facturas() {
                 <td className="p-3 text-right">{fmtMoney(f.itbis)}</td>
                 <td className="p-3 text-right font-semibold">{fmtMoney(f.total)}</td>
                 <td className="p-3">
-                  <span className={
-                    f.estado === "pagada" ? "text-green-600" :
-                    f.estado === "anulada" ? "text-red-600" :
-                    f.estado === "cerrada" ? "text-muted-foreground" : "text-amber-600"
-                  }>{f.estado}</span>
-                  {f.motivo_estado && <div className="text-xs text-muted-foreground italic mt-0.5">{f.motivo_estado}</div>}
+                  <span
+                    className={
+                      f.estado === "pagada"
+                        ? "text-green-600"
+                        : f.estado === "anulada"
+                          ? "text-red-600"
+                          : f.estado === "cerrada"
+                            ? "text-muted-foreground"
+                            : "text-amber-600"
+                    }
+                  >
+                    {f.estado}
+                  </span>
+                  {f.motivo_estado && (
+                    <div className="text-xs text-muted-foreground italic mt-0.5">
+                      {f.motivo_estado}
+                    </div>
+                  )}
                 </td>
                 <td className="p-3 text-right whitespace-nowrap">
                   <Link to="/facturas/$id" params={{ id: f.id }}>
-                    <Button size="sm" variant="ghost"><Eye className="h-3 w-3 mr-1" />Ver</Button>
+                    <Button size="sm" variant="ghost">
+                      <Eye className="h-3 w-3 mr-1" />
+                      Ver
+                    </Button>
                   </Link>
                   <Button size="sm" variant="ghost" onClick={() => descargarPdf(f.id)}>
-                    <FileDown className="h-3 w-3 mr-1" />PDF
+                    <FileDown className="h-3 w-3 mr-1" />
+                    PDF
                   </Button>
                   <Button size="sm" variant="ghost" onClick={() => abrirEnviarEmail(f)}>
-                    <Mail className="h-3 w-3 mr-1" />Email
+                    <Mail className="h-3 w-3 mr-1" />
+                    Email
                   </Button>
                   {f.estado !== "anulada" && f.estado !== "cerrada" && (
                     <>
                       <Link to="/facturas/nueva" search={{ id: f.id }}>
-                        <Button size="sm" variant="ghost"><Pencil className="h-3 w-3 mr-1" />Editar</Button>
+                        <Button size="sm" variant="ghost">
+                          <Pencil className="h-3 w-3 mr-1" />
+                          Editar
+                        </Button>
                       </Link>
                       {f.estado !== "pagada" && (
-                        <Button size="sm" variant="ghost" className="text-muted-foreground" onClick={() => abrirMotivo(f.id, "cerrar")}>
-                          <Lock className="h-3 w-3 mr-1" />Cerrar
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="text-muted-foreground"
+                          onClick={() => abrirMotivo(f.id, "cerrar")}
+                        >
+                          <Lock className="h-3 w-3 mr-1" />
+                          Cerrar
                         </Button>
                       )}
-                      <Button size="sm" variant="ghost" className="text-red-600 hover:text-red-700" onClick={() => abrirMotivo(f.id, "anular")}>
-                        <Ban className="h-3 w-3 mr-1" />Anular
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="text-red-600 hover:text-red-700"
+                        onClick={() => abrirMotivo(f.id, "anular")}
+                      >
+                        <Ban className="h-3 w-3 mr-1" />
+                        Anular
                       </Button>
                     </>
                   )}
                 </td>
               </tr>
             ))}
-            {filtered.length === 0 && <tr><td colSpan={8} className="p-6 text-center text-muted-foreground">Sin facturas</td></tr>}
+            {filtered.length === 0 && (
+              <tr>
+                <td colSpan={8} className="p-6 text-center text-muted-foreground">
+                  Sin facturas
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
       </Card>
@@ -176,7 +260,9 @@ function Facturas() {
       <Dialog open={motivoOpen} onOpenChange={setMotivoOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{accion === "anular" ? "Anular factura" : "Cerrar factura sin completar el pago"}</DialogTitle>
+            <DialogTitle>
+              {accion === "anular" ? "Anular factura" : "Cerrar factura sin completar el pago"}
+            </DialogTitle>
           </DialogHeader>
           <div className="space-y-2">
             <p className="text-sm text-muted-foreground">
@@ -184,12 +270,22 @@ function Facturas() {
                 ? "Indica el motivo de anulación. Esta acción revierte el asiento contable y restaura el inventario. Quedará registrada en auditoría."
                 : "Indica el motivo del cierre. La factura quedará marcada como cerrada con saldo pendiente y se registrará en auditoría."}
             </p>
-            <Textarea value={motivo} onChange={(e) => setMotivo(e.target.value)} rows={4} placeholder="Motivo…" />
+            <Textarea
+              value={motivo}
+              onChange={(e) => setMotivo(e.target.value)}
+              rows={4}
+              placeholder="Motivo…"
+            />
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setMotivoOpen(false)}>Cancelar</Button>
-            <Button onClick={confirmarMotivo} disabled={saving}
-              className={accion === "anular" ? "bg-red-600 hover:bg-red-700 text-white" : ""}>
+            <Button variant="ghost" onClick={() => setMotivoOpen(false)}>
+              Cancelar
+            </Button>
+            <Button
+              onClick={confirmarMotivo}
+              disabled={saving}
+              className={accion === "anular" ? "bg-red-600 hover:bg-red-700 text-white" : ""}
+            >
               {saving ? "Procesando…" : accion === "anular" ? "Anular" : "Cerrar"}
             </Button>
           </DialogFooter>
@@ -199,11 +295,14 @@ function Facturas() {
       <Dialog open={emailOpen} onOpenChange={setEmailOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Enviar factura por correo {emailFactura?.ncf ? `— ${emailFactura.ncf}` : ""}</DialogTitle>
+            <DialogTitle>
+              Enviar factura por correo {emailFactura?.ncf ? `— ${emailFactura.ncf}` : ""}
+            </DialogTitle>
           </DialogHeader>
           <div className="space-y-3">
             <p className="text-sm text-muted-foreground">
-              Se enviará la factura al cliente {emailFactura?.clientes?.razon_social ?? ""}. Puedes editar el correo si lo necesitas.
+              Se enviará la factura al cliente {emailFactura?.clientes?.razon_social ?? ""}. Puedes
+              editar el correo si lo necesitas.
             </p>
             <div>
               <Label>Correo del cliente</Label>
@@ -216,9 +315,12 @@ function Facturas() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setEmailOpen(false)}>Cancelar</Button>
+            <Button variant="ghost" onClick={() => setEmailOpen(false)}>
+              Cancelar
+            </Button>
             <Button onClick={enviarEmail} disabled={sending}>
-              <Mail className="h-4 w-4 mr-2" />{sending ? "Enviando…" : "Enviar"}
+              <Mail className="h-4 w-4 mr-2" />
+              {sending ? "Enviando…" : "Enviar"}
             </Button>
           </DialogFooter>
         </DialogContent>

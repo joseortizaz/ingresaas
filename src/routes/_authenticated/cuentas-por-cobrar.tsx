@@ -6,11 +6,19 @@ import { PageHeader } from "@/components/PageHeader";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Search } from "lucide-react";
 import { fmtMoney, fmtDate } from "@/lib/format";
 
-export const Route = createFileRoute("/_authenticated/cuentas-por-cobrar")({ component: CuentasPorCobrar });
+export const Route = createFileRoute("/_authenticated/cuentas-por-cobrar")({
+  component: CuentasPorCobrar,
+});
 
 type EstadoCobro = "al_dia" | "en_mora" | "saldado" | "anulado";
 
@@ -31,7 +39,10 @@ type CuentaRow = {
   estado_cobro: EstadoCobro;
 };
 
-const ESTADO_LABEL: Record<EstadoCobro, { label: string; variant: "default" | "secondary" | "destructive" | "outline" }> = {
+const ESTADO_LABEL: Record<
+  EstadoCobro,
+  { label: string; variant: "default" | "secondary" | "destructive" | "outline" }
+> = {
   al_dia: { label: "Al día", variant: "secondary" },
   en_mora: { label: "En mora", variant: "destructive" },
   saldado: { label: "Saldado", variant: "default" },
@@ -87,7 +98,9 @@ function CuentasPorCobrar() {
         <Card className="p-4 border-destructive/40">
           <div className="text-xs text-muted-foreground">En mora</div>
           <div className="text-2xl font-bold text-destructive">{resumen.en_mora}</div>
-          <div className="text-xs text-muted-foreground mt-1">{fmtMoney(resumen.saldoEnMora)} pendiente</div>
+          <div className="text-xs text-muted-foreground mt-1">
+            {fmtMoney(resumen.saldoEnMora)} pendiente
+          </div>
         </Card>
         <Card className="p-4">
           <div className="text-xs text-muted-foreground">Saldadas</div>
@@ -111,7 +124,9 @@ function CuentasPorCobrar() {
             />
           </div>
           <Select value={estado} onValueChange={(v) => setEstado(v as typeof estado)}>
-            <SelectTrigger className="sm:w-48"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="sm:w-48">
+              <SelectValue />
+            </SelectTrigger>
             <SelectContent>
               <SelectItem value="todos">Todos los estados</SelectItem>
               <SelectItem value="al_dia">Al día</SelectItem>
@@ -138,43 +153,64 @@ function CuentasPorCobrar() {
           </thead>
           <tbody>
             {isLoading && (
-              <tr><td colSpan={7} className="p-6 text-center text-muted-foreground">Cargando…</td></tr>
+              <tr>
+                <td colSpan={7} className="p-6 text-center text-muted-foreground">
+                  Cargando…
+                </td>
+              </tr>
             )}
             {!isLoading && error && (
               <tr>
                 <td colSpan={7} className="p-6 text-center text-destructive">
-                  No se pudo cargar la información ({(error as Error).message || "error desconocido"}).
+                  No se pudo cargar la información (
+                  {(error as Error).message || "error desconocido"}).
                   <br />
-                  Si el mensaje menciona "v_cuentas_por_cobrar" o "does not exist", la migración de esta función
-                  todavía no se aplicó en la base de datos — hay que correrla desde Supabase antes de que esta
-                  página pueda mostrar datos.
+                  Si el mensaje menciona "v_cuentas_por_cobrar" o "does not exist", la migración de
+                  esta función todavía no se aplicó en la base de datos — hay que correrla desde
+                  Supabase antes de que esta página pueda mostrar datos.
                 </td>
               </tr>
             )}
             {!isLoading && !error && filtered.length === 0 && (
-              <tr><td colSpan={7} className="p-6 text-center text-muted-foreground">No hay cuentas para este filtro.</td></tr>
+              <tr>
+                <td colSpan={7} className="p-6 text-center text-muted-foreground">
+                  No hay cuentas para este filtro.
+                </td>
+              </tr>
             )}
             {filtered.map((c) => {
               const est = ESTADO_LABEL[c.estado_cobro];
               return (
-                <tr key={c.factura_id} className="border-b border-border last:border-0 hover:bg-muted/30">
+                <tr
+                  key={c.factura_id}
+                  className="border-b border-border last:border-0 hover:bg-muted/30"
+                >
                   <td className="p-3">
                     <div className="font-medium">{c.cliente_nombre}</div>
-                    {c.cliente_email && <div className="text-xs text-muted-foreground">{c.cliente_email}</div>}
+                    {c.cliente_email && (
+                      <div className="text-xs text-muted-foreground">{c.cliente_email}</div>
+                    )}
                   </td>
                   <td className="p-3">
-                    <Link to="/facturas/nueva" search={{ id: c.factura_id }} className="text-primary hover:underline">
+                    <Link
+                      to="/facturas/nueva"
+                      search={{ id: c.factura_id }}
+                      className="text-primary hover:underline"
+                    >
                       {c.ncf}
                     </Link>
                   </td>
                   <td className="p-3">{fmtDate(c.fecha)}</td>
                   <td className="p-3">{fmtMoney(c.total)}</td>
                   <td className="p-3 font-medium">{fmtMoney(c.saldo_pendiente)}</td>
-                  <td className="p-3">{c.proxima_fecha_vencimiento ? fmtDate(c.proxima_fecha_vencimiento) : "—"}</td>
+                  <td className="p-3">
+                    {c.proxima_fecha_vencimiento ? fmtDate(c.proxima_fecha_vencimiento) : "—"}
+                  </td>
                   <td className="p-3">
                     <Badge variant={est.variant}>
                       {est.label}
-                      {c.estado_cobro === "en_mora" && ` · ${c.dias_mora} día${c.dias_mora === 1 ? "" : "s"}`}
+                      {c.estado_cobro === "en_mora" &&
+                        ` · ${c.dias_mora} día${c.dias_mora === 1 ? "" : "s"}`}
                     </Badge>
                   </td>
                 </tr>

@@ -1,6 +1,10 @@
 export const fmtMoney = (n: number | string | null | undefined) => {
   const v = Number(n ?? 0);
-  return new Intl.NumberFormat("es-DO", { style: "currency", currency: "DOP", minimumFractionDigits: 2 }).format(v);
+  return new Intl.NumberFormat("es-DO", {
+    style: "currency",
+    currency: "DOP",
+    minimumFractionDigits: 2,
+  }).format(v);
 };
 
 // Zona horaria de República Dominicana (no observa horario de verano, UTC-4
@@ -34,7 +38,11 @@ export const fmtDate = (s: string | Date | null | undefined) => {
   } else {
     d = s;
   }
-  return new Intl.DateTimeFormat("es-DO", { year: "numeric", month: "short", day: "2-digit" }).format(d);
+  return new Intl.DateTimeFormat("es-DO", {
+    year: "numeric",
+    month: "short",
+    day: "2-digit",
+  }).format(d);
 };
 
 // "Hoy" en la fecha de calendario de República Dominicana, como
@@ -46,7 +54,10 @@ export const fmtDate = (s: string | Date | null | undefined) => {
 // Worker de Cloudflare, que corre en UTC).
 export const today = () =>
   new Intl.DateTimeFormat("en-CA", {
-    timeZone: RD_TIMEZONE, year: "numeric", month: "2-digit", day: "2-digit",
+    timeZone: RD_TIMEZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
   }).format(new Date());
 
 export const validarRNC = (rnc: string) => /^\d{9}$|^\d{11}$/.test(rnc.replace(/\s|-/g, ""));

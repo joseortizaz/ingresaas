@@ -3,7 +3,11 @@
 import { createClient } from "@supabase/supabase-js";
 import { createFileRoute } from "@tanstack/react-router";
 import { FirmaWebhookError, verificarWebhook } from "@/lib/email/firma-webhook.server";
-import { correosDelHook, encolarCorreoAuth, type CargaHookEnvio } from "@/lib/email/correo-auth.server";
+import {
+  correosDelHook,
+  encolarCorreoAuth,
+  type CargaHookEnvio,
+} from "@/lib/email/correo-auth.server";
 
 // Formato de error que espera Supabase Auth de un hook HTTP.
 const errorHook = (http_code: number, message: string) =>
@@ -36,7 +40,9 @@ export const Route = createFileRoute("/api/auth/email-hook")({
         try {
           correos = correosDelHook(JSON.parse(cuerpo) as CargaHookEnvio, supabaseUrl);
         } catch (e) {
-          console.error("[email-hook] Carga no válida", { error: e instanceof Error ? e.message : String(e) });
+          console.error("[email-hook] Carga no válida", {
+            error: e instanceof Error ? e.message : String(e),
+          });
           return errorHook(400, "Invalid webhook payload");
         }
 
@@ -45,7 +51,9 @@ export const Route = createFileRoute("/api/auth/email-hook")({
         try {
           for (const c of correos) await encolarCorreoAuth(supabase, c, runId);
         } catch (e) {
-          console.error("[email-hook] No se pudo encolar", { error: e instanceof Error ? e.message : String(e) });
+          console.error("[email-hook] No se pudo encolar", {
+            error: e instanceof Error ? e.message : String(e),
+          });
           return errorHook(500, "Failed to enqueue email");
         }
         return Response.json({});

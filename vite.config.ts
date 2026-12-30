@@ -13,8 +13,15 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import { nitro } from "nitro/vite";
 
 const raiz = fileURLToPath(new URL(".", import.meta.url));
-const dominios = (process.env.CF_DOMINIOS || "").split(",").map((d) => d.trim()).filter(Boolean);
-const OBLIGATORIAS = ["VITE_SUPABASE_URL", "VITE_SUPABASE_PUBLISHABLE_KEY", "VITE_SUPABASE_PROJECT_ID"];
+const dominios = (process.env.CF_DOMINIOS || "")
+  .split(",")
+  .map((d) => d.trim())
+  .filter(Boolean);
+const OBLIGATORIAS = [
+  "VITE_SUPABASE_URL",
+  "VITE_SUPABASE_PUBLISHABLE_KEY",
+  "VITE_SUPABASE_PROJECT_ID",
+];
 
 export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, raiz, "VITE_");
@@ -46,7 +53,13 @@ export default defineConfig(({ command, mode }) => {
       ],
     },
     optimizeDeps: {
-      include: ["react", "react-dom", "react-dom/client", "react/jsx-runtime", "react/jsx-dev-runtime"],
+      include: [
+        "react",
+        "react-dom",
+        "react-dom/client",
+        "react/jsx-runtime",
+        "react/jsx-dev-runtime",
+      ],
     },
     server: { host: "127.0.0.1", port: 8080 },
     plugins: [
@@ -72,7 +85,9 @@ export default defineConfig(({ command, mode }) => {
                 // viene de wrangler.jsonc.
                 wrangler: {
                   name: process.env.CF_WORKER_NAME || "ingresaas-pruebas",
-                  ...(dominios.length ? { routes: dominios.map((pattern) => ({ pattern, custom_domain: true })) } : {}),
+                  ...(dominios.length
+                    ? { routes: dominios.map((pattern) => ({ pattern, custom_domain: true })) }
+                    : {}),
                 },
               },
             }),

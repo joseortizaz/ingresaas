@@ -48,12 +48,12 @@ jobs:
           SUPABASE_PROJECT_ID: placeholder
           CF_WORKER_NAME: ingresaas-ci
 
-      # Lint informativo: hoy hay ~6 300 problemas heredados (formato de
-      # Prettier y `no-explicit-any`). Se corrigen en el slice C5; hasta
-      # entonces no bloquea para que tipos, pruebas y build sí lo hagan.
-      - name: Lint (informativo hasta C5)
+      # C5b: formato y lint bloquean. `no-explicit-any` es aviso hasta C5c.
+      - name: Formato (Prettier)
+        run: bun run format:check
+
+      - name: Lint
         run: bun run lint
-        continue-on-error: true
 
   # Pruebas de base de datos (S2): migración base desde el esquema vivo + correcciones,
   # fixtures sintéticos y comparación con las salidas esperadas de los contratos.

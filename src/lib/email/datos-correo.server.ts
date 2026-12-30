@@ -17,7 +17,10 @@ const METODOS: Record<string, string> = {
 };
 
 /** Datos de la plantilla "factura" (mismos campos que montaba antes el navegador). */
-export async function datosCorreoFactura(sb: SupabaseClient<any, any>, facturaId: string): Promise<Record<string, unknown> | null> {
+export async function datosCorreoFactura(
+  sb: SupabaseClient<any, any>,
+  facturaId: string,
+): Promise<Record<string, unknown> | null> {
   const d = await datosFacturaPdf(sb, facturaId);
   if (!d) return null;
   const total = Number(d.total ?? 0);
@@ -39,22 +42,35 @@ export async function datosCorreoFactura(sb: SupabaseClient<any, any>, facturaId
     total: fmtMoney(total),
     montoPagado: pagado > 0 ? fmtMoney(pagado) : null,
     saldoPendiente: total - pagado > 0 ? fmtMoney(total - pagado) : null,
-    lineas: (d.lineas ?? []).map((l) => ({ descripcion: l.descripcion, cantidad: Number(l.cantidad), subtotal: fmtMoney(l.subtotal) })),
+    lineas: (d.lineas ?? []).map((l) => ({
+      descripcion: l.descripcion,
+      cantidad: Number(l.cantidad),
+      subtotal: fmtMoney(l.subtotal),
+    })),
   };
 }
 
 /** Datos de la plantilla "recibo-cobro" a partir del cobro (mismos campos que montaba el navegador). */
-export async function datosCorreoRecibo(sb: SupabaseClient<any, any>, cobroId: string): Promise<Record<string, unknown> | null> {
+export async function datosCorreoRecibo(
+  sb: SupabaseClient<any, any>,
+  cobroId: string,
+): Promise<Record<string, unknown> | null> {
   const { data: c } = await sb
     .from("cobros")
-    .select("id, monto, fecha, metodo, nota, banco_id, facturas(ncf, total, monto_pagado, clientes(razon_social))")
+    .select(
+      "id, monto, fecha, metodo, nota, banco_id, facturas(ncf, total, monto_pagado, clientes(razon_social))",
+    )
     .eq("id", cobroId)
     .maybeSingle();
   if (!c) return null;
   const [{ data: tenantRows }, { data: banco }] = await Promise.all([
     sb.from("tenants").select("razon_social, rnc, direccion, telefono").limit(1),
     (c as any).banco_id
-      ? sb.from("bancos").select("nombre").eq("id", (c as any).banco_id).maybeSingle()
+      ? sb
+          .from("bancos")
+          .select("nombre")
+          .eq("id", (c as any).banco_id)
+          .maybeSingle()
       : Promise.resolve({ data: null }),
   ]);
   const t: any = (tenantRows ?? [])[0] ?? {};
@@ -75,10 +91,18 @@ export async function datosCorreoRecibo(sb: SupabaseClient<any, any>, cobroId: s
     paymentMethod: METODOS[(c as any).metodo] ?? (c as any).metodo,
     bankName: (banco as any)?.nombre ?? null,
     note: (c as any).nota || null,
-    receiptNumber: `REC-${String((c as any).id ?? "").slice(0, 8).toUpperCase()}`,
+    receiptNumber: `REC-${String((c as any).id ?? "")
+      .slice(0, 8)
+      .toUpperCase()}`,
   };
 }
 
-export async function datosCorreoDesdeApp(sb: SupabaseClient<any, any>, plantilla: PlantillaDesdeApp, documentoId: string) {
-  return plantilla === "factura" ? datosCorreoFactura(sb, documentoId) : datosCorreoRecibo(sb, documentoId);
+export async function datosCorreoDesdeApp(
+  sb: SupabaseClient<any, any>,
+  plantilla: PlantillaDesdeApp,
+  documentoId: string,
+) {
+  return plantilla === "factura"
+    ? datosCorreoFactura(sb, documentoId)
+    : datosCorreoRecibo(sb, documentoId);
 }

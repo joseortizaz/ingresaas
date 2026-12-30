@@ -97,7 +97,10 @@ export const DATOS_TRANSFERENCIA = {
   correo: "info@ingresaas.net",
 };
 
-export const ESTADO_LABEL: Record<string, { label: string; tone: "default" | "secondary" | "destructive" | "outline" }> = {
+export const ESTADO_LABEL: Record<
+  string,
+  { label: string; tone: "default" | "secondary" | "destructive" | "outline" }
+> = {
   pendiente: { label: "Pendiente de Activación", tone: "secondary" },
   activa: { label: "Activa", tone: "default" },
   vencida: { label: "Vencida", tone: "destructive" },

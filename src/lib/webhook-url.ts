@@ -7,11 +7,23 @@ export function urlWebhookPermitida(url: string, permitirRedLocal = false): bool
   const m = /^https:\/\/([^/:?#]+)/i.exec(url);
   if (!m) return false;
   const host = m[1].toLowerCase();
-  if (host === "localhost" || /\.(localhost|local|internal|lan|home\.arpa)$/.test(host) || !host.includes(".")) return false;
+  if (
+    host === "localhost" ||
+    /\.(localhost|local|internal|lan|home\.arpa)$/.test(host) ||
+    !host.includes(".")
+  )
+    return false;
   if (host.startsWith("[")) return false; // IPv6 literal
   if (/^[0-9.]+$/.test(host)) {
-    if (/^(0|10|127)\./.test(host) || /^169\.254\./.test(host) || /^192\.168\./.test(host) || /^172\.(1[6-9]|2\d|3[01])\./.test(host)
-      || /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(host) || /^(22[4-9]|2[3-5]\d)\./.test(host)) return false;
+    if (
+      /^(0|10|127)\./.test(host) ||
+      /^169\.254\./.test(host) ||
+      /^192\.168\./.test(host) ||
+      /^172\.(1[6-9]|2\d|3[01])\./.test(host) ||
+      /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(host) ||
+      /^(22[4-9]|2[3-5]\d)\./.test(host)
+    )
+      return false;
   }
   return true;
 }

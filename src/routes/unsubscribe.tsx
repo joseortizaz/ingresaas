@@ -6,15 +6,24 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/unsubscribe")({ component: Unsubscribe });
 
 function Unsubscribe() {
-  const [status, setStatus] = useState<"loading" | "valid" | "already" | "invalid" | "done" | "error">("loading");
+  const [status, setStatus] = useState<
+    "loading" | "valid" | "already" | "invalid" | "done" | "error"
+  >("loading");
   const [submitting, setSubmitting] = useState(false);
-  const token = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("token") : null;
+  const token =
+    typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("token") : null;
 
   useEffect(() => {
-    if (!token) { setStatus("invalid"); return; }
+    if (!token) {
+      setStatus("invalid");
+      return;
+    }
     fetch(`/email/unsubscribe?token=${encodeURIComponent(token)}`)
       .then(async (r) => {
-        if (r.status === 404) { setStatus("invalid"); return; }
+        if (r.status === 404) {
+          setStatus("invalid");
+          return;
+        }
         const j = await r.json();
         if (j.valid) setStatus("valid");
         else if (j.reason === "already_unsubscribed") setStatus("already");
@@ -56,10 +65,18 @@ function Unsubscribe() {
             </Button>
           </>
         )}
-        {status === "already" && <p className="text-muted-foreground">Ya estabas dado de baja. No recibirás más correos.</p>}
-        {status === "done" && <p className="text-green-600">Cancelación completada. No recibirás más correos.</p>}
+        {status === "already" && (
+          <p className="text-muted-foreground">
+            Ya estabas dado de baja. No recibirás más correos.
+          </p>
+        )}
+        {status === "done" && (
+          <p className="text-green-600">Cancelación completada. No recibirás más correos.</p>
+        )}
         {status === "invalid" && <p className="text-destructive">Enlace inválido o expirado.</p>}
-        {status === "error" && <p className="text-destructive">Ocurrió un error. Intenta de nuevo más tarde.</p>}
+        {status === "error" && (
+          <p className="text-destructive">Ocurrió un error. Intenta de nuevo más tarde.</p>
+        )}
       </Card>
     </div>
   );

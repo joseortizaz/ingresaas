@@ -11,17 +11,31 @@ function Auditoria() {
   const auth = useAuth();
   const { data } = useQuery({
     queryKey: ["logs"],
-    queryFn: async () => (await supabase.from("logs_auditoria").select("*").order("created_at", { ascending: false }).limit(200)).data ?? [],
+    queryFn: async () =>
+      (
+        await supabase
+          .from("logs_auditoria")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .limit(200)
+      ).data ?? [],
   });
-  if (!auth.hasRole("administrador")) return <div className="text-muted-foreground">Solo administrador.</div>;
+  if (!auth.hasRole("administrador"))
+    return <div className="text-muted-foreground">Solo administrador.</div>;
   return (
     <div>
       <PageHeader title="Auditoría" description="Acciones registradas en el sistema" />
       <Card className="p-0 overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-secondary"><tr>
-            <th className="text-left p-3">Fecha</th><th className="text-left p-3">Usuario</th><th className="text-left p-3">Acción</th><th className="text-left p-3">Tabla</th><th className="text-left p-3">Detalles</th>
-          </tr></thead>
+          <thead className="bg-secondary">
+            <tr>
+              <th className="text-left p-3">Fecha</th>
+              <th className="text-left p-3">Usuario</th>
+              <th className="text-left p-3">Acción</th>
+              <th className="text-left p-3">Tabla</th>
+              <th className="text-left p-3">Detalles</th>
+            </tr>
+          </thead>
           <tbody>
             {(data ?? []).map((l: any) => (
               <tr key={l.id} className="border-t border-border">

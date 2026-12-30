@@ -4,7 +4,13 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, FileDown, Printer, Ban, Lock, PackageCheck } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { fmtDate, condicionFacturaTexto } from "@/lib/format";
 import { FacturaPreview } from "@/components/FacturaPreview";
@@ -27,9 +33,19 @@ function VerFactura() {
     queryKey: ["factura-view", id],
     queryFn: async () => {
       const [{ data: f }, { data: lineas }, { data: tenantRows }] = await Promise.all([
-        supabase.from("facturas").select("*, clientes(razon_social, documento, email, telefono, direccion)").eq("id", id).maybeSingle(),
-        supabase.from("factura_lineas").select("descripcion, cantidad, precio, subtotal").eq("factura_id", id),
-        supabase.from("tenants").select("razon_social, nombre_comercial, rnc, direccion, telefono, logo_url").limit(1),
+        supabase
+          .from("facturas")
+          .select("*, clientes(razon_social, documento, email, telefono, direccion)")
+          .eq("id", id)
+          .maybeSingle(),
+        supabase
+          .from("factura_lineas")
+          .select("descripcion, cantidad, precio, subtotal")
+          .eq("factura_id", id),
+        supabase
+          .from("tenants")
+          .select("razon_social, nombre_comercial, rnc, direccion, telefono, logo_url")
+          .limit(1),
       ]);
       const tenant = (tenantRows ?? [])[0] ?? null;
       let logoUrl: string | null = null;
@@ -79,7 +95,8 @@ function VerFactura() {
     total: Number(f.total),
     // Las facturas de contado nacen "pagada" sin cobro registrado (monto_pagado 0).
     montoPagado: f.estado === "pagada" ? Number(f.total) : Number(f.monto_pagado ?? 0),
-    saldoPendiente: f.estado === "pagada" ? 0 : Math.max(Number(f.total) - Number(f.monto_pagado ?? 0), 0),
+    saldoPendiente:
+      f.estado === "pagada" ? 0 : Math.max(Number(f.total) - Number(f.monto_pagado ?? 0), 0),
   };
 
   const descargarPdf = async () => {
@@ -92,7 +109,9 @@ function VerFactura() {
   };
 
   const abrirMotivo = (acc: "anular" | "cerrar") => {
-    setAccion(acc); setMotivo(""); setMotivoOpen(true);
+    setAccion(acc);
+    setMotivo("");
+    setMotivoOpen(true);
   };
 
   const confirmarMotivo = async () => {
@@ -113,7 +132,9 @@ function VerFactura() {
   // abre su edición (para ajustar cantidades de una entrega parcial, chofer, etc.).
   const crearConduce = async () => {
     setCreandoConduce(true);
-    const { data: conduceId, error } = await (supabase as any).rpc("crear_conduce_desde_factura", { _factura_id: id });
+    const { data: conduceId, error } = await (supabase as any).rpc("crear_conduce_desde_factura", {
+      _factura_id: id,
+    });
     setCreandoConduce(false);
     if (error) return toast.error(error.message);
     toast.success("Conduce creado en borrador");
@@ -125,27 +146,47 @@ function VerFactura() {
   return (
     <div>
       <div className="flex items-center justify-between mb-4 print:hidden flex-wrap gap-2">
-        <Link to="/facturas"><Button variant="ghost" size="sm"><ArrowLeft className="h-4 w-4 mr-1" />Volver</Button></Link>
+        <Link to="/facturas">
+          <Button variant="ghost" size="sm">
+            <ArrowLeft className="h-4 w-4 mr-1" />
+            Volver
+          </Button>
+        </Link>
         <div className="flex gap-2 flex-wrap">
           <Button variant="outline" size="sm" onClick={() => window.print()}>
-            <Printer className="h-4 w-4 mr-1" />Imprimir
+            <Printer className="h-4 w-4 mr-1" />
+            Imprimir
           </Button>
           <Button size="sm" onClick={descargarPdf}>
-            <FileDown className="h-4 w-4 mr-1" />Descargar PDF
+            <FileDown className="h-4 w-4 mr-1" />
+            Descargar PDF
           </Button>
           {f.estado !== "anulada" && (
             <Button size="sm" variant="outline" onClick={crearConduce} disabled={creandoConduce}>
-              <PackageCheck className="h-4 w-4 mr-1" />{creandoConduce ? "Creando…" : "Crear conduce"}
+              <PackageCheck className="h-4 w-4 mr-1" />
+              {creandoConduce ? "Creando…" : "Crear conduce"}
             </Button>
           )}
           {puedeAnularOCerrar && f.estado !== "pagada" && (
-            <Button size="sm" variant="outline" className="text-muted-foreground" onClick={() => abrirMotivo("cerrar")}>
-              <Lock className="h-4 w-4 mr-1" />Cerrar
+            <Button
+              size="sm"
+              variant="outline"
+              className="text-muted-foreground"
+              onClick={() => abrirMotivo("cerrar")}
+            >
+              <Lock className="h-4 w-4 mr-1" />
+              Cerrar
             </Button>
           )}
           {puedeAnularOCerrar && (
-            <Button size="sm" variant="outline" className="text-red-600 hover:text-red-700" onClick={() => abrirMotivo("anular")}>
-              <Ban className="h-4 w-4 mr-1" />Anular
+            <Button
+              size="sm"
+              variant="outline"
+              className="text-red-600 hover:text-red-700"
+              onClick={() => abrirMotivo("anular")}
+            >
+              <Ban className="h-4 w-4 mr-1" />
+              Anular
             </Button>
           )}
         </div>
@@ -153,7 +194,11 @@ function VerFactura() {
       {f.motivo_estado && (
         <div className="mb-4 rounded-md border border-border bg-secondary/50 p-3 text-sm text-muted-foreground print:hidden">
           <span className="font-medium text-foreground">
-            {f.estado === "anulada" ? "Motivo de anulación: " : f.estado === "cerrada" ? "Motivo de cierre: " : "Motivo: "}
+            {f.estado === "anulada"
+              ? "Motivo de anulación: "
+              : f.estado === "cerrada"
+                ? "Motivo de cierre: "
+                : "Motivo: "}
           </span>
           {f.motivo_estado}
         </div>
@@ -163,7 +208,9 @@ function VerFactura() {
       <Dialog open={motivoOpen} onOpenChange={setMotivoOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{accion === "anular" ? "Anular factura" : "Cerrar factura sin completar el pago"}</DialogTitle>
+            <DialogTitle>
+              {accion === "anular" ? "Anular factura" : "Cerrar factura sin completar el pago"}
+            </DialogTitle>
           </DialogHeader>
           <div className="space-y-2">
             <p className="text-sm text-muted-foreground">
@@ -171,12 +218,22 @@ function VerFactura() {
                 ? "Indica el motivo de anulación. Esta acción revierte el asiento contable y restaura el inventario. Quedará registrada en auditoría."
                 : "Indica el motivo del cierre. La factura quedará marcada como cerrada con saldo pendiente y se registrará en auditoría."}
             </p>
-            <Textarea value={motivo} onChange={(e) => setMotivo(e.target.value)} rows={4} placeholder="Motivo…" />
+            <Textarea
+              value={motivo}
+              onChange={(e) => setMotivo(e.target.value)}
+              rows={4}
+              placeholder="Motivo…"
+            />
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setMotivoOpen(false)}>Cancelar</Button>
-            <Button onClick={confirmarMotivo} disabled={saving}
-              className={accion === "anular" ? "bg-red-600 hover:bg-red-700 text-white" : ""}>
+            <Button variant="ghost" onClick={() => setMotivoOpen(false)}>
+              Cancelar
+            </Button>
+            <Button
+              onClick={confirmarMotivo}
+              disabled={saving}
+              className={accion === "anular" ? "bg-red-600 hover:bg-red-700 text-white" : ""}
+            >
               {saving ? "Procesando…" : accion === "anular" ? "Anular" : "Cerrar"}
             </Button>
           </DialogFooter>

@@ -16,7 +16,8 @@ function SeguridadPage() {
       <div>
         <h1 className="text-2xl font-semibold">Seguridad</h1>
         <p className="text-sm text-muted-foreground">
-          Cambia tu contraseña y protege tu cuenta con la verificación en dos pasos (Google Authenticator, Authy o similar).
+          Cambia tu contraseña y protege tu cuenta con la verificación en dos pasos (Google
+          Authenticator, Authy o similar).
         </p>
       </div>
       <CambiarPasswordCard />

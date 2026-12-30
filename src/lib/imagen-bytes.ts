@@ -9,12 +9,15 @@ export interface ImagenPdf {
 
 function aBase64(bytes: Uint8Array): string {
   let bin = "";
-  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  for (let i = 0; i < bytes.length; i += 0x8000)
+    bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return btoa(bin);
 }
 
 /** Dimensiones de un PNG (cabecera IHDR) o de un JPEG (marcador SOF). null si no es ninguno de los dos. */
-export function dimensionesImagen(b: Uint8Array): { w: number; h: number; tipo: "png" | "jpeg" } | null {
+export function dimensionesImagen(
+  b: Uint8Array,
+): { w: number; h: number; tipo: "png" | "jpeg" } | null {
   if (b.length > 24 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) {
     const v = new DataView(b.buffer, b.byteOffset, b.byteLength);
     return { w: v.getUint32(16), h: v.getUint32(20), tipo: "png" };
@@ -22,7 +25,10 @@ export function dimensionesImagen(b: Uint8Array): { w: number; h: number; tipo: 
   if (b.length > 4 && b[0] === 0xff && b[1] === 0xd8) {
     let i = 2;
     while (i + 9 < b.length) {
-      if (b[i] !== 0xff) { i++; continue; }
+      if (b[i] !== 0xff) {
+        i++;
+        continue;
+      }
       const m = b[i + 1];
       const largo = (b[i + 2] << 8) | b[i + 3];
       // SOF0…SOF15 salvo DHT (C4), JPG (C8) y DAC (CC)

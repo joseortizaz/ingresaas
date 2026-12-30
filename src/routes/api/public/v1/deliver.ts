@@ -46,19 +46,25 @@ export const Route = createFileRoute("/api/public/v1/deliver")({
 
         const results: Array<{ id: string; status: number | null; ok: boolean }> = [];
         for (const d of (pending ?? []) as Array<{
-          id: string; endpoint_id: string; event_type: string; payload: unknown; attempt: number;
+          id: string;
+          endpoint_id: string;
+          event_type: string;
+          payload: unknown;
+          attempt: number;
           webhook_endpoints: { url: string; secret: string; active: boolean } | null;
         }>) {
           const ep = d.webhook_endpoints;
           if (!ep || !ep.active) {
-            await supabaseAdmin.from("webhook_deliveries")
+            await supabaseAdmin
+              .from("webhook_deliveries")
               .update({ delivered_at: new Date().toISOString(), last_error: "endpoint inactive" })
               .eq("id", d.id);
             continue;
           }
           // C1c (B-057): no se envía a URL no permitidas (p. ej. guardadas antes de la validación)
           if (!urlWebhookPermitida(ep.url, permitirRedLocal())) {
-            await supabaseAdmin.from("webhook_deliveries")
+            await supabaseAdmin
+              .from("webhook_deliveries")
               .update({ delivered_at: new Date().toISOString(), last_error: "URL no permitida" })
               .eq("id", d.id);
             results.push({ id: d.id, status: null, ok: false });
@@ -79,24 +85,30 @@ export const Route = createFileRoute("/api/public/v1/deliver")({
             const text = (await resp.text()).slice(0, 4000);
             const ok = resp.status >= 200 && resp.status < 300;
             const attempt = d.attempt + 1;
-            await supabaseAdmin.from("webhook_deliveries").update({
-              status_code: resp.status,
-              response_body: text,
-              attempt,
-              delivered_at: ok ? new Date().toISOString() : null,
-              next_retry_at: ok
-                ? new Date().toISOString()
-                : new Date(Date.now() + backoffSeconds(attempt) * 1000).toISOString(),
-              last_error: ok ? null : `HTTP ${resp.status}`,
-            }).eq("id", d.id);
+            await supabaseAdmin
+              .from("webhook_deliveries")
+              .update({
+                status_code: resp.status,
+                response_body: text,
+                attempt,
+                delivered_at: ok ? new Date().toISOString() : null,
+                next_retry_at: ok
+                  ? new Date().toISOString()
+                  : new Date(Date.now() + backoffSeconds(attempt) * 1000).toISOString(),
+                last_error: ok ? null : `HTTP ${resp.status}`,
+              })
+              .eq("id", d.id);
             results.push({ id: d.id, status: resp.status, ok });
           } catch (err) {
             const attempt = d.attempt + 1;
-            await supabaseAdmin.from("webhook_deliveries").update({
-              attempt,
-              next_retry_at: new Date(Date.now() + backoffSeconds(attempt) * 1000).toISOString(),
-              last_error: (err as Error).message.slice(0, 500),
-            }).eq("id", d.id);
+            await supabaseAdmin
+              .from("webhook_deliveries")
+              .update({
+                attempt,
+                next_retry_at: new Date(Date.now() + backoffSeconds(attempt) * 1000).toISOString(),
+                last_error: (err as Error).message.slice(0, 500),
+              })
+              .eq("id", d.id);
             results.push({ id: d.id, status: null, ok: false });
           }
         }

@@ -30,7 +30,11 @@ export const Route = createFileRoute("/api/internal/ecf-certificado")({
         if (ctx instanceof Response) return ctx;
         // C4b (B-007): la emisión de e-CF no está implementada; no se reciben certificados hasta que lo esté.
         if (!ECF_DISPONIBLE) {
-          return jsonError(503, "ecf_no_disponible", "La facturación electrónica todavía no está disponible");
+          return jsonError(
+            503,
+            "ecf_no_disponible",
+            "La facturación electrónica todavía no está disponible",
+          );
         }
 
         let form: FormData;
@@ -48,11 +52,24 @@ export const Route = createFileRoute("/api/internal/ecf-certificado")({
         const validoDesde = form.get("valido_desde");
         const validoHasta = form.get("valido_hasta");
 
-        if (!(file instanceof File)) return jsonError(400, "missing_file", "Falta el archivo del certificado (.p12/.pfx)");
-        if (typeof passphrase !== "string" || passphrase.length < 1) return jsonError(400, "missing_passphrase", "Falta la contraseña del certificado");
-        if (typeof titularNombre !== "string" || !titularNombre.trim()) return jsonError(400, "missing_titular", "Falta el nombre del titular del certificado");
-        if (typeof validoHasta !== "string" || !validoHasta) return jsonError(400, "missing_vigencia", "Falta la fecha de vencimiento del certificado");
-        if (file.size > MAX_CERT_SIZE_BYTES) return jsonError(400, "file_too_large", `El archivo excede el máximo esperado (${MAX_CERT_SIZE_BYTES} bytes) para un certificado .p12`);
+        if (!(file instanceof File))
+          return jsonError(400, "missing_file", "Falta el archivo del certificado (.p12/.pfx)");
+        if (typeof passphrase !== "string" || passphrase.length < 1)
+          return jsonError(400, "missing_passphrase", "Falta la contraseña del certificado");
+        if (typeof titularNombre !== "string" || !titularNombre.trim())
+          return jsonError(400, "missing_titular", "Falta el nombre del titular del certificado");
+        if (typeof validoHasta !== "string" || !validoHasta)
+          return jsonError(
+            400,
+            "missing_vigencia",
+            "Falta la fecha de vencimiento del certificado",
+          );
+        if (file.size > MAX_CERT_SIZE_BYTES)
+          return jsonError(
+            400,
+            "file_too_large",
+            `El archivo excede el máximo esperado (${MAX_CERT_SIZE_BYTES} bytes) para un certificado .p12`,
+          );
 
         const ext = file.name.toLowerCase().endsWith(".pfx") ? "pfx" : "p12";
         const storagePath = `${ctx.tenantId}/certificado.${ext}`;
@@ -61,7 +78,12 @@ export const Route = createFileRoute("/api/internal/ecf-certificado")({
         const { error: uploadError } = await supabaseAdmin.storage
           .from("certificados-digitales")
           .upload(storagePath, bytes, { upsert: true, contentType: "application/x-pkcs12" });
-        if (uploadError) return jsonError(500, "upload_error", `No se pudo guardar el certificado: ${uploadError.message}`);
+        if (uploadError)
+          return jsonError(
+            500,
+            "upload_error",
+            `No se pudo guardar el certificado: ${uploadError.message}`,
+          );
 
         const envelope = encryptSecret(passphrase);
 
@@ -81,8 +103,10 @@ export const Route = createFileRoute("/api/internal/ecf-certificado")({
           .insert({
             tenant_id: ctx.tenantId,
             titular_nombre: titularNombre.trim(),
-            titular_documento: typeof titularDocumento === "string" ? titularDocumento.trim() || null : null,
-            entidad_certificadora: typeof entidadCertificadora === "string" ? entidadCertificadora.trim() || null : null,
+            titular_documento:
+              typeof titularDocumento === "string" ? titularDocumento.trim() || null : null,
+            entidad_certificadora:
+              typeof entidadCertificadora === "string" ? entidadCertificadora.trim() || null : null,
             storage_path: storagePath,
             passphrase_cifrada: envelope.ciphertext,
             passphrase_iv: envelope.iv,

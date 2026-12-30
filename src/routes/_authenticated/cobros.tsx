@@ -9,8 +9,19 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { toast } from "sonner";
 import { fmtMoney, fmtDate, today } from "@/lib/format";
 import { useAuth } from "@/hooks/use-auth";
@@ -53,33 +64,47 @@ function Cobros() {
   const { data: pendientes } = useQuery({
     queryKey: ["facturas-pendientes"],
     queryFn: async () =>
-      (await supabase
-        .from("facturas")
-        .select("*, clientes(razon_social, email)")
-        .eq("estado", "pendiente")
-        .order("fecha")).data ?? [],
+      (
+        await supabase
+          .from("facturas")
+          .select("*, clientes(razon_social, email)")
+          .eq("estado", "pendiente")
+          .order("fecha")
+      ).data ?? [],
   });
 
   const { data: cobrosReg } = useQuery({
     queryKey: ["cobros-registrados"],
     queryFn: async () =>
-      (await (supabase as any)
-        .from("cobros")
-        .select("*, facturas(ncf, total, estado, monto_pagado, clientes(razon_social, email)), bancos(nombre)")
-        .order("fecha", { ascending: false })
-        .order("created_at", { ascending: false })
-        .limit(1000)).data ?? [],
+      (
+        await (supabase as any)
+          .from("cobros")
+          .select(
+            "*, facturas(ncf, total, estado, monto_pagado, clientes(razon_social, email)), bancos(nombre)",
+          )
+          .order("fecha", { ascending: false })
+          .order("created_at", { ascending: false })
+          .limit(1000)
+      ).data ?? [],
   });
 
   const { data: bancos } = useQuery({
     queryKey: ["bancos-activos"],
-    queryFn: async () => (await (supabase as any).from("bancos").select("id, nombre").eq("activo", true).order("nombre")).data ?? [],
+    queryFn: async () =>
+      (
+        await (supabase as any)
+          .from("bancos")
+          .select("id, nombre")
+          .eq("activo", true)
+          .order("nombre")
+      ).data ?? [],
   });
 
   const { data: tenant } = useQuery({
     queryKey: ["tenant-info", auth.tenantId],
     enabled: !!auth.tenantId,
-    queryFn: async () => (await supabase.from("tenants").select("*").eq("id", auth.tenantId!).maybeSingle()).data,
+    queryFn: async () =>
+      (await supabase.from("tenants").select("*").eq("id", auth.tenantId!).maybeSingle()).data,
   });
 
   const requiereBanco = metodo !== "efectivo";
@@ -137,9 +162,15 @@ function Cobros() {
     setNota("");
   };
 
-  const metodoLabel = (m: string) => ({
-    efectivo: "Efectivo", transferencia: "Transferencia", deposito: "Depósito", cheque: "Cheque",
-  } as any)[m] ?? m;
+  const metodoLabel = (m: string) =>
+    (
+      ({
+        efectivo: "Efectivo",
+        transferencia: "Transferencia",
+        deposito: "Depósito",
+        cheque: "Cheque",
+      }) as any
+    )[m] ?? m;
 
   const openEdit = (c: any) => {
     setEditCobro(c);
@@ -186,7 +217,9 @@ function Cobros() {
 
   const buildPdfData = () => {
     if (!recibo) return null;
-    const recNum = `REC-${String(recibo.id ?? "").slice(0, 8).toUpperCase()}`;
+    const recNum = `REC-${String(recibo.id ?? "")
+      .slice(0, 8)
+      .toUpperCase()}`;
     return {
       companyName: tenant?.razon_social ?? "Empresa",
       companyRnc: tenant?.rnc ?? null,
@@ -220,7 +253,9 @@ function Cobros() {
   };
 
   const descargarPdfCobro = async (c: any) => {
-    const recNum = `REC-${String(c.id ?? "").slice(0, 8).toUpperCase()}`;
+    const recNum = `REC-${String(c.id ?? "")
+      .slice(0, 8)
+      .toUpperCase()}`;
     const totalFact = Number(c.facturas?.total ?? 0);
     const pagadoFact = Number(c.facturas?.monto_pagado ?? 0);
     const pendiente = Math.max(totalFact - pagadoFact, 0);
@@ -263,7 +298,9 @@ function Cobros() {
       if (desde && new Date(c.fecha) < desde) return false;
       if (hasta && new Date(c.fecha) > hasta) return false;
       if (q) {
-        const recNum = `REC-${String(c.id ?? "").slice(0, 8).toUpperCase()}`.toLowerCase();
+        const recNum = `REC-${String(c.id ?? "")
+          .slice(0, 8)
+          .toUpperCase()}`.toLowerCase();
         const cliente = (c.facturas?.clientes?.razon_social ?? "").toLowerCase();
         const ncf = (c.facturas?.ncf ?? "").toLowerCase();
         if (!cliente.includes(q) && !ncf.includes(q) && !recNum.includes(q)) return false;
@@ -297,7 +334,11 @@ function Cobros() {
     if (!emailTo) return toast.error("Indica el correo del cliente");
     setSending(true);
     try {
-      await sendTransactionalEmail({ templateName: "recibo-cobro", recipientEmail: emailTo.trim(), documentoId: recibo.id });
+      await sendTransactionalEmail({
+        templateName: "recibo-cobro",
+        recipientEmail: emailTo.trim(),
+        documentoId: recibo.id,
+      });
       toast.success("Recibo enviado por correo");
     } catch (e: any) {
       toast.error(e?.message ?? "No se pudo enviar el correo");
@@ -345,7 +386,9 @@ function Cobros() {
           <div className="md:col-span-2">
             <Label className="text-xs">Vía</Label>
             <Select value={fMetodo} onValueChange={setFMetodo}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value="todos">Todas</SelectItem>
                 <SelectItem value="efectivo">Efectivo</SelectItem>
@@ -358,7 +401,9 @@ function Cobros() {
           <div className="md:col-span-2">
             <Label className="text-xs">Estado</Label>
             <Select value={fEstado} onValueChange={setFEstado}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value="todos">Todos</SelectItem>
                 <SelectItem value="activo">Activos</SelectItem>
@@ -368,17 +413,25 @@ function Cobros() {
           </div>
         </div>
         <p className="text-xs text-muted-foreground mt-2">
-          La búsqueda aplica a facturas pendientes y cobros registrados. Los filtros de fecha, vía y estado aplican solo a los cobros registrados.
+          La búsqueda aplica a facturas pendientes y cobros registrados. Los filtros de fecha, vía y
+          estado aplican solo a los cobros registrados.
         </p>
       </Card>
 
       <h2 className="text-lg font-semibold mb-3">Facturas pendientes</h2>
       <Card className="p-0 overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-secondary"><tr>
-            <th className="text-left p-3">NCF</th><th className="text-left p-3">Cliente</th><th className="text-left p-3">Fecha</th>
-            <th className="text-right p-3">Total</th><th className="text-right p-3">Pagado</th><th className="text-right p-3">Pendiente</th><th></th>
-          </tr></thead>
+          <thead className="bg-secondary">
+            <tr>
+              <th className="text-left p-3">NCF</th>
+              <th className="text-left p-3">Cliente</th>
+              <th className="text-left p-3">Fecha</th>
+              <th className="text-right p-3">Total</th>
+              <th className="text-right p-3">Pagado</th>
+              <th className="text-right p-3">Pendiente</th>
+              <th></th>
+            </tr>
+          </thead>
           <tbody>
             {pendientesFiltradas.map((f: any) => (
               <tr key={f.id} className="border-t border-border">
@@ -387,14 +440,24 @@ function Cobros() {
                 <td className="p-3">{fmtDate(f.fecha)}</td>
                 <td className="p-3 text-right">{fmtMoney(f.total)}</td>
                 <td className="p-3 text-right">{fmtMoney(f.monto_pagado)}</td>
-                <td className="p-3 text-right font-semibold">{fmtMoney(Number(f.total) - Number(f.monto_pagado))}</td>
-                <td className="p-3"><Button size="sm" onClick={() => openCobro(f)}>Cobrar</Button></td>
+                <td className="p-3 text-right font-semibold">
+                  {fmtMoney(Number(f.total) - Number(f.monto_pagado))}
+                </td>
+                <td className="p-3">
+                  <Button size="sm" onClick={() => openCobro(f)}>
+                    Cobrar
+                  </Button>
+                </td>
               </tr>
             ))}
             {pendientesFiltradas.length === 0 && (
-              <tr><td colSpan={7} className="p-6 text-center text-muted-foreground">
-                {(!pendientes || pendientes.length === 0) ? "Sin facturas pendientes" : "No hay pendientes que coincidan con la búsqueda"}
-              </td></tr>
+              <tr>
+                <td colSpan={7} className="p-6 text-center text-muted-foreground">
+                  {!pendientes || pendientes.length === 0
+                    ? "Sin facturas pendientes"
+                    : "No hay pendientes que coincidan con la búsqueda"}
+                </td>
+              </tr>
             )}
           </tbody>
         </table>
@@ -405,7 +468,9 @@ function Cobros() {
       <Card className="p-2">
         {grupos.length === 0 ? (
           <div className="p-6 text-center text-muted-foreground text-sm">
-            {(!cobrosReg || cobrosReg.length === 0) ? "Aún no hay cobros registrados" : "No hay cobros que coincidan con los filtros"}
+            {!cobrosReg || cobrosReg.length === 0
+              ? "Aún no hay cobros registrados"
+              : "No hay cobros que coincidan con los filtros"}
           </div>
         ) : (
           <Accordion type="multiple" className="w-full">
@@ -427,7 +492,9 @@ function Cobros() {
                       </div>
                       <div className="text-right">
                         <div className="text-muted-foreground">Abonado</div>
-                        <div className="font-semibold text-emerald-600">{fmtMoney(g.totalAbonos)}</div>
+                        <div className="font-semibold text-emerald-600">
+                          {fmtMoney(g.totalAbonos)}
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -449,33 +516,68 @@ function Cobros() {
                         {g.cobros.map((c: any) => {
                           const anulado = c.estado === "anulado";
                           const factAnul = c.facturas?.estado === "anulada";
-                          const recNum = `REC-${String(c.id ?? "").slice(0, 8).toUpperCase()}`;
+                          const recNum = `REC-${String(c.id ?? "")
+                            .slice(0, 8)
+                            .toUpperCase()}`;
                           return (
                             <tr key={c.id} className="border-t border-border">
                               <td className="p-2">{fmtDate(c.fecha)}</td>
                               <td className="p-2 font-mono text-xs">{recNum}</td>
                               <td className="p-2 text-right">{fmtMoney(c.monto)}</td>
-                              <td className="p-2">{metodoLabel(c.metodo)}{c.bancos?.nombre ? ` — ${c.bancos.nombre}` : ""}</td>
                               <td className="p-2">
-                                <span className={anulado ? "text-destructive font-medium" : "text-foreground"}>
+                                {metodoLabel(c.metodo)}
+                                {c.bancos?.nombre ? ` — ${c.bancos.nombre}` : ""}
+                              </td>
+                              <td className="p-2">
+                                <span
+                                  className={
+                                    anulado ? "text-destructive font-medium" : "text-foreground"
+                                  }
+                                >
                                   {anulado ? "Anulado" : "Activo"}
                                 </span>
                                 {anulado && c.motivo_estado && (
-                                  <div className="text-xs text-muted-foreground" title={c.motivo_estado}>{c.motivo_estado}</div>
+                                  <div
+                                    className="text-xs text-muted-foreground"
+                                    title={c.motivo_estado}
+                                  >
+                                    {c.motivo_estado}
+                                  </div>
                                 )}
                               </td>
                               <td className="p-2 text-right whitespace-nowrap">
                                 <Link to="/cobros/$id" params={{ id: c.id }}>
-                                  <Button size="sm" variant="ghost"><Eye className="h-3.5 w-3.5 mr-1" />Ver</Button>
+                                  <Button size="sm" variant="ghost">
+                                    <Eye className="h-3.5 w-3.5 mr-1" />
+                                    Ver
+                                  </Button>
                                 </Link>
-                                <Button size="sm" variant="ghost" onClick={() => descargarPdfCobro(c)}>
-                                  <FileDown className="h-3.5 w-3.5 mr-1" />PDF
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  onClick={() => descargarPdfCobro(c)}
+                                >
+                                  <FileDown className="h-3.5 w-3.5 mr-1" />
+                                  PDF
                                 </Button>
-                                <Button size="sm" variant="outline" disabled={anulado || factAnul} onClick={() => openEdit(c)}>
-                                  <Pencil className="h-3.5 w-3.5 mr-1" />Editar
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  disabled={anulado || factAnul}
+                                  onClick={() => openEdit(c)}
+                                >
+                                  <Pencil className="h-3.5 w-3.5 mr-1" />
+                                  Editar
                                 </Button>
-                                <Button size="sm" variant="ghost" className="ml-1 text-destructive" disabled={anulado} onClick={() => setAnulCobro(c)}>
-                                  <Ban className="h-3.5 w-3.5 mr-1" />Anular
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  className="ml-1 text-destructive"
+                                  disabled={anulado}
+                                  onClick={() => setAnulCobro(c)}
+                                >
+                                  <Ban className="h-3.5 w-3.5 mr-1" />
+                                  Anular
                                 </Button>
                               </td>
                             </tr>
@@ -493,14 +595,35 @@ function Cobros() {
 
       <Dialog open={!!sel} onOpenChange={(o) => !o && setSel(null)}>
         <DialogContent>
-          <DialogHeader><DialogTitle>Registrar cobro — {sel?.ncf}</DialogTitle></DialogHeader>
+          <DialogHeader>
+            <DialogTitle>Registrar cobro — {sel?.ncf}</DialogTitle>
+          </DialogHeader>
           <div className="space-y-3">
-            <div><Label>Monto</Label><Input type="number" step="0.01" value={monto} onChange={(e) => setMonto(Number(e.target.value))} /></div>
-            <div><Label>Fecha del cobro</Label><Input type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} /></div>
+            <div>
+              <Label>Monto</Label>
+              <Input
+                type="number"
+                step="0.01"
+                value={monto}
+                onChange={(e) => setMonto(Number(e.target.value))}
+              />
+            </div>
+            <div>
+              <Label>Fecha del cobro</Label>
+              <Input type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} />
+            </div>
             <div>
               <Label>Vía de recepción</Label>
-              <Select value={metodo} onValueChange={(v) => { setMetodo(v); if (v === "efectivo") setBancoId(""); }}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+              <Select
+                value={metodo}
+                onValueChange={(v) => {
+                  setMetodo(v);
+                  if (v === "efectivo") setBancoId("");
+                }}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="efectivo">Efectivo</SelectItem>
                   <SelectItem value="transferencia">Transferencia</SelectItem>
@@ -513,10 +636,20 @@ function Cobros() {
               <div>
                 <Label>Banco</Label>
                 <Select value={bancoId} onValueChange={setBancoId}>
-                  <SelectTrigger><SelectValue placeholder={(bancos ?? []).length === 0 ? "Registra bancos en Configuración" : "Selecciona un banco"} /></SelectTrigger>
+                  <SelectTrigger>
+                    <SelectValue
+                      placeholder={
+                        (bancos ?? []).length === 0
+                          ? "Registra bancos en Configuración"
+                          : "Selecciona un banco"
+                      }
+                    />
+                  </SelectTrigger>
                   <SelectContent>
                     {(bancos ?? []).map((b: any) => (
-                      <SelectItem key={b.id} value={b.id}>{b.nombre}</SelectItem>
+                      <SelectItem key={b.id} value={b.id}>
+                        {b.nombre}
+                      </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -524,35 +657,84 @@ function Cobros() {
             )}
             <div>
               <Label>Nota (opcional)</Label>
-              <Textarea value={nota} onChange={(e) => setNota(e.target.value)} placeholder="Observaciones sobre este cobro" rows={3} />
+              <Textarea
+                value={nota}
+                onChange={(e) => setNota(e.target.value)}
+                placeholder="Observaciones sobre este cobro"
+                rows={3}
+              />
             </div>
-            <Button onClick={registrar} className="w-full">Registrar cobro</Button>
+            <Button onClick={registrar} className="w-full">
+              Registrar cobro
+            </Button>
           </div>
         </DialogContent>
       </Dialog>
 
       <Dialog open={!!recibo} onOpenChange={(o) => !o && setRecibo(null)}>
         <DialogContent className="max-w-md">
-          <DialogHeader><DialogTitle>Recibo de pago</DialogTitle></DialogHeader>
+          <DialogHeader>
+            <DialogTitle>Recibo de pago</DialogTitle>
+          </DialogHeader>
           {recibo && (
             <div className="space-y-3 text-sm">
               <div className="rounded-md border p-4 space-y-2 bg-secondary/30">
-                <div className="flex justify-between"><span className="text-muted-foreground">Factura</span><span className="font-mono">{recibo.factura.ncf}</span></div>
-                <div className="flex justify-between"><span className="text-muted-foreground">Cliente</span><span>{recibo.factura.clientes?.razon_social}</span></div>
-                <div className="flex justify-between"><span className="text-muted-foreground">Fecha</span><span>{fmtDate(recibo.fecha)}</span></div>
-                <div className="flex justify-between"><span className="text-muted-foreground">Vía</span><span>{metodoLabel(recibo.metodo)}{recibo.bancoNombre ? ` — ${recibo.bancoNombre}` : ""}</span></div>
-                <div className="flex justify-between border-t pt-2"><span className="text-muted-foreground">Total factura</span><span>{fmtMoney(recibo.totalFact)}</span></div>
-                <div className="flex justify-between"><span className="text-muted-foreground">Monto abonado</span><span className="font-semibold">{fmtMoney(recibo.monto)}</span></div>
-                <div className="flex justify-between"><span className="text-muted-foreground">Pendiente</span><span>{fmtMoney(recibo.pendiente)}</span></div>
-                {recibo.nota && <div className="border-t pt-2"><div className="text-muted-foreground text-xs">Nota</div><div>{recibo.nota}</div></div>}
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Factura</span>
+                  <span className="font-mono">{recibo.factura.ncf}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Cliente</span>
+                  <span>{recibo.factura.clientes?.razon_social}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Fecha</span>
+                  <span>{fmtDate(recibo.fecha)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Vía</span>
+                  <span>
+                    {metodoLabel(recibo.metodo)}
+                    {recibo.bancoNombre ? ` — ${recibo.bancoNombre}` : ""}
+                  </span>
+                </div>
+                <div className="flex justify-between border-t pt-2">
+                  <span className="text-muted-foreground">Total factura</span>
+                  <span>{fmtMoney(recibo.totalFact)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Monto abonado</span>
+                  <span className="font-semibold">{fmtMoney(recibo.monto)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Pendiente</span>
+                  <span>{fmtMoney(recibo.pendiente)}</span>
+                </div>
+                {recibo.nota && (
+                  <div className="border-t pt-2">
+                    <div className="text-muted-foreground text-xs">Nota</div>
+                    <div>{recibo.nota}</div>
+                  </div>
+                )}
               </div>
               <div>
                 <Label>Correo del cliente</Label>
-                <Input type="email" value={emailTo} onChange={(e) => setEmailTo(e.target.value)} placeholder="cliente@correo.com" />
+                <Input
+                  type="email"
+                  value={emailTo}
+                  onChange={(e) => setEmailTo(e.target.value)}
+                  placeholder="cliente@correo.com"
+                />
               </div>
               <div className="flex gap-2">
-                <Button variant="outline" className="flex-1" onClick={descargarPdf}><Download className="h-4 w-4 mr-2" />Descargar PDF</Button>
-                <Button className="flex-1" onClick={enviarEmail} disabled={sending}><Mail className="h-4 w-4 mr-2" />{sending ? "Enviando…" : "Enviar por correo"}</Button>
+                <Button variant="outline" className="flex-1" onClick={descargarPdf}>
+                  <Download className="h-4 w-4 mr-2" />
+                  Descargar PDF
+                </Button>
+                <Button className="flex-1" onClick={enviarEmail} disabled={sending}>
+                  <Mail className="h-4 w-4 mr-2" />
+                  {sending ? "Enviando…" : "Enviar por correo"}
+                </Button>
               </div>
             </div>
           )}
@@ -561,14 +743,35 @@ function Cobros() {
 
       <Dialog open={!!editCobro} onOpenChange={(o) => !o && setEditCobro(null)}>
         <DialogContent>
-          <DialogHeader><DialogTitle>Editar cobro — {editCobro?.facturas?.ncf}</DialogTitle></DialogHeader>
+          <DialogHeader>
+            <DialogTitle>Editar cobro — {editCobro?.facturas?.ncf}</DialogTitle>
+          </DialogHeader>
           <div className="space-y-3">
-            <div><Label>Monto</Label><Input type="number" step="0.01" value={eMonto} onChange={(e) => setEMonto(Number(e.target.value))} /></div>
-            <div><Label>Fecha del cobro</Label><Input type="date" value={eFecha} onChange={(e) => setEFecha(e.target.value)} /></div>
+            <div>
+              <Label>Monto</Label>
+              <Input
+                type="number"
+                step="0.01"
+                value={eMonto}
+                onChange={(e) => setEMonto(Number(e.target.value))}
+              />
+            </div>
+            <div>
+              <Label>Fecha del cobro</Label>
+              <Input type="date" value={eFecha} onChange={(e) => setEFecha(e.target.value)} />
+            </div>
             <div>
               <Label>Vía de recepción</Label>
-              <Select value={eMetodo} onValueChange={(v) => { setEMetodo(v); if (v === "efectivo") setEBancoId(""); }}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+              <Select
+                value={eMetodo}
+                onValueChange={(v) => {
+                  setEMetodo(v);
+                  if (v === "efectivo") setEBancoId("");
+                }}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="efectivo">Efectivo</SelectItem>
                   <SelectItem value="transferencia">Transferencia</SelectItem>
@@ -581,9 +784,15 @@ function Cobros() {
               <div>
                 <Label>Banco</Label>
                 <Select value={eBancoId} onValueChange={setEBancoId}>
-                  <SelectTrigger><SelectValue placeholder="Selecciona un banco" /></SelectTrigger>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Selecciona un banco" />
+                  </SelectTrigger>
                   <SelectContent>
-                    {(bancos ?? []).map((b: any) => (<SelectItem key={b.id} value={b.id}>{b.nombre}</SelectItem>))}
+                    {(bancos ?? []).map((b: any) => (
+                      <SelectItem key={b.id} value={b.id}>
+                        {b.nombre}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
@@ -593,25 +802,46 @@ function Cobros() {
               <Textarea value={eNota} onChange={(e) => setENota(e.target.value)} rows={3} />
             </div>
             <p className="text-xs text-muted-foreground">
-              Al guardar se reversará el asiento contable anterior y se generará uno nuevo. Quedará registro en auditoría.
+              Al guardar se reversará el asiento contable anterior y se generará uno nuevo. Quedará
+              registro en auditoría.
             </p>
-            <Button onClick={guardarEdicion} className="w-full">Guardar cambios</Button>
+            <Button onClick={guardarEdicion} className="w-full">
+              Guardar cambios
+            </Button>
           </div>
         </DialogContent>
       </Dialog>
 
-      <Dialog open={!!anulCobro} onOpenChange={(o) => { if (!o) { setAnulCobro(null); setAnulMotivo(""); } }}>
+      <Dialog
+        open={!!anulCobro}
+        onOpenChange={(o) => {
+          if (!o) {
+            setAnulCobro(null);
+            setAnulMotivo("");
+          }
+        }}
+      >
         <DialogContent>
-          <DialogHeader><DialogTitle>Anular cobro — {anulCobro?.facturas?.ncf}</DialogTitle></DialogHeader>
+          <DialogHeader>
+            <DialogTitle>Anular cobro — {anulCobro?.facturas?.ncf}</DialogTitle>
+          </DialogHeader>
           <div className="space-y-3">
             <p className="text-sm text-muted-foreground">
-              Esta acción revertirá el asiento contable y restará {fmtMoney(anulCobro?.monto ?? 0)} del monto pagado de la factura.
+              Esta acción revertirá el asiento contable y restará {fmtMoney(anulCobro?.monto ?? 0)}{" "}
+              del monto pagado de la factura.
             </p>
             <div>
               <Label>Motivo de anulación</Label>
-              <Textarea value={anulMotivo} onChange={(e) => setAnulMotivo(e.target.value)} rows={3} placeholder="Explica por qué se anula este cobro" />
+              <Textarea
+                value={anulMotivo}
+                onChange={(e) => setAnulMotivo(e.target.value)}
+                rows={3}
+                placeholder="Explica por qué se anula este cobro"
+              />
             </div>
-            <Button variant="destructive" onClick={confirmarAnulacion} className="w-full">Confirmar anulación</Button>
+            <Button variant="destructive" onClick={confirmarAnulacion} className="w-full">
+              Confirmar anulación
+            </Button>
           </div>
         </DialogContent>
       </Dialog>

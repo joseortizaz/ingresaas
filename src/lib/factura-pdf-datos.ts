@@ -19,9 +19,19 @@ export async function datosFacturaPdf(
   opciones: OpcionesLogo = {},
 ): Promise<FacturaPdfData | null> {
   const [{ data: f }, { data: lineas }, { data: tenantRows }] = await Promise.all([
-    sb.from("facturas").select("*, clientes(razon_social, documento, email, telefono, direccion)").eq("id", facturaId).maybeSingle(),
-    sb.from("factura_lineas").select("descripcion, cantidad, precio, subtotal").eq("factura_id", facturaId),
-    sb.from("tenants").select("razon_social, nombre_comercial, rnc, direccion, telefono, logo_url").limit(1),
+    sb
+      .from("facturas")
+      .select("*, clientes(razon_social, documento, email, telefono, direccion)")
+      .eq("id", facturaId)
+      .maybeSingle(),
+    sb
+      .from("factura_lineas")
+      .select("descripcion, cantidad, precio, subtotal")
+      .eq("factura_id", facturaId),
+    sb
+      .from("tenants")
+      .select("razon_social, nombre_comercial, rnc, direccion, telefono, logo_url")
+      .limit(1),
   ]);
   if (!f) return null;
   const t: any = (tenantRows ?? [])[0] ?? {};
@@ -30,7 +40,8 @@ export async function datosFacturaPdf(
   let companyLogo: ImagenPdf | null = null;
   if (t.logo_url) {
     if (opciones.logo) companyLogo = await opciones.logo(t.logo_url).catch(() => null);
-    else if (opciones.logoUrl) companyLogoUrl = await opciones.logoUrl(t.logo_url).catch(() => null);
+    else if (opciones.logoUrl)
+      companyLogoUrl = await opciones.logoUrl(t.logo_url).catch(() => null);
   }
   return {
     companyName: t.nombre_comercial || t.razon_social || "",
@@ -62,6 +73,7 @@ export async function datosFacturaPdf(
     total: Number(f.total),
     // Las facturas de contado nacen "pagada" sin cobro registrado (monto_pagado 0).
     montoPagado: f.estado === "pagada" ? Number(f.total) : Number(f.monto_pagado ?? 0),
-    saldoPendiente: f.estado === "pagada" ? 0 : Math.max(Number(f.total) - Number(f.monto_pagado ?? 0), 0),
+    saldoPendiente:
+      f.estado === "pagada" ? 0 : Math.max(Number(f.total) - Number(f.monto_pagado ?? 0), 0),
   } as FacturaPdfData;
 }

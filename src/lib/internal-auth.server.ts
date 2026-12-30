@@ -20,7 +20,8 @@ export async function authenticateUser(request: Request): Promise<InternalUserCo
   const token = match[1].trim();
 
   const { data: userData, error: userError } = await supabaseAdmin.auth.getUser(token);
-  if (userError || !userData?.user) return jsonError(401, "invalid_session", "Sesión inválida o expirada");
+  if (userError || !userData?.user)
+    return jsonError(401, "invalid_session", "Sesión inválida o expirada");
   const userId = userData.user.id;
 
   const { data: profile, error: profileError } = await supabaseAdmin
@@ -28,7 +29,8 @@ export async function authenticateUser(request: Request): Promise<InternalUserCo
     .select("tenant_id")
     .eq("id", userId)
     .maybeSingle();
-  if (profileError || !profile?.tenant_id) return jsonError(403, "no_tenant", "El usuario no pertenece a ningún tenant");
+  if (profileError || !profile?.tenant_id)
+    return jsonError(403, "no_tenant", "El usuario no pertenece a ningún tenant");
 
   return { userId, tenantId: profile.tenant_id as string };
 }

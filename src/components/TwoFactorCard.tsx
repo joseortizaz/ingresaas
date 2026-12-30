@@ -35,7 +35,9 @@ export function TwoFactorCard() {
     setLoading(false);
   };
 
-  useEffect(() => { void refresh(); }, []);
+  useEffect(() => {
+    void refresh();
+  }, []);
 
   const start = async () => {
     setBusy(true);
@@ -83,7 +85,12 @@ export function TwoFactorCard() {
 
   const disable = async () => {
     if (!factorId) return;
-    if (!confirm("¿Desactivar la verificación en dos pasos? Tu cuenta quedará protegida solo por la contraseña.")) return;
+    if (
+      !confirm(
+        "¿Desactivar la verificación en dos pasos? Tu cuenta quedará protegida solo por la contraseña.",
+      )
+    )
+      return;
     setBusy(true);
     const { error } = await supabase.auth.mfa.unenroll({ factorId });
     setBusy(false);
@@ -99,7 +106,8 @@ export function TwoFactorCard() {
           <h3 className="font-semibold">Verificación en dos pasos</h3>
           <p className="text-sm text-muted-foreground mt-1">
             Además de tu contraseña, te pediremos un código de 6 dígitos de una app de autenticación
-            (Google Authenticator, Microsoft Authenticator, Authy, etc.) cada vez que inicies sesión.
+            (Google Authenticator, Microsoft Authenticator, Authy, etc.) cada vez que inicies
+            sesión.
           </p>
         </div>
         {!loading && (
@@ -119,21 +127,40 @@ export function TwoFactorCard() {
             <li>Escribe el código de 6 dígitos que muestra la app.</li>
           </ol>
           <div className="flex flex-col sm:flex-row items-center gap-4">
-            <img src={enroll.qr} alt="Código QR para la app de autenticación" className="h-44 w-44 rounded-md border border-border bg-white p-2" />
+            <img
+              src={enroll.qr}
+              alt="Código QR para la app de autenticación"
+              className="h-44 w-44 rounded-md border border-border bg-white p-2"
+            />
             <div className="text-xs w-full">
               <div className="text-muted-foreground">Clave manual</div>
-              <code className="mt-1 block break-all rounded bg-secondary p-2 select-all">{enroll.secret}</code>
+              <code className="mt-1 block break-all rounded bg-secondary p-2 select-all">
+                {enroll.secret}
+              </code>
             </div>
           </div>
           <div className="flex flex-col items-center gap-3">
-            <InputOTP maxLength={6} value={code} onChange={setCode} onComplete={verify} disabled={busy} autoFocus>
+            <InputOTP
+              maxLength={6}
+              value={code}
+              onChange={setCode}
+              onComplete={verify}
+              disabled={busy}
+              autoFocus
+            >
               <InputOTPGroup>
-                {[0, 1, 2, 3, 4, 5].map((i) => <InputOTPSlot key={i} index={i} />)}
+                {[0, 1, 2, 3, 4, 5].map((i) => (
+                  <InputOTPSlot key={i} index={i} />
+                ))}
               </InputOTPGroup>
             </InputOTP>
             <div className="flex gap-2">
-              <Button onClick={verify} disabled={busy || code.length !== 6}>Activar</Button>
-              <Button variant="ghost" onClick={cancel} disabled={busy}>Cancelar</Button>
+              <Button onClick={verify} disabled={busy || code.length !== 6}>
+                Activar
+              </Button>
+              <Button variant="ghost" onClick={cancel} disabled={busy}>
+                Cancelar
+              </Button>
             </div>
           </div>
         </div>
@@ -143,13 +170,15 @@ export function TwoFactorCard() {
             <ShieldCheck className="h-4 w-4" /> Tu cuenta tiene doble verificación.
           </div>
           <Button variant="outline" onClick={disable} disabled={busy}>
-            <ShieldOff className="h-4 w-4 mr-2" />Desactivar
+            <ShieldOff className="h-4 w-4 mr-2" />
+            Desactivar
           </Button>
         </div>
       ) : (
         <div className="mt-4">
           <Button onClick={start} disabled={busy}>
-            <ShieldCheck className="h-4 w-4 mr-2" />Activar verificación en dos pasos
+            <ShieldCheck className="h-4 w-4 mr-2" />
+            Activar verificación en dos pasos
           </Button>
         </div>
       )}

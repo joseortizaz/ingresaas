@@ -11,7 +11,14 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/_authenticated/cobros/$id")({ component: VerRecibo });
 
 const metodoLabel = (m: string) =>
-  (({ efectivo: "Efectivo", transferencia: "Transferencia", deposito: "Depósito", cheque: "Cheque" }) as any)[m] ?? m;
+  (
+    ({
+      efectivo: "Efectivo",
+      transferencia: "Transferencia",
+      deposito: "Depósito",
+      cheque: "Cheque",
+    }) as any
+  )[m] ?? m;
 
 function VerRecibo() {
   const { id } = Route.useParams();
@@ -20,7 +27,9 @@ function VerRecibo() {
     queryFn: async () => {
       const { data: c } = await (supabase as any)
         .from("cobros")
-        .select("*, facturas(ncf, total, monto_pagado, estado, clientes(razon_social, documento, email, telefono, direccion)), bancos(nombre)")
+        .select(
+          "*, facturas(ncf, total, monto_pagado, estado, clientes(razon_social, documento, email, telefono, direccion)), bancos(nombre)",
+        )
         .eq("id", id)
         .maybeSingle();
       const { data: tenantRows } = await supabase
@@ -108,13 +117,20 @@ function VerRecibo() {
   return (
     <div>
       <div className="flex items-center justify-between mb-4 print:hidden">
-        <Link to="/cobros"><Button variant="ghost" size="sm"><ArrowLeft className="h-4 w-4 mr-1" />Volver</Button></Link>
+        <Link to="/cobros">
+          <Button variant="ghost" size="sm">
+            <ArrowLeft className="h-4 w-4 mr-1" />
+            Volver
+          </Button>
+        </Link>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={() => window.print()}>
-            <Printer className="h-4 w-4 mr-1" />Imprimir
+            <Printer className="h-4 w-4 mr-1" />
+            Imprimir
           </Button>
           <Button size="sm" onClick={descargarPdf}>
-            <FileDown className="h-4 w-4 mr-1" />Descargar PDF
+            <FileDown className="h-4 w-4 mr-1" />
+            Descargar PDF
           </Button>
         </div>
       </div>
