@@ -120,6 +120,16 @@ Base: `bun audit` de la Capa 1 (132 avisos en 29 paquetes; `01-reference-corpus.
 | `vite`, `vitest`, `eslint`, `esbuild`, `wrangler`/`miniflare` y demás | Solo desarrollo y build | Aceptado | No se despliegan; el servidor de desarrollo no se expone en red |
 | `engine.io`/`socket.io-parser` vía `react-email` | Herramienta | Aceptado (U-018) | El servidor de vista previa no se despliega |
 
+**Actualización C5a (2026-12-29).** `bun audit`: de 132 avisos (5 críticos) a **44** (0 críticos, 17 altos, 21 moderados, 6 bajos). Corregidos: `seroval` 1.9.11 (override), `zod` 4.6.7, `xlsx` 0.20.3 (distribución oficial de SheetJS desde `cdn.sheetjs.com`), `dompurify` 3.5.0, `vite` 7.3.8, `vitest` 4.1.12 (y `tinypool`), `cross-spawn`, `brace-expansion`, `fast-uri`, `js-yaml`, `nanoid`, `postcss` y otros dentro de rango; `react-email` retirado (U-018). Quedan, con riesgo aceptado:
+
+| Paquete | Exposición | Decisión | Motivo |
+|---|---|---|---|
+| `domutils` 3.2.2 (vía `@react-email/render` → `html-to-text` → `htmlparser2`) | Worker (texto plano de los correos) | Aceptado | Bloqueos por HTML anidado de forma extrema; solo procesa nuestras plantillas, no HTML de terceros. No hay versión compatible corregida (la 4.x no la admite `htmlparser2`) |
+| `undici`, `ws`, `sharp`, `esbuild` (vía `wrangler`/`miniflare` 4) | Solo el servidor local de desarrollo y pruebas (`wrangler dev`) | Aceptado | En producción el Worker corre en Cloudflare. La versión con los arreglos (`@cloudflare/vite-plugin` 1.72.4, miniflare 5) hace caer el runtime local en Windows (2 caídas por ronda R2 tras enviar un correo; con miniflare 4, 0): `@cloudflare/vite-plugin` se fija en 1.33.1 hasta que se corrija. No exponer `wrangler dev` en la red |
+| `minimatch` (vía `eslint`) | Solo desarrollo | Aceptado | No se despliega |
+
+Protección de la cadena de suministro: `bunfig.toml` impide instalar versiones publicadas hace menos de 24 h.
+
 ## 9. Rutas nuevas de la infraestructura propia (revisar en la Capa 5)
 
 | Ruta | Slice | Protección | Qué hace | Probado |
