@@ -8,7 +8,13 @@ set -euo pipefail
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 DEST="$RAIZ/src/integrations/supabase/types.ts"
 TMP="$(mktemp)"
-supabase gen types typescript --local --workdir "$RAIZ/infra" --schema public > "$TMP"
+generar() { supabase gen types typescript --local --workdir "$RAIZ/infra" --schema public > "$TMP"; }
+# La CLI descarga la imagen postgres-meta de public.ecr.aws, que a veces rechaza la descarga por límite de uso
+# ("Data limit exceeded"). En ese caso se reintenta con la copia de ghcr.io: es un fallo de red, no de tipos.
+if ! generar; then
+  echo "supabase gen types falló; reintento con el registro ghcr.io"
+  SUPABASE_INTERNAL_IMAGE_REGISTRY=ghcr.io generar
+fi
 # La CLI no escribe la versión de PostgREST: se conserva la cabecera que usa createClient.
 node -e '
 const fs = require("fs");
