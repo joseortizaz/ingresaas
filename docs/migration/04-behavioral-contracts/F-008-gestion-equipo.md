@@ -32,3 +32,6 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 ## Cambio aprobado C1c (2026-12-26)
 - **B-053:** agregar, cambiar el rol o quitar miembros exige ser administrador **de la empresa actual** (antes bastaba con serlo en cualquiera) y con la 2FA superada si está activa.
 - **B-050:** agregar un miembro ya no crea una empresa huérfana "Mi Empresa": el servidor deja una invitación (tabla solo de servidor) que el disparador de alta consume por el correo.
+
+## Cambio aprobado C4b (2026-12-29)
+- **B-064:** se puede borrar la cuenta de un miembro aunque figure como autor (auditoría, facturas, cobros, claves de API, certificados): esos registros se conservan con el autor en blanco y la auditoría conserva su correo. Si el borrado de la cuenta falla, se informa: «Se quitó del equipo, pero su cuenta de acceso no se pudo eliminar: …».

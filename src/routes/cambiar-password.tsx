@@ -57,7 +57,8 @@ function CambiarPasswordPage() {
     }
     setLoading(false);
     toast.success("Contraseña actualizada");
-    window.location.href = "/dashboard";
+    // C4b (B-065): sin recarga completa, para que el aviso se vea; el panel vuelve a leer el perfil al montarse.
+    navigate({ to: "/dashboard" });
   };
 
   return (

@@ -1407,6 +1407,7 @@ export type Database = {
           tabla_afectada: string | null
           tenant_id: string
           user_id: string | null
+          usuario_email: string | null
         }
         Insert: {
           accion: string
@@ -1417,6 +1418,7 @@ export type Database = {
           tabla_afectada?: string | null
           tenant_id: string
           user_id?: string | null
+          usuario_email?: string | null
         }
         Update: {
           accion?: string
@@ -1427,6 +1429,7 @@ export type Database = {
           tabla_afectada?: string | null
           tenant_id?: string
           user_id?: string | null
+          usuario_email?: string | null
         }
         Relationships: [
           {

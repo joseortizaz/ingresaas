@@ -17,9 +17,10 @@ function Detalle() {
   const qc = useQueryClient();
   const [cuentaPago, setCuentaPago] = useState("1.1.01.02");
 
-  const { data: nomina } = useQuery({
+  // C4b (B-017): maybeSingle; si no existe (o no se puede ver) se dice, en lugar de quedarse en "Cargando…"
+  const { data: nomina, isLoading: cargandoNomina } = useQuery({
     queryKey: ["nomina", id],
-    queryFn: async () => (await (supabase as any).from("nominas").select("*").eq("id", id).single()).data,
+    queryFn: async () => (await (supabase as any).from("nominas").select("*").eq("id", id).maybeSingle()).data ?? null,
   });
   const { data: detalles } = useQuery({
     queryKey: ["nomina-detalle", id],
@@ -47,7 +48,15 @@ function Detalle() {
     refrescar();
   };
 
-  if (!nomina) return <div className="text-muted-foreground">Cargando…</div>;
+  if (cargandoNomina) return <div className="text-muted-foreground">Cargando…</div>;
+  if (!nomina) {
+    return (
+      <div className="space-y-3">
+        <p className="text-muted-foreground">Nómina no encontrada.</p>
+        <Link to="/nomina/periodos"><Button variant="outline" size="sm">Volver a los períodos</Button></Link>
+      </div>
+    );
+  }
 
   return (
     <div>

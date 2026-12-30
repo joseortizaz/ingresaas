@@ -1,0 +1,14 @@
+ n  |                   caso                    |                                      esperado                                      |                                       resultado                                       | veredicto 
+----+-------------------------------------------+------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------+-----------
+  1 | devuelto sin cuenta de caja o banco       | Elige la cuenta                                                                    | Elige la cuenta de caja o banco donde entra el dinero                                 | OK
+  2 | devuelto a banco                          | cuadra true, debe 1.1.01.02 true, haber 1.1.02.02 true, préstamo cancelado saldo 0 | cuadra true, debe 1.1.01.02 true, haber 1.1.02.02 true, préstamo cancelado saldo 0.00 | OK
+  3 | cancelar un préstamo ya cancelado         | no está activo                                                                     | El préstamo no está activo                                                            | OK
+  4 | condonado                                 | debe 6.1.02.01 3000.00                                                             | debe 6.1.02.01 3000.00                                                                | OK
+  5 | forma desconocida                         | devolvió o se condona                                                              | Indica si el saldo se devolvió o se condona                                           | OK
+  6 | cancelar con UPDATE directo (sin asiento) | permission denied                                                                  | permission denied for table prestamos_empleado                                        | OK
+  7 | cancelar un préstamo de otra empresa      | no encontrado                                                                      | Préstamo no encontrado                                                                | OK
+  8 | auditoría guarda el correo                | true                                                                               | true                                                                                  | OK
+  9 | borrar una cuenta con historial           | borrada                                                                            | borrada                                                                               | OK
+ 10 | los registros se conservan                | facturas sin autor true, auditoría con correo true                                 | facturas sin autor true, auditoría con correo true                                    | OK
+(10 rows)
+

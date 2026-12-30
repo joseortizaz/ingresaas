@@ -19,3 +19,6 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 ## Verificación R4 (2026-12-23)
 - [V] El administrador carga `logs_auditoria` con `limit=200`; el contador ve "Solo administrador.".
 - Suite `e2e/r4-planes-api.mjs`: **11/11 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y 5/5 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r4-resultado.txt`.
+
+## Cambio aprobado C4b (2026-12-29)
+- **B-064:** nueva columna «Usuario» con el correo del autor, guardado al registrar la acción (`logs_auditoria.usuario_email`); se conserva aunque se borre la cuenta.

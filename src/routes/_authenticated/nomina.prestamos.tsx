@@ -60,10 +60,24 @@ function Prestamos() {
     setF({ empleado_id: "", fecha_inicio: today(), monto_original: 0, cuota: 0, descontar_en_nomina: true, notas: "", cuenta_pago_id: "" });
   };
 
-  const cancelar = async (id: string) => {
-    const { error } = await (supabase as any).from("prestamos_empleado").update({ estado: "cancelado" }).eq("id", id);
+  // C4b (B-077): cancelar con saldo registra el asiento (devuelto a caja o banco, o condonado como gasto de personal)
+  const [cancelando, setCancelando] = useState<any>(null);
+  const [cancel, setCancel] = useState<{ forma: string; cuenta: string; fecha: string }>({ forma: "devuelto", cuenta: "", fecha: today() });
+  const [cancelGuardando, setCancelGuardando] = useState(false);
+  const abrirCancelar = (p: any) => { setCancel({ forma: "devuelto", cuenta: "", fecha: today() }); setCancelando(p); };
+  const confirmarCancelar = async () => {
+    if (!cancelando || cancelGuardando) return;
+    const conSaldo = Number(cancelando.saldo) > 0;
+    if (conSaldo && cancel.forma === "devuelto" && !cancel.cuenta) return toast.error("Elige la cuenta donde entra el dinero");
+    setCancelGuardando(true);
+    const { error } = await (supabase as any).rpc("cancelar_prestamo_empleado", {
+      _prestamo_id: cancelando.id, _forma: cancel.forma,
+      _cuenta_pago_id: cancel.forma === "devuelto" && cancel.cuenta ? cancel.cuenta : null, _fecha: cancel.fecha,
+    });
+    setCancelGuardando(false);
     if (error) return toast.error(error.message);
-    toast.success("Préstamo cancelado");
+    toast.success(conSaldo ? "Préstamo cancelado y asiento registrado" : "Préstamo cancelado");
+    setCancelando(null);
     qc.invalidateQueries({ queryKey: ["prestamos"] });
   };
 
@@ -113,13 +127,50 @@ function Prestamos() {
                 <td className="p-3 text-right font-semibold">{fmtMoney(p.saldo)}</td>
                 <td className="p-3 text-right">{fmtMoney(p.cuota)}{p.descontar_en_nomina && <div className="text-xs text-muted-foreground">auto</div>}</td>
                 <td className="p-3"><Badge variant={p.estado === "activo" ? "default" : "secondary"}>{p.estado}</Badge></td>
-                <td className="p-3 text-right">{p.estado === "activo" && <Button variant="ghost" size="sm" onClick={() => cancelar(p.id)}>Cancelar</Button>}</td>
+                <td className="p-3 text-right">{p.estado === "activo" && <Button variant="ghost" size="sm" onClick={() => abrirCancelar(p)}>Cancelar</Button>}</td>
               </tr>
             ))}
             {(!prestamos || prestamos.length === 0) && <tr><td colSpan={7} className="p-6 text-center text-muted-foreground">No hay préstamos registrados.</td></tr>}
           </tbody>
         </table>
       </Card>
+      <Dialog open={!!cancelando} onOpenChange={(o) => { if (!o) setCancelando(null); }}>
+        <DialogContent><DialogHeader><DialogTitle>Cancelar préstamo</DialogTitle></DialogHeader>
+          {cancelando && (
+            <div className="space-y-3">
+              <p className="text-sm">{cancelando.empleados?.apellidos}, {cancelando.empleados?.nombres} · saldo pendiente <strong>{fmtMoney(cancelando.saldo)}</strong></p>
+              {Number(cancelando.saldo) > 0 ? (
+                <>
+                  <div><Label>¿Qué pasa con el saldo?</Label>
+                    <Select value={cancel.forma} onValueChange={(v) => setCancel({ ...cancel, forma: v })}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="devuelto">El empleado lo devolvió</SelectItem>
+                        <SelectItem value="condonado">Se condona (gasto de personal)</SelectItem>
+                      </SelectContent>
+                    </Select></div>
+                  {cancel.forma === "devuelto" && (
+                    <div><Label>Entra en</Label>
+                      <Select value={cancel.cuenta} onValueChange={(v) => setCancel({ ...cancel, cuenta: v })}>
+                        <SelectTrigger><SelectValue placeholder="Caja o banco…" /></SelectTrigger>
+                        <SelectContent>{(cuentasPago ?? []).map((c: any) => <SelectItem key={c.id} value={c.id}>{c.codigo} · {c.nombre}</SelectItem>)}</SelectContent>
+                      </Select></div>
+                  )}
+                  {cancel.forma === "condonado" && (
+                    <p className="text-xs text-muted-foreground">El saldo se registra como gasto en 6.1.02.01 Sueldos y Salarios.</p>
+                  )}
+                  <div><Label>Fecha</Label><Input type="date" value={cancel.fecha} onChange={(e) => setCancel({ ...cancel, fecha: e.target.value })} /></div>
+                </>
+              ) : (
+                <p className="text-sm text-muted-foreground">No tiene saldo pendiente: solo cambia el estado.</p>
+              )}
+              <Button onClick={confirmarCancelar} className="w-full" variant="destructive" disabled={cancelGuardando}>
+                {cancelGuardando ? "Guardando…" : "Cancelar préstamo"}
+              </Button>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

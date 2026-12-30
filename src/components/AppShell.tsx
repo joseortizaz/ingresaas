@@ -1,4 +1,4 @@
-import { Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
+import { Link, Navigate, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { rutaPermitida } from "@/lib/permisos-rutas";
 import { useAuth, type AppRole } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
@@ -91,17 +91,15 @@ export function AppShell() {
   if (!auth.session) {
     // Si el usuario cerró sesión a propósito va a la landing; si entró a una
     // ruta protegida sin sesión, al login.
-    if (typeof window !== "undefined") navigate({ to: loggingOut.current ? "/" : "/login" });
-    return null;
+    // C4b (B-017): <Navigate> redirige después del render (antes navigate() en pleno render daba un aviso de React)
+    return typeof window !== "undefined" ? <Navigate to={loggingOut.current ? "/" : "/login"} /> : null;
   }
   if (auth.mfaPending) {
     // Sesión con contraseña correcta pero sin el código de la verificación en dos pasos.
-    if (typeof window !== "undefined") navigate({ to: "/login" });
-    return null;
+    return typeof window !== "undefined" ? <Navigate to="/login" /> : null;
   }
   if (auth.debeCambiarPassword) {
-    if (typeof window !== "undefined") navigate({ to: "/cambiar-password" });
-    return null;
+    return typeof window !== "undefined" ? <Navigate to="/cambiar-password" /> : null;
   }
 
   const isSuperAdmin = auth.roles.includes("super_admin");

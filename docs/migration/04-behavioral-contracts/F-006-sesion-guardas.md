@@ -23,3 +23,6 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 ## Verificación R1 (2026-12-23)
 - [V] Rutas privadas sin sesión → `/login`; menú por rol **exactamente** según `AppShell` (23 enlaces administrador, 15 contador, 11 agente, 3 super admin); cerrar sesión → `/`. Igual en pruebas.
 - Misma suite (`e2e/r1-acceso-empresa.mjs`) **23/23 con la construcción propia y con la de Lovable** (local) y 15/15 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r1-resultado.txt`.
+
+## Cambio aprobado C4b (2026-12-29)
+- **B-017:** las redirecciones sin sesión, con la verificación en dos pasos pendiente o con contraseña obligatoria usan `<Navigate>` (después del render); desaparece el aviso de React.

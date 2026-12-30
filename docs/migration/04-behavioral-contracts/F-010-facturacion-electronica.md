@@ -10,3 +10,6 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Decisión
 - Terminarla es una funcionalidad nueva después de la migración (ADR-004).
+
+## Cambio aprobado C4b (2026-12-29)
+- **B-007:** la sección muestra «Próximamente» (la emisión de e-CF no está implementada y consultaba tablas y columnas que no existen). Si la empresa ya tenía un certificado, se indica su titular y vigencia. La subida de certificados (`/api/internal/ecf-certificado`) responde 503 hasta que la emisión exista.
