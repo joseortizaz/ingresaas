@@ -463,6 +463,17 @@
 
 ### 2026-12-29 — **C4b aprobado por el usuario (L3)**.
 
+### 2026-12-29 — **C4b CERRADO**: migración en producción y en pruebas, Worker desplegado; comprobación 1, 1, 5, 0.
+
+### 2026-12-30 — Fase B · C5a Dependencias con avisos (B-009, B-010, U-018) (en verificación)
+- Rama `calidad/c5a-dependencias`. Decisión del usuario: `xlsx` 0.20.3 desde la distribución oficial de SheetJS.
+- `bun audit fix` dentro de los rangos (78 avisos); `seroval`/`seroval-plugins` 1.9.11/1.9.4 por override (el bot los había dejado en 1.5.x); `zod` 4.6.7; `@react-email/render` 2.3.2 (y override para la copia de `@react-email/components`); `vitest` 4.1.12; se retira `react-email` (servidor de vista previa sin uso; U-018 resuelta). `bunfig.toml` impide versiones de menos de 24 h: se eligieron las anteriores (`seroval` 1.9.12 era del mismo día).
+- `@cloudflare/vite-plugin` 1.72.4 (miniflare 5) hacía caer el runtime local en Windows (2 caídas por ronda R2 tras enviar un correo); con 1.33.1, 0 caídas: se fija en 1.33.1 y `undici`/`ws`/`sharp`/`esbuild` quedan como riesgo aceptado (solo `wrangler dev`).
+- Incidencia de pruebas: el script de rondas dejaba vivos los `node` de `wrangler dev` (22 procesos acumulados en el día) y el sistema se quedó sin memoria; corregido en el script.
+- Resultado: `bun audit` 132 → 44, 0 críticos. Pruebas: `tsc` limpio; vitest 62/62 (nueva `xlsx.test.ts`: escribe y relee un libro); **R1 24/24, R2 19/19, R3 19/19, R4 11/11** (funciones de servidor con `seroval` nuevo, correos con `@react-email/render` nuevo, API con zod 4).
+
+### 2026-12-30 — **C5a aprobado por el usuario (L3)**.
+
 ### Siguiente
 - **Fase B:** C2 (facturación y cobros: B-024, B-032, B-029, B-031, B-020 ya hecho, B-021, B-016, B-054, B-048). **S7b** tras el periodo estable.
 - B-015, B-018/B-019 y B-041 **aplicadas en producción** (2026-12-21). B-061 también aplicada y probada en la app.

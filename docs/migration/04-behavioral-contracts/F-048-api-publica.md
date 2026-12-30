@@ -35,3 +35,6 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Cambio aprobado C2a (2026-12-28, ADR-018)
 - `POST /cobros` aplica las mismas validaciones y la misma cuenta según el método que la app.
+
+## Cambio aprobado C5a (2026-12-29)
+- **B-010:** la validación usa `zod` 4. Las respuestas 400 `validation` siguen llevando en `message` la lista de problemas, pero con los textos de zod 4 (p. ej. «Invalid input: expected string, received number» en lugar de «Expected string, received number»). Los campos, los códigos HTTP y el resto del contrato no cambian.
