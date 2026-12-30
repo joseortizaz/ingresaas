@@ -25,7 +25,7 @@ function VerRecibo() {
   const { data, isLoading } = useQuery({
     queryKey: ["recibo-view", id],
     queryFn: async () => {
-      const { data: c } = await (supabase as any)
+      const { data: c } = await supabase
         .from("cobros")
         .select(
           "*, facturas(ncf, total, monto_pagado, estado, clientes(razon_social, documento, email, telefono, direccion)), bancos(nombre)",

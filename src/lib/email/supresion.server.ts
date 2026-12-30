@@ -29,9 +29,8 @@ export function supresionDeEventoResend(evento: any): Supresion[] | null {
   const para: string[] = Array.isArray(d.to) ? d.to : d.to ? [d.to] : [];
   const tags = d.tags;
   const messageId =
-    (Array.isArray(tags)
-      ? tags.find((t: any) => t?.name === "message_id")?.value
-      : tags?.message_id) ?? null;
+    (Array.isArray(tags) ? tags.find((t) => t?.name === "message_id")?.value : tags?.message_id) ??
+    null;
   const metadata = {
     proveedor: "resend",
     evento: tipo,

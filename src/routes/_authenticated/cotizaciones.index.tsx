@@ -107,7 +107,7 @@ function Cotizaciones() {
         clienteEmail: c.email,
         clienteTelefono: c.telefono,
         clienteDireccion: c.direccion,
-        lineas: (lineas ?? []).map((l: any) => ({
+        lineas: (lineas ?? []).map((l) => ({
           descripcion: l.descripcion,
           cantidad: Number(l.cantidad),
           precio: Number(l.precio),
@@ -194,7 +194,7 @@ function Cotizaciones() {
             </tr>
           </thead>
           <tbody>
-            {(data ?? []).map((c: any) => (
+            {(data ?? []).map((c) => (
               <tr key={c.id} className="border-t border-border">
                 <td className="p-3 font-mono">{c.numero}</td>
                 <td className="p-3">{fmtDate(c.fecha)}</td>

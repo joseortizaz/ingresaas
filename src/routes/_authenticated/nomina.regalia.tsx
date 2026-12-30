@@ -22,7 +22,7 @@ function Regalia() {
     queryKey: ["regalias"],
     queryFn: async () =>
       (
-        await (supabase as any)
+        await supabase
           .from("nominas")
           .select("*")
           .eq("tipo", "regalia_pascual")
@@ -31,7 +31,7 @@ function Regalia() {
   });
 
   const generar = async () => {
-    const { data, error } = await (supabase as any).rpc("generar_regalia_pascual", { _anio: anio });
+    const { data, error } = await supabase.rpc("generar_regalia_pascual", { _anio: anio });
     if (error) return toast.error(error.message);
     toast.success("Regalía Pascual generada");
     qc.invalidateQueries({ queryKey: ["regalias"] });
@@ -79,7 +79,7 @@ function Regalia() {
             </tr>
           </thead>
           <tbody>
-            {(regalias ?? []).map((r: any) => (
+            {(regalias ?? []).map((r) => (
               <tr key={r.id} className="border-t border-border">
                 <td className="p-3">{r.nombre}</td>
                 <td className="p-3 text-xs">{fmtDate(r.fecha_pago)}</td>

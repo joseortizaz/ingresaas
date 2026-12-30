@@ -90,7 +90,7 @@ function NuevaCot() {
         .eq("cotizacion_id", editId);
       if (ls && ls.length)
         setLineas(
-          ls.map((l: any) => ({
+          ls.map((l) => ({
             descripcion: l.descripcion,
             cantidad: Number(l.cantidad),
             precio: Number(l.precio),
@@ -111,7 +111,7 @@ function NuevaCot() {
   const setLinea = (i: number, p: Partial<Linea>) =>
     setLineas(lineas.map((l, idx) => (idx === i ? { ...l, ...p } : l)));
   const seleccionarProducto = (i: number, productoId: string) => {
-    const p: any = (productos ?? []).find((x: any) => x.id === productoId);
+    const p: any = (productos ?? []).find((x) => x.id === productoId);
     if (!p) return;
     setLinea(i, {
       producto_id: p.id,
@@ -171,7 +171,7 @@ function NuevaCot() {
                   <SelectValue placeholder="Selecciona cliente" />
                 </SelectTrigger>
                 <SelectContent>
-                  {(clientes ?? []).map((c: any) => (
+                  {(clientes ?? []).map((c) => (
                     <SelectItem key={c.id} value={c.id}>
                       {c.razon_social} — {c.documento}
                     </SelectItem>
@@ -239,7 +239,7 @@ function NuevaCot() {
                         <SelectValue placeholder="Elegir producto…" />
                       </SelectTrigger>
                       <SelectContent>
-                        {(productos ?? []).map((p: any) => (
+                        {(productos ?? []).map((p) => (
                           <SelectItem key={p.id} value={p.id}>
                             {p.codigo ? `${p.codigo} — ` : ""}
                             {p.nombre} ({fmtMoney(p.precio)})

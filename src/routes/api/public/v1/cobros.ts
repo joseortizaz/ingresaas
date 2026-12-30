@@ -27,7 +27,7 @@ export const Route = createFileRoute("/api/public/v1/cobros")({
         const clienteId = url.searchParams.get("cliente_id");
         // cobros no tiene cliente_id: se filtra a través de la factura (inner join).
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        let q = (supabaseAdmin as any)
+        let q = supabaseAdmin
           .from("cobros")
           .select(clienteId ? "*, facturas!inner(cliente_id)" : "*", { count: "exact" })
           .eq("tenant_id", auth.tenantId)

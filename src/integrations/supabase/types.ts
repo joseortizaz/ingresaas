@@ -197,7 +197,22 @@ export type Database = {
           tenant_id?: string
           tipo?: Database["public"]["Enums"]["tipo_ausencia"]
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "ausencias_empleado_id_fkey"
+            columns: ["empleado_id"]
+            isOneToOne: false
+            referencedRelation: "empleados"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ausencias_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       bancos: {
         Row: {
@@ -221,7 +236,15 @@ export type Database = {
           nombre?: string
           tenant_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "bancos_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       cargos: {
         Row: {
@@ -245,7 +268,15 @@ export type Database = {
           nombre?: string
           tenant_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "cargos_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       clientes: {
         Row: {
@@ -579,6 +610,20 @@ export type Database = {
             referencedRelation: "cotizaciones"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "cotizacion_lineas_producto_id_fkey"
+            columns: ["producto_id"]
+            isOneToOne: false
+            referencedRelation: "productos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cotizacion_lineas_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
         ]
       }
       cotizaciones: {
@@ -746,7 +791,15 @@ export type Database = {
           nombre?: string
           tenant_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "departamentos_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       email_send_log: {
         Row: {
@@ -947,6 +1000,13 @@ export type Database = {
             referencedRelation: "departamentos"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "empleados_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
         ]
       }
       factura_cuotas: {
@@ -1003,6 +1063,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_cuentas_por_cobrar"
             referencedColumns: ["factura_id"]
+          },
+          {
+            foreignKeyName: "factura_cuotas_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -1062,6 +1129,13 @@ export type Database = {
             referencedColumns: ["factura_id"]
           },
           {
+            foreignKeyName: "factura_lineas_producto_id_fkey"
+            columns: ["producto_id"]
+            isOneToOne: false
+            referencedRelation: "productos"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "factura_lineas_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
@@ -1104,6 +1178,13 @@ export type Database = {
             columns: ["recurrente_id"]
             isOneToOne: false
             referencedRelation: "facturas_recurrentes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "factura_recurrente_lineas_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
         ]
@@ -1269,7 +1350,36 @@ export type Database = {
           ultima_factura_id?: string | null
           ultimo_error?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "facturas_recurrentes_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "facturas_recurrentes_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "facturas_recurrentes_ultima_factura_id_fkey"
+            columns: ["ultima_factura_id"]
+            isOneToOne: false
+            referencedRelation: "facturas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "facturas_recurrentes_ultima_factura_id_fkey"
+            columns: ["ultima_factura_id"]
+            isOneToOne: false
+            referencedRelation: "v_cuentas_por_cobrar"
+            referencedColumns: ["factura_id"]
+          },
+        ]
       }
       gastos: {
         Row: {
@@ -1349,8 +1459,22 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "gastos_asiento_id_fkey"
+            columns: ["asiento_id"]
+            isOneToOne: false
+            referencedRelation: "asientos_contables"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "gastos_cuenta_gasto_id_fkey"
             columns: ["cuenta_gasto_id"]
+            isOneToOne: false
+            referencedRelation: "cuentas_contables"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gastos_cuenta_pago_id_fkey"
+            columns: ["cuenta_pago_id"]
             isOneToOne: false
             referencedRelation: "cuentas_contables"
             referencedColumns: ["id"]
@@ -1360,6 +1484,39 @@ export type Database = {
             columns: ["proveedor_id"]
             isOneToOne: false
             referencedRelation: "proveedores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gastos_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      invitaciones_miembro: {
+        Row: {
+          creada: string
+          email: string
+          tenant_id: string
+        }
+        Insert: {
+          creada?: string
+          email: string
+          tenant_id: string
+        }
+        Update: {
+          creada?: string
+          email?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invitaciones_miembro_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
         ]
@@ -1394,6 +1551,32 @@ export type Database = {
           tasa?: number
           tenant_id?: string
           tramo?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "isr_escalas_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      limites_frecuencia: {
+        Row: {
+          clave: string
+          cuenta: number
+          ventana: string
+        }
+        Insert: {
+          clave: string
+          cuenta?: number
+          ventana: string
+        }
+        Update: {
+          clave?: string
+          cuenta?: number
+          ventana?: string
         }
         Relationships: []
       }
@@ -1484,7 +1667,36 @@ export type Database = {
           tenant_id?: string
           tipo?: Database["public"]["Enums"]["tipo_movimiento_inventario"]
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "movimientos_inventario_factura_id_fkey"
+            columns: ["factura_id"]
+            isOneToOne: false
+            referencedRelation: "facturas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "movimientos_inventario_factura_id_fkey"
+            columns: ["factura_id"]
+            isOneToOne: false
+            referencedRelation: "v_cuentas_por_cobrar"
+            referencedColumns: ["factura_id"]
+          },
+          {
+            foreignKeyName: "movimientos_inventario_producto_id_fkey"
+            columns: ["producto_id"]
+            isOneToOne: false
+            referencedRelation: "productos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "movimientos_inventario_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       ncf_secuencias: {
         Row: {
@@ -1572,6 +1784,13 @@ export type Database = {
             referencedRelation: "nomina_detalle"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "nomina_conceptos_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
         ]
       }
       nomina_detalle: {
@@ -1647,12 +1866,20 @@ export type Database = {
             referencedRelation: "nominas"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "nomina_detalle_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
         ]
       }
       nominas: {
         Row: {
           asiento_id: string | null
           asiento_pago_id: string | null
+          aviso_isr: string | null
           created_at: string
           created_by: string | null
           estado: Database["public"]["Enums"]["estado_nomina"]
@@ -1673,6 +1900,7 @@ export type Database = {
         Insert: {
           asiento_id?: string | null
           asiento_pago_id?: string | null
+          aviso_isr?: string | null
           created_at?: string
           created_by?: string | null
           estado?: Database["public"]["Enums"]["estado_nomina"]
@@ -1693,6 +1921,7 @@ export type Database = {
         Update: {
           asiento_id?: string | null
           asiento_pago_id?: string | null
+          aviso_isr?: string | null
           created_at?: string
           created_by?: string | null
           estado?: Database["public"]["Enums"]["estado_nomina"]
@@ -1710,7 +1939,29 @@ export type Database = {
           total_ingresos?: number
           total_neto?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "nominas_asiento_id_fkey"
+            columns: ["asiento_id"]
+            isOneToOne: false
+            referencedRelation: "asientos_contables"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nominas_asiento_pago_id_fkey"
+            columns: ["asiento_pago_id"]
+            isOneToOne: false
+            referencedRelation: "asientos_contables"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nominas_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       pagos_gasto: {
         Row: {
@@ -1749,10 +2000,40 @@ export type Database = {
           monto?: number
           tenant_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "pagos_gasto_asiento_id_fkey"
+            columns: ["asiento_id"]
+            isOneToOne: false
+            referencedRelation: "asientos_contables"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pagos_gasto_cuenta_pago_id_fkey"
+            columns: ["cuenta_pago_id"]
+            isOneToOne: false
+            referencedRelation: "cuentas_contables"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pagos_gasto_gasto_id_fkey"
+            columns: ["gasto_id"]
+            isOneToOne: false
+            referencedRelation: "gastos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pagos_gasto_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       prestamos_empleado: {
         Row: {
+          asiento_id: string | null
           created_at: string
           created_by: string | null
           cuota: number
@@ -1767,6 +2048,7 @@ export type Database = {
           tenant_id: string
         }
         Insert: {
+          asiento_id?: string | null
           created_at?: string
           created_by?: string | null
           cuota: number
@@ -1781,6 +2063,7 @@ export type Database = {
           tenant_id: string
         }
         Update: {
+          asiento_id?: string | null
           created_at?: string
           created_by?: string | null
           cuota?: number
@@ -1794,7 +2077,29 @@ export type Database = {
           saldo?: number
           tenant_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "prestamos_empleado_asiento_id_fkey"
+            columns: ["asiento_id"]
+            isOneToOne: false
+            referencedRelation: "asientos_contables"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prestamos_empleado_empleado_id_fkey"
+            columns: ["empleado_id"]
+            isOneToOne: false
+            referencedRelation: "empleados"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prestamos_empleado_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       productos: {
         Row: {
@@ -1845,7 +2150,15 @@ export type Database = {
           unidad?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "productos_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
@@ -2038,7 +2351,15 @@ export type Database = {
           tenant_id?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "suscripciones_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       tenant_certificados_digitales: {
         Row: {
@@ -2226,7 +2547,29 @@ export type Database = {
           total?: number
           vacaciones_monto?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "terminaciones_asiento_id_fkey"
+            columns: ["asiento_id"]
+            isOneToOne: false
+            referencedRelation: "asientos_contables"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "terminaciones_empleado_id_fkey"
+            columns: ["empleado_id"]
+            isOneToOne: false
+            referencedRelation: "empleados"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "terminaciones_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       tss_tasas: {
         Row: {
@@ -2277,7 +2620,15 @@ export type Database = {
           tope_sfs?: number
           vigente_desde?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "tss_tasas_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
@@ -2360,6 +2711,13 @@ export type Database = {
             columns: ["endpoint_id"]
             isOneToOne: false
             referencedRelation: "webhook_endpoints"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "webhook_deliveries_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
         ]
@@ -2505,6 +2863,10 @@ export type Database = {
         }
         Returns: string
       }
+      anio_escala_isr: {
+        Args: { _anio: number; _tenant: string }
+        Returns: number
+      }
       anular_cobro: {
         Args: { _cobro_id: string; _motivo: string }
         Returns: undefined
@@ -2525,10 +2887,15 @@ export type Database = {
         }
         Returns: number
       }
-      calcular_isr_mensual: {
-        Args: { _gravable_mensual: number; _tenant: string }
-        Returns: number
-      }
+      calcular_isr_mensual:
+        | {
+            Args: { _gravable_mensual: number; _tenant: string }
+            Returns: number
+          }
+        | {
+            Args: { _anio: number; _gravable_mensual: number; _tenant: string }
+            Returns: number
+          }
       calcular_prestaciones: {
         Args: {
           _empleado_id: string
@@ -2547,11 +2914,32 @@ export type Database = {
         }
         Returns: undefined
       }
+      cancelar_prestamo_empleado: {
+        Args: {
+          _cuenta_pago_id?: string
+          _fecha?: string
+          _forma: string
+          _prestamo_id: string
+        }
+        Returns: string
+      }
       cerrar_factura: {
         Args: { _factura_id: string; _motivo: string }
         Returns: undefined
       }
       cerrar_nomina: { Args: { _nomina_id: string }; Returns: string }
+      check_api_rate_limit: {
+        Args: {
+          _max_requests: number
+          _tenant_id: string
+          _window_seconds: number
+        }
+        Returns: boolean
+      }
+      consumir_limite: {
+        Args: { _clave: string; _max: number; _ventana_segundos: number }
+        Returns: boolean
+      }
       convertir_cotizacion_a_factura: {
         Args: {
           _condicion: Database["public"]["Enums"]["condicion_pago"]
@@ -2642,16 +3030,16 @@ export type Database = {
         Args: { payload: Json; queue_name: string }
         Returns: number
       }
-      facturacion_mes_actual: { Args: never; Returns: number }
       estado_ncf: {
         Args: never
         Returns: {
-          aviso: string | null
-          fecha_vencimiento: string | null
+          aviso: string
+          fecha_vencimiento: string
           restantes: number
           tipo: Database["public"]["Enums"]["tipo_ncf"]
         }[]
       }
+      facturacion_mes_actual: { Args: never; Returns: number }
       generar_facturas_recurrentes: { Args: never; Returns: number }
       generar_ir3: { Args: { _anio: number; _mes: number }; Returns: Json }
       generar_regalia_pascual: { Args: { _anio: number }; Returns: string }
@@ -2698,6 +3086,10 @@ export type Database = {
         }
         Returns: number
       }
+      precio_plan: {
+        Args: { _plan: Database["public"]["Enums"]["plan_codigo"] }
+        Returns: Record<string, unknown>
+      }
       procesar_nomina: { Args: { _nomina_id: string }; Returns: number }
       read_email_batch: {
         Args: { batch_size: number; queue_name: string; vt: number }
@@ -2711,37 +3103,17 @@ export type Database = {
         Args: { _factura_id: string }
         Returns: undefined
       }
-      registrar_cobro:
-        | {
-            Args: {
-              _factura_id: string
-              _fecha: string
-              _metodo: string
-              _monto: number
-            }
-            Returns: string
-          }
-        | {
-            Args: {
-              _banco_id?: string
-              _factura_id: string
-              _fecha: string
-              _metodo: string
-              _monto: number
-            }
-            Returns: string
-          }
-        | {
-            Args: {
-              _banco_id?: string
-              _factura_id: string
-              _fecha: string
-              _metodo: string
-              _monto: number
-              _nota?: string
-            }
-            Returns: string
-          }
+      registrar_cobro: {
+        Args: {
+          _banco_id?: string
+          _factura_id: string
+          _fecha: string
+          _metodo: string
+          _monto: number
+          _nota?: string
+        }
+        Returns: string
+      }
       registrar_cobro_api: {
         Args: {
           _banco_id?: string
@@ -2779,6 +3151,18 @@ export type Database = {
         Args: { _cuenta_codigo: string; _nomina_id: string }
         Returns: string
       }
+      registrar_prestamo_empleado: {
+        Args: {
+          _cuenta_pago_id: string
+          _cuota: number
+          _descontar_en_nomina?: boolean
+          _empleado_id: string
+          _fecha: string
+          _monto: number
+          _notas?: string
+        }
+        Returns: string
+      }
       registrar_terminacion: {
         Args: {
           _empleado_id: string
@@ -2789,15 +3173,9 @@ export type Database = {
         }
         Returns: string
       }
+      reparar_asientos_cobros: { Args: never; Returns: number }
       seed_nomina_defaults: { Args: { _tenant_id: string }; Returns: undefined }
       seed_tenant_defaults: { Args: { _tenant_id: string }; Returns: undefined }
-      solicitar_plan: {
-        Args: {
-          _incluye_nomina?: boolean
-          _plan: Database["public"]["Enums"]["plan_codigo"]
-        }
-        Returns: string
-      }
       siguiente_ncf_libre: {
         Args: {
           _tenant: string
@@ -2805,6 +3183,14 @@ export type Database = {
         }
         Returns: string
       }
+      solicitar_plan: {
+        Args: {
+          _incluye_nomina?: boolean
+          _plan: Database["public"]["Enums"]["plan_codigo"]
+        }
+        Returns: string
+      }
+      url_webhook_permitida: { Args: { _url: string }; Returns: boolean }
       verify_api_key: { Args: { _token: string }; Returns: string }
     }
     Enums: {
@@ -2921,12 +3307,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
+  TableName extends DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never) = never,
+    : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -2950,11 +3336,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
+  TableName extends DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never) = never,
+    : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -2975,11 +3361,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
+  TableName extends DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never) = never,
+    : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -3000,11 +3386,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never) = never,
+    : never = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -3017,11 +3403,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never) = never,
+    : never = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -3138,3 +3524,4 @@ export const Constants = {
     },
   },
 } as const
+

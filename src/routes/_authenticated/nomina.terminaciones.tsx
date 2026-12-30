@@ -52,7 +52,7 @@ function Term() {
     queryKey: ["terminaciones"],
     queryFn: async () =>
       (
-        await (supabase as any)
+        await supabase
           .from("terminaciones")
           .select("*, empleados(nombres, apellidos, cedula)")
           .order("fecha_salida", { ascending: false })
@@ -62,7 +62,7 @@ function Term() {
     queryKey: ["empleados-activos"],
     queryFn: async () =>
       (
-        await (supabase as any)
+        await supabase
           .from("empleados")
           .select("id, nombres, apellidos, cedula, salario_base, fecha_ingreso")
           .eq("estado", "activo")
@@ -72,7 +72,7 @@ function Term() {
 
   const calcular = async () => {
     if (!f.empleado_id) return toast.error("Seleccione empleado");
-    const { data, error } = await (supabase as any).rpc("calcular_prestaciones", {
+    const { data, error } = await supabase.rpc("calcular_prestaciones", {
       _empleado_id: f.empleado_id,
       _motivo: f.motivo,
       _fecha_salida: f.fecha_salida,
@@ -82,7 +82,7 @@ function Term() {
   };
 
   const registrar = async () => {
-    const { error } = await (supabase as any).rpc("registrar_terminacion", {
+    const { error } = await supabase.rpc("registrar_terminacion", {
       _empleado_id: f.empleado_id,
       _motivo: f.motivo,
       _fecha_salida: f.fecha_salida,
@@ -141,7 +141,7 @@ function Term() {
                         <SelectValue placeholder="Seleccione…" />
                       </SelectTrigger>
                       <SelectContent>
-                        {(empleados ?? []).map((e: any) => (
+                        {(empleados ?? []).map((e) => (
                           <SelectItem key={e.id} value={e.id}>
                             {e.apellidos}, {e.nombres} — {fmtMoney(e.salario_base)}
                           </SelectItem>
@@ -256,7 +256,7 @@ function Term() {
             </tr>
           </thead>
           <tbody>
-            {(term ?? []).map((t: any) => (
+            {(term ?? []).map((t) => (
               <tr key={t.id} className="border-t border-border">
                 <td className="p-3">
                   {t.empleados?.apellidos}, {t.empleados?.nombres}

@@ -75,6 +75,10 @@ jobs:
       - name: Database tests
         run: bash infra/supabase/tests/run.sh
 
+      # C5c: los tipos de la app (types.ts) deben coincidir con el esquema de las migraciones.
+      - name: Tipos de la base al día
+        run: bash infra/supabase/tests/tipos.sh
+
       # Ensayo de la migración de datos (S5): exportación con el formato de Lovable Cloud,
       # carga en una base recién migrada, conteos, contraseñas, 2FA, archivos y fallo provocado.
       - name: Data migration rehearsal

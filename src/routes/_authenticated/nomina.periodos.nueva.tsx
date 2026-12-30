@@ -33,7 +33,7 @@ function Nueva() {
   });
 
   const crear = async () => {
-    const { data, error } = await (supabase as any)
+    const { data, error } = await supabase
       .from("nominas")
       .insert({ ...f, tenant_id: auth.tenantId, created_by: auth.user?.id })
       .select()

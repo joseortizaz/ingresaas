@@ -23,7 +23,6 @@ export const Route = createFileRoute("/_authenticated/conduces/")({ component: C
 
 // Las tablas y funciones de conduces se crean con la migración 20261117120000;
 // el cliente tipado (types.ts) se regenera después de aplicarla.
-const sb = supabase as any;
 
 type Estado = "borrador" | "despachado" | "entregado" | "anulado";
 
@@ -33,7 +32,7 @@ function Conduces() {
   const { data, error: errLista } = useQuery({
     queryKey: ["conduces"],
     queryFn: async () => {
-      const { data, error } = await sb
+      const { data, error } = await supabase
         .from("conduces")
         .select("*, clientes(razon_social), facturas(ncf)")
         .order("created_at", { ascending: false });
@@ -57,12 +56,12 @@ function Conduces() {
       fecha_entrega?: string;
       motivo?: string;
     }) => {
-      const { error } = await sb.rpc("cambiar_estado_conduce", {
+      const { error } = await supabase.rpc("cambiar_estado_conduce", {
         _conduce_id: a.id,
         _estado: a.estado,
-        _recibido_por: a.recibido_por ?? null,
-        _fecha_entrega: a.fecha_entrega ?? null,
-        _motivo: a.motivo ?? null,
+        _recibido_por: a.recibido_por,
+        _fecha_entrega: a.fecha_entrega,
+        _motivo: a.motivo,
       });
       if (error) throw error;
     },
@@ -78,12 +77,15 @@ function Conduces() {
   const descargarPdf = async (id: string) => {
     try {
       const [{ data: con }, { data: lineas }, { data: tenantRows }] = await Promise.all([
-        sb
+        supabase
           .from("conduces")
           .select("*, clientes(razon_social, documento, email, telefono, direccion), facturas(ncf)")
           .eq("id", id)
           .maybeSingle(),
-        sb.from("conduce_lineas").select("descripcion, cantidad, unidad").eq("conduce_id", id),
+        supabase
+          .from("conduce_lineas")
+          .select("descripcion, cantidad, unidad")
+          .eq("conduce_id", id),
         supabase
           .from("tenants")
           .select("razon_social, nombre_comercial, rnc, direccion, telefono, logo_url")
@@ -146,7 +148,7 @@ function Conduces() {
             </tr>
           </thead>
           <tbody>
-            {(data ?? []).map((c: any) => (
+            {(data ?? []).map((c) => (
               <tr key={c.id} className="border-t border-border">
                 <td className="p-3 font-mono">{c.numero}</td>
                 <td className="p-3">{fmtDate(c.fecha)}</td>

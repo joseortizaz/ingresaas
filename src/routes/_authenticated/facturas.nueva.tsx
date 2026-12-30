@@ -104,7 +104,7 @@ function NuevaFactura() {
         .eq("factura_id", editId);
       if (ls && ls.length)
         setLineas(
-          ls.map((l: any) => ({
+          ls.map((l) => ({
             descripcion: l.descripcion,
             cantidad: Number(l.cantidad),
             precio: Number(l.precio),
@@ -118,7 +118,7 @@ function NuevaFactura() {
         .eq("factura_id", editId)
         .order("numero_cuota");
       if (cs && cs.length)
-        setCuotas(cs.map((c: any) => ({ fecha: c.fecha_vencimiento, monto: Number(c.monto) })));
+        setCuotas(cs.map((c) => ({ fecha: c.fecha_vencimiento, monto: Number(c.monto) })));
     })();
   }, [editId, navigate]);
 
@@ -133,7 +133,7 @@ function NuevaFactura() {
   const setLinea = (i: number, patch: Partial<Linea>) =>
     setLineas(lineas.map((l, idx) => (idx === i ? { ...l, ...patch } : l)));
   const seleccionarProducto = (i: number, productoId: string) => {
-    const p: any = (productos ?? []).find((x: any) => x.id === productoId);
+    const p: any = (productos ?? []).find((x) => x.id === productoId);
     if (!p) return;
     setLinea(i, {
       producto_id: p.id,
@@ -285,7 +285,7 @@ function NuevaFactura() {
                   <SelectValue placeholder="Selecciona cliente" />
                 </SelectTrigger>
                 <SelectContent>
-                  {(clientes ?? []).map((c: any) => (
+                  {(clientes ?? []).map((c) => (
                     <SelectItem key={c.id} value={c.id}>
                       {c.razon_social} — {c.documento}
                     </SelectItem>
@@ -373,7 +373,7 @@ function NuevaFactura() {
                         <SelectValue placeholder="Elegir producto…" />
                       </SelectTrigger>
                       <SelectContent>
-                        {(productos ?? []).map((p: any) => (
+                        {(productos ?? []).map((p) => (
                           <SelectItem key={p.id} value={p.id}>
                             {p.codigo ? `${p.codigo} — ` : ""}
                             {p.nombre} ({fmtMoney(p.precio)})

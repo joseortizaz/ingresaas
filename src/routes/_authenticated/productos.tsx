@@ -61,7 +61,7 @@ function Productos() {
     enabled: !!histProd?.id,
     queryFn: async () =>
       (
-        await (supabase as any)
+        await supabase
           .from("movimientos_inventario")
           .select("*")
           .eq("producto_id", histProd.id)
@@ -73,10 +73,10 @@ function Productos() {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return data ?? [];
-    return (data ?? []).filter((p: any) =>
+    return (data ?? []).filter((p) =>
       [p.nombre, p.codigo, p.descripcion, p.unidad]
-        .filter(Boolean)
-        .some((v: string) => v.toLowerCase().includes(q)),
+        .filter((v): v is string => !!v)
+        .some((v) => v.toLowerCase().includes(q)),
     );
   }, [data, search]);
 
@@ -132,11 +132,12 @@ function Productos() {
     if (!movProd) return;
     if (movCantidad <= 0 && movTipo !== "ajuste") return toast.error("Cantidad debe ser mayor a 0");
     if (movTipo === "ajuste" && movCantidad < 0) return toast.error("Stock no puede ser negativo");
-    const { error } = await (supabase as any).rpc("registrar_movimiento_inventario", {
+    const { error } = await supabase.rpc("registrar_movimiento_inventario", {
       _producto_id: movProd.id,
       _tipo: movTipo,
       _cantidad: movCantidad,
-      _motivo: movMotivo || null,
+      // el tipo generado no admite null, pero la función sí (motivo vacío → NULL, como antes)
+      _motivo: movMotivo || (null as unknown as string),
     });
     if (error) return toast.error(error.message);
     toast.success("Movimiento registrado");
@@ -356,7 +357,7 @@ function Productos() {
                 </tr>
               </thead>
               <tbody>
-                {(movs ?? []).map((m: any) => (
+                {(movs ?? []).map((m) => (
                   <tr key={m.id} className="border-t border-border">
                     <td className="p-2">{new Date(m.created_at).toLocaleString("es-DO")}</td>
                     <td className="p-2 capitalize">{m.tipo.replace("_", " ")}</td>
@@ -404,7 +405,7 @@ function Productos() {
             </tr>
           </thead>
           <tbody>
-            {filtered.map((p: any) => (
+            {filtered.map((p) => (
               <tr key={p.id} className="border-t border-border">
                 <td className="p-3 font-mono">{p.codigo}</td>
                 <td className="p-3">{p.nombre}</td>

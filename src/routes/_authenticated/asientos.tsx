@@ -26,7 +26,7 @@ function Asientos() {
         description="Generados automáticamente a partir de facturas y cobros"
       />
       <div className="space-y-3">
-        {(data ?? []).map((a: any) => (
+        {(data ?? []).map((a) => (
           <Card key={a.id} className="p-4">
             <div className="flex justify-between mb-2">
               <div>
@@ -49,7 +49,7 @@ function Asientos() {
             </div>
             <table className="w-full text-sm">
               <tbody>
-                {(a.asiento_lineas ?? []).map((l: any) => (
+                {(a.asiento_lineas ?? []).map((l) => (
                   <tr key={l.id} className="border-t border-border">
                     <td className="py-1.5 font-mono text-xs">{l.cuentas_contables?.codigo}</td>
                     <td className="py-1.5">{l.cuentas_contables?.nombre}</td>

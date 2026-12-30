@@ -137,7 +137,7 @@ function Cuentas() {
             </tr>
           </thead>
           <tbody>
-            {(data ?? []).map((c: any) => (
+            {(data ?? []).map((c) => (
               <tr key={c.id} className="border-t border-border">
                 <td className="p-3 font-mono">{c.codigo}</td>
                 <td className="p-3" style={{ paddingLeft: `${c.nivel * 12}px` }}>

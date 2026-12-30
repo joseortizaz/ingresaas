@@ -126,7 +126,7 @@ function Reporte606({ inicio, fin, periodoDgii }: Props) {
   const exportarTxt = () => {
     // Header: 606|RNC|PERIODO|CANTIDAD_REGISTROS|TOTAL_MONTO_FACTURADO
     const header = linea("606", docDgii(rnc), periodoDgii, gastos.length, montoDgii(totales.monto));
-    const lineas = gastos.map((g: any) =>
+    const lineas = gastos.map((g) =>
       linea(
         docDgii(g.proveedores?.documento),
         tipoIdDgii(g.proveedores?.tipo_documento),
@@ -172,7 +172,7 @@ function Reporte606({ inicio, fin, periodoDgii }: Props) {
         "Total",
         "Proveedor",
       ],
-      gastos.map((g: any) => [
+      gastos.map((g) => [
         docDgii(g.proveedores?.documento),
         tipoIdDgii(g.proveedores?.tipo_documento),
         categoriaA606[g.categoria] ?? "09",
@@ -213,7 +213,7 @@ function Reporte606({ inicio, fin, periodoDgii }: Props) {
           "ISR ret.",
           "Total",
         ]}
-        filas={gastos.map((g: any) => [
+        filas={gastos.map((g) => [
           g.proveedores?.documento ?? "—",
           tipoIdDgii(g.proveedores?.tipo_documento),
           categoriaA606[g.categoria] ?? "09",
@@ -266,7 +266,7 @@ function Reporte607({ inicio, fin, periodoDgii }: Props) {
       facts.length,
       montoDgii(totales.subtotal),
     );
-    const lineas = facts.map((f: any) =>
+    const lineas = facts.map((f) =>
       linea(
         docDgii(f.clientes?.documento),
         f.clientes?.documento ? tipoIdDgii(f.clientes?.tipo_documento) : "",
@@ -309,7 +309,7 @@ function Reporte607({ inicio, fin, periodoDgii }: Props) {
         "ITBIS",
         "Total",
       ],
-      facts.map((f: any) => [
+      facts.map((f) => [
         f.ncf,
         docDgii(f.clientes?.documento),
         f.clientes?.documento ? tipoIdDgii(f.clientes?.tipo_documento) : "",
@@ -330,7 +330,7 @@ function Reporte607({ inicio, fin, periodoDgii }: Props) {
       onExportXlsx={exportarXlsx}
       disabled={facts.length === 0}
       encabezados={["NCF", "RNC/Céd.", "Cliente", "Fecha", "Subtotal", "ITBIS", "Total"]}
-      filas={facts.map((f: any) => [
+      filas={facts.map((f) => [
         f.ncf,
         f.clientes?.documento ?? "—",
         f.clientes?.razon_social ?? "—",
@@ -363,7 +363,7 @@ function Reporte608({ inicio, fin, periodoDgii }: Props) {
 
   const exportarTxt = () => {
     const header = linea("608", docDgii(rnc), periodoDgii, facts.length);
-    const lineas = facts.map((f: any) =>
+    const lineas = facts.map((f) =>
       linea(
         f.ncf,
         fechaDgii(f.fecha),
@@ -378,7 +378,7 @@ function Reporte608({ inicio, fin, periodoDgii }: Props) {
       nombreArchivoXlsx("608", rnc, periodoDgii),
       "608 Anulados",
       ["NCF", "Fecha", "Motivo"],
-      facts.map((f: any) => [f.ncf, f.fecha, f.motivo_estado ?? ""]),
+      facts.map((f) => [f.ncf, f.fecha, f.motivo_estado ?? ""]),
     );
 
   return (
@@ -389,7 +389,7 @@ function Reporte608({ inicio, fin, periodoDgii }: Props) {
       onExportXlsx={exportarXlsx}
       disabled={facts.length === 0}
       encabezados={["NCF", "Fecha", "Motivo"]}
-      filas={facts.map((f: any) => [f.ncf, f.fecha, f.motivo_estado ?? "—"])}
+      filas={facts.map((f) => [f.ncf, f.fecha, f.motivo_estado ?? "—"])}
     />
   );
 }

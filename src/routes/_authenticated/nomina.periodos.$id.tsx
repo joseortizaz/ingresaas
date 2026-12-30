@@ -27,13 +27,13 @@ function Detalle() {
   const { data: nomina, isLoading: cargandoNomina } = useQuery({
     queryKey: ["nomina", id],
     queryFn: async () =>
-      (await (supabase as any).from("nominas").select("*").eq("id", id).maybeSingle()).data ?? null,
+      (await supabase.from("nominas").select("*").eq("id", id).maybeSingle()).data ?? null,
   });
   const { data: detalles } = useQuery({
     queryKey: ["nomina-detalle", id],
     queryFn: async () =>
       (
-        await (supabase as any)
+        await supabase
           .from("nomina_detalle")
           .select("*, empleados(nombres, apellidos, cedula)")
           .eq("nomina_id", id)
@@ -47,19 +47,19 @@ function Detalle() {
   };
 
   const procesar = async () => {
-    const { error } = await (supabase as any).rpc("procesar_nomina", { _nomina_id: id });
+    const { error } = await supabase.rpc("procesar_nomina", { _nomina_id: id });
     if (error) return toast.error(error.message);
     toast.success("Nómina procesada");
     refrescar();
   };
   const cerrar = async () => {
-    const { error } = await (supabase as any).rpc("cerrar_nomina", { _nomina_id: id });
+    const { error } = await supabase.rpc("cerrar_nomina", { _nomina_id: id });
     if (error) return toast.error(error.message);
     toast.success("Nómina cerrada y asiento generado");
     refrescar();
   };
   const pagar = async () => {
-    const { error } = await (supabase as any).rpc("registrar_pago_nomina", {
+    const { error } = await supabase.rpc("registrar_pago_nomina", {
       _nomina_id: id,
       _cuenta_codigo: cuentaPago,
     });
@@ -171,7 +171,7 @@ function Detalle() {
             </tr>
           </thead>
           <tbody>
-            {(detalles ?? []).map((d: any) => (
+            {(detalles ?? []).map((d) => (
               <tr key={d.id} className="border-t border-border">
                 <td className="p-3">
                   {d.empleados?.apellidos}, {d.empleados?.nombres}

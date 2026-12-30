@@ -101,10 +101,10 @@ function Clientes() {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return data ?? [];
-    return (data ?? []).filter((c: any) =>
+    return (data ?? []).filter((c) =>
       [c.razon_social, c.documento, c.email, c.telefono, c.telefono_secundario, c.provincia]
-        .filter(Boolean)
-        .some((v: string) => v.toLowerCase().includes(q)),
+        .filter((v): v is string => !!v)
+        .some((v) => v.toLowerCase().includes(q)),
     );
   }, [data, search]);
 
@@ -312,7 +312,7 @@ function Clientes() {
               <div className="text-right">Acciones</div>
             </div>
             <Accordion type="multiple" className="w-full">
-              {filtered.map((c: any) => {
+              {filtered.map((c) => {
                 const cots = cotsPor.get(c.id) ?? [];
                 const facs = facsPor.get(c.id) ?? [];
                 return (
@@ -388,7 +388,7 @@ function Clientes() {
                             <div className="text-xs text-muted-foreground">Sin cotizaciones</div>
                           ) : (
                             <ul className="space-y-1">
-                              {cots.map((q: any) => (
+                              {cots.map((q) => (
                                 <li key={q.id}>
                                   <Link
                                     to="/cotizaciones/nueva"
@@ -416,7 +416,7 @@ function Clientes() {
                             <div className="text-xs text-muted-foreground">Sin facturas</div>
                           ) : (
                             <ul className="space-y-1">
-                              {facs.map((f: any) => (
+                              {facs.map((f) => (
                                 <li key={f.id}>
                                   <Link
                                     to="/facturas/nueva"

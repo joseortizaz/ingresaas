@@ -83,7 +83,7 @@ function VerFactura() {
     clienteEmail: c.email,
     clienteTelefono: c.telefono,
     clienteDireccion: c.direccion,
-    lineas: data.lineas.map((l: any) => ({
+    lineas: data.lineas.map((l) => ({
       descripcion: l.descripcion,
       cantidad: Number(l.cantidad),
       precio: Number(l.precio),
@@ -132,7 +132,7 @@ function VerFactura() {
   // abre su edición (para ajustar cantidades de una entrega parcial, chofer, etc.).
   const crearConduce = async () => {
     setCreandoConduce(true);
-    const { data: conduceId, error } = await (supabase as any).rpc("crear_conduce_desde_factura", {
+    const { data: conduceId, error } = await supabase.rpc("crear_conduce_desde_factura", {
       _factura_id: id,
     });
     setCreandoConduce(false);

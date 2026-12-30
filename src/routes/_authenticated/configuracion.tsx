@@ -40,8 +40,7 @@ function Configuracion() {
   const { data: bancos } = useQuery({
     queryKey: ["bancos", auth.tenantId],
     enabled: !!auth.tenantId,
-    queryFn: async () =>
-      (await (supabase as any).from("bancos").select("*").order("nombre")).data ?? [],
+    queryFn: async () => (await supabase.from("bancos").select("*").order("nombre")).data ?? [],
   });
   const [nuevoBanco, setNuevoBanco] = useState("");
 
@@ -56,7 +55,7 @@ function Configuracion() {
     enabled: !!auth.tenantId,
     queryFn: async () =>
       (
-        await (supabase as any)
+        await supabase
           .from("tenant_certificados_digitales")
           .select("id, titular_nombre, valido_hasta")
           .eq("activo", true)
@@ -106,18 +105,13 @@ function Configuracion() {
   const addBanco = async () => {
     const nombre = nuevoBanco.trim();
     if (!nombre) return;
-    const { error } = await (supabase as any)
-      .from("bancos")
-      .insert({ tenant_id: auth.tenantId, nombre });
+    const { error } = await supabase.from("bancos").insert({ tenant_id: auth.tenantId!, nombre });
     if (error) return toast.error(error.message);
     setNuevoBanco("");
     qc.invalidateQueries({ queryKey: ["bancos"] });
   };
   const toggleBanco = async (id: string, activo: boolean) => {
-    const { error } = await (supabase as any)
-      .from("bancos")
-      .update({ activo: !activo })
-      .eq("id", id);
+    const { error } = await supabase.from("bancos").update({ activo: !activo }).eq("id", id);
     if (error) return toast.error(error.message);
     qc.invalidateQueries({ queryKey: ["bancos"] });
   };
@@ -287,7 +281,7 @@ function Configuracion() {
             <AvisoNcf />
           </div>
           <div className="space-y-3">
-            {(ncfs ?? []).map((n: any) => (
+            {(ncfs ?? []).map((n) => (
               <div key={n.id} className="border border-border rounded-md p-3">
                 <div className="flex items-center justify-between mb-2">
                   <div className="font-semibold">{n.tipo}</div>
@@ -362,7 +356,7 @@ function Configuracion() {
             <Button onClick={addBanco}>Agregar</Button>
           </div>
           <div className="space-y-2">
-            {(bancos ?? []).map((b: any) => (
+            {(bancos ?? []).map((b) => (
               <div
                 key={b.id}
                 className="flex items-center justify-between border border-border rounded-md p-2 px-3"
