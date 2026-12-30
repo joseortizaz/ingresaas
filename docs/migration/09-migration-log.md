@@ -495,6 +495,8 @@
 
 ### 2026-12-30 — **C5c aprobado por el usuario (L3)**.
 
+### 2026-12-30 — **C5c CERRADO** (fusionado como `205dff1`). Incidencia en CI tras la fusión: el paso nuevo «Tipos de la base al día» falló porque `public.ecr.aws` rechazó la descarga de `postgres-meta` («Data limit exceeded»); no era un desfase de tipos (en local coinciden). Corrección: `tipos.sh` reintenta con `SUPABASE_INTERNAL_IMAGE_REGISTRY=ghcr.io` (la imagen existe allí; comprobado).
+
 ### Siguiente
 - **Fase B:** C2 (facturación y cobros: B-024, B-032, B-029, B-031, B-020 ya hecho, B-021, B-016, B-054, B-048). **S7b** tras el periodo estable.
 - B-015, B-018/B-019 y B-041 **aplicadas en producción** (2026-12-21). B-061 también aplicada y probada en la app.
