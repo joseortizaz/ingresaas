@@ -55,3 +55,6 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Cambio aprobado C3 (2026-12-29)
 - **B-060:** el ISR usa la escala del **año del período**; si no existe, la más reciente y la nómina muestra un aviso para cargarla y volver a procesar.
+
+## Cambio aprobado C4b (2026-12-29)
+- **B-017:** `/nomina/periodos/<id>` de una nómina inexistente o no visible muestra «Nómina no encontrada» con enlace a los períodos, en lugar de quedarse en «Cargando…».

@@ -23,3 +23,6 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 - [V] El super admin ve **todas** las empresas (U-021); "Eliminar" está deshabilitado para la empresa de la plataforma y para las que tienen datos.
 - [V] Sobre una empresa nueva: "Activar" → "Suscripción activada"; "Activar nómina" → "Nómina activada" (`activa/activa`); "Eliminar" (sin datos) → 200, "Empresa eliminada": se borran la empresa **y la cuenta que queda sin perfil**.
 - Suite `e2e/r4-planes-api.mjs`: **11/11 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y 5/5 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r4-resultado.txt`.
+
+## Cambio aprobado C4b (2026-12-29)
+- **B-059:** el panel incluye la tarjeta de cambio de contraseña (además de la verificación en dos pasos).

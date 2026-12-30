@@ -452,6 +452,17 @@
 
 ### 2026-12-29 — **C4 aprobado por el usuario (L3)**.
 
+### 2026-12-29 — **C4 CERRADO**: migración en producción y en pruebas, Worker desplegado; RPC `solicitar_plan`, índice de pendientes y sin `susc_insert_admin` (1, 1, 0).
+
+### 2026-12-29 — Fase B · C4b Cuentas, accesos y préstamos (B-059, B-064, B-065, B-017, B-007, B-077) (en verificación)
+- Rama `correccion/c4b`. Decisiones del usuario: autor en blanco al borrar una cuenta (con el correo guardado en la auditoría); e-CF «Próximamente»; al cancelar un préstamo se elige devuelto (Caja o Banco) o condonado (6.1.02.01).
+- Recuento en producción (usuario): 0 certificados digitales (la subida se puede cerrar sin perder nada), 0 préstamos cancelados con saldo, 18 registros de auditoría sin autor (acciones sin usuario, p. ej. del servidor o del cron: hasta ahora no se podía borrar ninguna cuenta con auditoría, así que no vienen de cuentas borradas); se verán con «—».
+- Migración `20261229180000_cuentas_prestamos.sql`: 5 claves a `auth.users` con `ON DELETE SET NULL`; `logs_auditoria.usuario_email` con disparador y relleno de los existentes; RPC `cancelar_prestamo_empleado`; `REVOKE UPDATE, DELETE` en `prestamos_empleado`.
+- App: tarjeta de contraseña en el panel del super admin; `removeMember` informa del error de borrado; `cambiar-password` sin recarga; `<Navigate>` en `AppShell`; «Nómina no encontrada»; sección e-CF «Próximamente» y subida de certificados en 503; columna «Usuario» en Auditoría; diálogo de cancelación de préstamos.
+- Pruebas: `prueba-c4b` 10/10 (devuelto y condonado con asiento cuadrado, sin UPDATE directo, otra empresa, borrar la cuenta del admin de Alfa conserva facturas y auditoría); `prueba-c2c` caso 7 ya no depende de la fecha del día; vitest 61/61; `tsc` limpio; **R1 24/24** (F004 con aviso visible; `F001-alta` esperaba 35 cuentas: son 36 desde C3, prueba corregida); **R3 19/19** (nuevo `F034-cancelar`); **R4 11/11**.
+
+### 2026-12-29 — **C4b aprobado por el usuario (L3)**.
+
 ### Siguiente
 - **Fase B:** C2 (facturación y cobros: B-024, B-032, B-029, B-031, B-020 ya hecho, B-021, B-016, B-054, B-048). **S7b** tras el periodo estable.
 - B-015, B-018/B-019 y B-041 **aplicadas en producción** (2026-12-21). B-061 también aplicada y probada en la app.

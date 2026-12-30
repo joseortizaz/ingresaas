@@ -267,6 +267,24 @@ if (COMPLETO) {
     return { ok: p.status() === 200 && t1 && a.status() === 201 && t2, detalle: `préstamo con asiento → ${p.status()} ${t1}; ausencia → ${a.status()} ${t2}` };
   });
 
+  // ============================== F-034 cancelar préstamo (C4b, B-077) ==============================
+  await caso("F034-cancelar", "F-034", async () => {
+    const [prest] = await db(`prestamos_empleado?select=id,saldo&tenant_id=eq.${TENANT_ALFA}&estado=eq.activo&saldo=gt.0&order=created_at.desc&limit=1`);
+    const ctx = await contexto(); const page = await ctx.newPage(); await iniciarSesion(page, correo("admin.alfa"));
+    await ir(page, "/nomina/prestamos");
+    await page.getByRole("button", { name: "Cancelar" }).first().click();
+    const d = page.getByRole("dialog"); await d.getByText("¿Qué pasa con el saldo?").waitFor();
+    await elegir(page, d.getByRole("combobox").nth(1), /1\.1\.01\.02/);  // entra en el banco
+    const rc = page.waitForResponse((r) => r.url().includes("/rpc/cancelar_prestamo_empleado"));
+    await d.getByRole("button", { name: "Cancelar préstamo" }).click(); const c = await rc;
+    const t = await esperarToast(page, "Préstamo cancelado y asiento registrado").catch(() => false); await ctx.close();
+    const ases = await db(`asientos_contables?select=total_debito,total_credito,concepto&tenant_id=eq.${TENANT_ALFA}&origen=eq.prestamo&order=created_at.desc&limit=1`);
+    const cancelados = await db(`prestamos_empleado?select=estado,saldo&estado=eq.cancelado&saldo=eq.0&tenant_id=eq.${TENANT_ALFA}`);
+    const a = ases[0];
+    return { ok: !!prest && c.status() === 200 && t && a && Number(a.total_debito) === Number(prest.saldo) && a.total_debito === a.total_credito && /Devolución/.test(a.concepto) && cancelados.length >= 1,
+      detalle: `saldo ${prest?.saldo}; cancelar → ${c?.status()} ${t}; asiento "${a?.concepto}" ${a?.total_debito}/${a?.total_credito}; préstamos cancelados con saldo 0: ${cancelados.length}` };
+  });
+
   // ============================== F-036 regalía ==============================
   await caso("F036-regalia", "F-036", async () => {
     const antes = await db(`nominas?select=id&tenant_id=eq.${TENANT_ALFA}&tipo=eq.regalia_pascual`);

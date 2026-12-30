@@ -25,3 +25,6 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Cambio aprobado C1c (2026-12-26)
 - **B-051:** el usuario ya no puede quitarse `debe_cambiar_password` (solo puede modificar nombre y correo de su perfil). La pantalla de cambio obligatorio llama a una función de servidor que cambia la contraseña y quita el indicador a la vez.
+
+## Cambio aprobado C4b (2026-12-29)
+- **B-065:** tras el cambio se navega al panel sin recarga completa; el aviso «Contraseña actualizada» se ve.

@@ -17,6 +17,7 @@ import { corsOptions, jsonError, jsonOk } from "@/lib/api-auth.server";
 import { requireAdmin } from "@/lib/internal-auth.server";
 import { encryptSecret } from "@/lib/ecf/crypto.server";
 
+const ECF_DISPONIBLE = false as boolean;
 const MAX_CERT_SIZE_BYTES = 10 * 1024; // un .p12 típico pesa unos pocos KB
 
 export const Route = createFileRoute("/api/internal/ecf-certificado")({
@@ -27,6 +28,10 @@ export const Route = createFileRoute("/api/internal/ecf-certificado")({
       POST: async ({ request }) => {
         const ctx = await requireAdmin(request);
         if (ctx instanceof Response) return ctx;
+        // C4b (B-007): la emisión de e-CF no está implementada; no se reciben certificados hasta que lo esté.
+        if (!ECF_DISPONIBLE) {
+          return jsonError(503, "ecf_no_disponible", "La facturación electrónica todavía no está disponible");
+        }
 
         let form: FormData;
         try {

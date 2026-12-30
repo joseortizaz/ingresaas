@@ -20,12 +20,14 @@ function Auditoria() {
       <Card className="p-0 overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-secondary"><tr>
-            <th className="text-left p-3">Fecha</th><th className="text-left p-3">Acción</th><th className="text-left p-3">Tabla</th><th className="text-left p-3">Detalles</th>
+            <th className="text-left p-3">Fecha</th><th className="text-left p-3">Usuario</th><th className="text-left p-3">Acción</th><th className="text-left p-3">Tabla</th><th className="text-left p-3">Detalles</th>
           </tr></thead>
           <tbody>
             {(data ?? []).map((l: any) => (
               <tr key={l.id} className="border-t border-border">
                 <td className="p-3 text-xs">{new Date(l.created_at).toLocaleString("es-DO")}</td>
+                {/* C4b (B-064): el correo se guarda al registrar; queda aunque se borre la cuenta */}
+                <td className="p-3 text-xs">{l.usuario_email ?? "—"}</td>
                 <td className="p-3">{l.accion}</td>
                 <td className="p-3 font-mono text-xs">{l.tabla_afectada}</td>
                 <td className="p-3 text-xs font-mono">{JSON.stringify(l.detalles)}</td>

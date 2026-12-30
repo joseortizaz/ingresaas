@@ -6,7 +6,7 @@
   4 | convertir: tipo, condición, vencimiento y stock | B01 credito pendiente 30 días, stock 7 | B01 credito pendiente 30 días, stock 7                                 | OK
   5 | facturar dos veces la misma cotización          | ya fue facturada                       | La cotización ya fue facturada                                         | OK
   6 | factura con la secuencia B02 agotada            | agotada                                | La secuencia NCF B02 está agotada (tope 2). Solicita un nuevo rango a  | OK
-  7 | factura con la secuencia B15 vencida            | venció                                 | La secuencia NCF B15 venció el 28/12/2026. Actualízala en Configuració | OK
+  7 | factura con la secuencia B15 vencida            | venció                                 | La secuencia NCF B15 venció el dd/mm/aaaa. Actualízala en Configuració | OK
   8 | estado de las secuencias                        | B01 bien, B02 agotada, B15 vencida     | B01 bien, B02 agotada, B15 vencida                                     | OK
   9 | factura con producto de otra empresa            | Producto no encontrado                 | Producto no encontrado                                                 | OK
  10 | API: factura con la secuencia B02 agotada       | agotada                                | La secuencia NCF B02 está agotada (tope 2). Solicita un nuevo rango a  | OK

@@ -61,7 +61,7 @@ BEGIN
   EXCEPTION WHEN OTHERS THEN res := left(SQLERRM, 70); END;
   INSERT INTO _r VALUES (6, 'factura con la secuencia B02 agotada', 'agotada', res);
   BEGIN PERFORM public.crear_factura(cli, 'B15', 'contado', current_date, 'monto', 0, '[{"descripcion":"x","cantidad":1,"precio":10,"tasa_itbis":0}]', NULL); res := 'PERMITIDO';
-  EXCEPTION WHEN OTHERS THEN res := left(SQLERRM, 70); END;
+  EXCEPTION WHEN OTHERS THEN res := regexp_replace(left(SQLERRM, 70), '[0-9]{2}/[0-9]{2}/[0-9]{4}', 'dd/mm/aaaa'); END;
   INSERT INTO _r VALUES (7, 'factura con la secuencia B15 vencida', 'venció', res);
 
   -- 8. aviso para quien factura

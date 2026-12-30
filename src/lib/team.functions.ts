@@ -161,8 +161,9 @@ export const removeMember = createServerFn({ method: "POST" })
     const { data: otherProfiles } = await supabaseAdmin
       .from("profiles").select("id").eq("id", data.userId).limit(1);
     if (!otherProfiles || otherProfiles.length === 0) {
-      // Puede fallar si el usuario tiene registros históricos asociados; no es crítico
-      try { await supabaseAdmin.auth.admin.deleteUser(data.userId); } catch { /* noop */ }
+      // C4b (B-064): las claves a auth.users dejan el autor en blanco; si aun así falla, se informa.
+      const { error: delErr } = await supabaseAdmin.auth.admin.deleteUser(data.userId);
+      if (delErr) throw new Error(`Se quitó del equipo, pero su cuenta de acceso no se pudo eliminar: ${delErr.message}`);
     }
     return { ok: true };
   });

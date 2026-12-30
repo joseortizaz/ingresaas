@@ -34,3 +34,6 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Cambio aprobado C3 (2026-12-29)
 - **B-013:** el préstamo se registra con su **asiento** (débito 1.1.02.02 Préstamos a Empleados, crédito la caja o banco elegido en «Sale de»); la cuota no puede superar el monto. El cierre de nómina acredita las cuotas descontadas a 1.1.02.02 y el asiento cuadra. Cancelar sigue sin asiento (B-077).
+
+## Cambio aprobado C4b (2026-12-29)
+- **B-077:** «Cancelar» abre un diálogo. Con saldo pendiente se elige si el empleado lo devolvió (entra en Caja o Banco) o se condona (gasto 6.1.02.01 Sueldos y Salarios); se registra el asiento con haber 1.1.02.02 y el préstamo queda cancelado con saldo 0 (RPC `cancelar_prestamo_empleado`). Sin saldo, solo cambia el estado. Los préstamos ya no se modifican ni borran directamente.

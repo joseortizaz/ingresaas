@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { TwoFactorCard } from "@/components/TwoFactorCard";
+import { CambiarPasswordCard } from "@/components/CambiarPasswordCard";
 import { fmtMoney, today } from "@/lib/format";
 import { Building2, Users, FileText, DollarSign, CheckCircle2, Pause, Briefcase, Trash2 } from "lucide-react";
 import {
@@ -151,7 +152,9 @@ function SuperAdmin() {
         <Stat icon={DollarSign} label="Volumen total" value={fmtMoney(totalFacturado)} />
       </div>
 
-      <div className="mb-6">
+      <div className="mb-6 space-y-4">
+        {/* C4b (B-059): cambio de contraseña también en el panel */}
+        <CambiarPasswordCard className="max-w-lg" />
         <TwoFactorCard />
       </div>
 

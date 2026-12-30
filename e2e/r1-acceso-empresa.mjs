@@ -159,7 +159,7 @@ if (COMPLETO) {
     const isrPorAnio = isr.reduce((a, x) => ((a[x.anio] = (a[x.anio] || 0) + 1), a), {});
     const sus = await db(`suscripciones?select=id&tenant_id=eq.${t}`);
     const ok = toast && destino === "/dashboard" && ten.razon_social === "[SINT] Alta R1 SRL" && ten.origen === "autoregistro" &&
-      roles.join() === "administrador" && logs.some((l) => l.accion === "registro_empresa") && cuentas.length === 35 &&
+      roles.join() === "administrador" && logs.some((l) => l.accion === "registro_empresa") && cuentas.length === 36 /* C3: + 1.1.02.02 */ &&
       ncf === "B01,B02,B04,B15" && tss.length === 1 && isrPorAnio[2026] === 4 && isrPorAnio[2027] === 5 && sus.length === 0;
     return { ok, detalle: `aviso ${toast}, ${destino}; empresa "${ten.razon_social}" (${ten.origen}); rol ${roles}; registro_empresa ${logs.length}; cuentas ${cuentas.length}; NCF ${ncf}; TSS ${tss.length}; ISR ${JSON.stringify(isrPorAnio)}; suscripciones ${sus.length}` };
   });
@@ -211,20 +211,20 @@ if (COMPLETO) {
     await page.fill("#pwd", "Otra-" + cfg.PW); await page.fill("#pwd2", "Distinta-" + cfg.PW); await page.locator('form button[type="submit"]').last().click();
     const v2 = await esperarToast(page, "Las contraseñas no coinciden").catch(() => false);
     await page.fill("#pwd2", "Otra-" + cfg.PW);
-    // Tras el cambio la página hace una recarga completa (window.location.href = "/dashboard"): el aviso
-    // "Contraseña actualizada" apenas se ve; se comprueba la respuesta de Auth y el destino.
+    // C4b (B-065): sin recarga completa; el aviso "Contraseña actualizada" se ve al llegar al panel.
     // C1c (B-051): el cambio lo hace una función de servidor (cambia la contraseña y quita el indicador a la vez)
     const ru = page.waitForResponse((r) => r.url().includes("_serverFn") && r.request().method() === "POST");
     await page.locator('form button[type="submit"]').last().click();
     const upd = await ru;
+    const aviso = await esperarToast(page, "Contraseña actualizada").catch(() => false);
     await page.waitForURL((u) => u.pathname === "/dashboard", { timeout: 20000 }).catch(() => {});
-    const v3 = upd.status() === 200 && new URL(page.url()).pathname === "/dashboard";
+    const v3 = upd.status() === 200 && aviso && new URL(page.url()).pathname === "/dashboard";
     await page.waitForTimeout(1000); await ir(page, "/facturas"); await page.waitForTimeout(800);
     const libre = new URL(page.url()).pathname; await ctx.close();
     const usr = await usuarioPorCorreo(correo("nuevo.alfa")); const [p] = await db(`profiles?select=debe_cambiar_password&id=eq.${usr.id}`);
     const nueva = await fetch(`${cfg.API}/auth/v1/token?grant_type=password`, { method: "POST", headers: { apikey: cfg.ANON, "content-type": "application/json" }, body: JSON.stringify({ email: correo("nuevo.alfa"), password: "Otra-" + cfg.PW }) });
     return { ok: forzado === "/cambiar-password" && v1 && v2 && v3 && libre === "/facturas" && p.debe_cambiar_password === false && nueva.status === 200,
-      detalle: `entrada ${entrada}; /facturas → ${forzado}; <8 ${v1}; no coinciden ${v2}; función de servidor 200 y → /dashboard ${v3}; después /facturas → ${libre}; indicador ${p.debe_cambiar_password}; la contraseña nueva vale ${nueva.status}` };
+      detalle: `entrada ${entrada}; /facturas → ${forzado}; <8 ${v1}; no coinciden ${v2}; función de servidor 200, aviso visible y → /dashboard ${v3}; después /facturas → ${libre}; indicador ${p.debe_cambiar_password}; la contraseña nueva vale ${nueva.status}` };
   });
 
   // ============================== F-005 verificación en dos pasos ==============================
