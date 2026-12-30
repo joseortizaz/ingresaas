@@ -32,14 +32,17 @@ export class ErrorEnvioCorreo extends Error {
   }
 }
 
-
 /** Construye la petición a Resend. Exportada para las pruebas. */
-export function peticionResend(m: CorreoEnCola, env: Record<string, string | undefined> = process.env) {
+export function peticionResend(
+  m: CorreoEnCola,
+  env: Record<string, string | undefined> = process.env,
+) {
   const base = (env.EMAIL_UNSUBSCRIBE_BASE_URL || "https://ingresaas.net").replace(/\/$/, "");
   const headers: Record<string, string> = {};
   if (m.unsubscribe_token) {
     // RFC 8058 (baja en un clic): la ruta /email/unsubscribe ya acepta GET y POST con ?token=.
-    headers["List-Unsubscribe"] = `<${base}/email/unsubscribe?token=${encodeURIComponent(m.unsubscribe_token)}>`;
+    headers["List-Unsubscribe"] =
+      `<${base}/email/unsubscribe?token=${encodeURIComponent(m.unsubscribe_token)}>`;
     headers["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click";
   }
   const cuerpo: Record<string, unknown> = {
@@ -51,7 +54,9 @@ export function peticionResend(m: CorreoEnCola, env: Record<string, string | und
     ...(Object.keys(headers).length ? { headers } : {}),
     // message_id viaja como etiqueta para relacionar rebotes y quejas con email_send_log.
     ...(m.message_id ? { tags: [{ name: "message_id", value: m.message_id }] } : {}),
-    ...(m.attachments?.length ? { attachments: m.attachments.map((a) => ({ filename: a.filename, content: a.content })) } : {}),
+    ...(m.attachments?.length
+      ? { attachments: m.attachments.map((a) => ({ filename: a.filename, content: a.content })) }
+      : {}),
   };
   const idem = m.idempotency_key || m.message_id;
   return {
@@ -68,19 +73,27 @@ export function peticionResend(m: CorreoEnCola, env: Record<string, string | und
   };
 }
 
-async function enviarPorResend(m: CorreoEnCola, env: Record<string, string | undefined>): Promise<void> {
+async function enviarPorResend(
+  m: CorreoEnCola,
+  env: Record<string, string | undefined>,
+): Promise<void> {
   const { url, init } = peticionResend(m, env);
   const r = await fetch(url, init);
   if (r.ok) return;
   const texto = (await r.text().catch(() => "")).slice(0, 500);
   const ra = Number(r.headers.get("retry-after"));
-  throw new ErrorEnvioCorreo(r.status, `Resend ${r.status}: ${texto}`, Number.isFinite(ra) && ra > 0 ? ra : null);
+  throw new ErrorEnvioCorreo(
+    r.status,
+    `Resend ${r.status}: ${texto}`,
+    Number.isFinite(ra) && ra > 0 ? ra : null,
+  );
 }
 
 export async function enviarCorreo(
   m: CorreoEnCola,
   env: Record<string, string | undefined> = process.env,
 ): Promise<void> {
-  if (!env.RESEND_API_KEY) throw new ErrorEnvioCorreo(500, "Falta RESEND_API_KEY en el Worker", null);
+  if (!env.RESEND_API_KEY)
+    throw new ErrorEnvioCorreo(500, "Falta RESEND_API_KEY en el Worker", null);
   return enviarPorResend(m, env);
 }

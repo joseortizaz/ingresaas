@@ -28,7 +28,8 @@ export const Route = createFileRoute("/api/public/v1/cobros")({
         // cobros no tiene cliente_id: se filtra a través de la factura (inner join).
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         let q = (supabaseAdmin as any)
-          .from("cobros").select(clienteId ? "*, facturas!inner(cliente_id)" : "*", { count: "exact" })
+          .from("cobros")
+          .select(clienteId ? "*, facturas!inner(cliente_id)" : "*", { count: "exact" })
           .eq("tenant_id", auth.tenantId)
           .order("fecha", { ascending: false })
           .range(offset, offset + limit - 1);
@@ -38,14 +39,20 @@ export const Route = createFileRoute("/api/public/v1/cobros")({
         if (error) return jsonError(500, "db_error", error.message);
         // Se devuelve cada cobro sin el objeto anidado, con cliente_id plano.
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const rows = ((data ?? []) as any[]).map(({ facturas, ...c }) => (clienteId ? { ...c, cliente_id: facturas?.cliente_id ?? clienteId } : c));
+        const rows = ((data ?? []) as any[]).map(({ facturas, ...c }) =>
+          clienteId ? { ...c, cliente_id: facturas?.cliente_id ?? clienteId } : c,
+        );
         return jsonOk({ data: rows, count, limit, offset });
       },
       POST: async ({ request }) => {
         const auth = await authenticate(request);
         if (auth instanceof Response) return auth;
         let body: unknown;
-        try { body = await request.json(); } catch { return jsonError(400, "invalid_json", "Body inválido"); }
+        try {
+          body = await request.json();
+        } catch {
+          return jsonError(400, "invalid_json", "Body inválido");
+        }
         const parsed = createSchema.safeParse(body);
         if (!parsed.success) return jsonError(400, "validation", parsed.error.message);
         const p = parsed.data;
@@ -60,7 +67,10 @@ export const Route = createFileRoute("/api/public/v1/cobros")({
         } as never);
         if (error) return jsonError(400, "rpc_error", error.message);
         const { data: cobro } = await supabaseAdmin
-          .from("cobros").select("*").eq("id", cobroId as unknown as string).single();
+          .from("cobros")
+          .select("*")
+          .eq("id", cobroId as unknown as string)
+          .single();
         return jsonOk({ data: cobro }, 201);
       },
     },

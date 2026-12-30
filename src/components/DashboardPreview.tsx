@@ -26,17 +26,23 @@ export function DashboardPreview({ monitor = false }: { monitor?: boolean }) {
   return (
     <div
       className={`relative bg-white overflow-hidden text-left ${
-        monitor ? "" : "rounded-2xl border border-line shadow-[0_30px_80px_-30px_rgba(6,50,102,0.35)]"
+        monitor
+          ? ""
+          : "rounded-2xl border border-line shadow-[0_30px_80px_-30px_rgba(6,50,102,0.35)]"
       }`}
       role="img"
       aria-label="Vista ilustrativa del panel de IngreSaaS con ingresos, gastos y facturas de ejemplo"
     >
       {/* Barra de ventana (no se muestra dentro del monitor) */}
-      <div className={`${monitor ? "hidden" : "flex"} items-center gap-2 px-4 py-3 border-b border-line bg-surface`}>
+      <div
+        className={`${monitor ? "hidden" : "flex"} items-center gap-2 px-4 py-3 border-b border-line bg-surface`}
+      >
         <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
         <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
         <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
-        <div className="ml-3 hidden sm:block text-xs text-slate-500">Panel · Resumen financiero</div>
+        <div className="ml-3 hidden sm:block text-xs text-slate-500">
+          Panel · Resumen financiero
+        </div>
       </div>
 
       <div className="flex">
@@ -65,7 +71,11 @@ export function DashboardPreview({ monitor = false }: { monitor?: boolean }) {
               <div key={k.t} className="rounded-xl border border-line bg-surface p-3 md:p-4">
                 <div className="text-[11px] md:text-xs text-slate-500">{k.t}</div>
                 <div className="mt-1 text-sm xl:text-base font-semibold text-brand-navy">{k.v}</div>
-                <div className={`mt-0.5 text-[11px] ${k.up ? "text-brand-green-deep" : "text-slate-500"}`}>{k.d}</div>
+                <div
+                  className={`mt-0.5 text-[11px] ${k.up ? "text-brand-green-deep" : "text-slate-500"}`}
+                >
+                  {k.d}
+                </div>
               </div>
             ))}
           </div>
@@ -76,16 +86,28 @@ export function DashboardPreview({ monitor = false }: { monitor?: boolean }) {
               <div className="flex items-center justify-between">
                 <div className="text-sm font-medium text-brand-navy">Ingresos vs. gastos</div>
                 <div className="flex items-center gap-3 text-[11px] text-slate-500">
-                  <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-brand-blue" />Ingresos</span>
-                  <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-brand-green" />Gastos</span>
+                  <span className="inline-flex items-center gap-1">
+                    <span className="h-2 w-2 rounded-sm bg-brand-blue" />
+                    Ingresos
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <span className="h-2 w-2 rounded-sm bg-brand-green" />
+                    Gastos
+                  </span>
                 </div>
               </div>
               <div className="mt-4 flex items-end justify-between gap-2 h-36">
                 {MESES.map((m, i) => (
                   <div key={m} className="flex-1 flex flex-col items-center gap-1">
                     <div className="flex items-end gap-1 h-28 w-full justify-center">
-                      <div className="w-3 md:w-4 rounded-t bg-brand-blue" style={{ height: `${(INGRESOS[i] / max) * 100}%` }} />
-                      <div className="w-3 md:w-4 rounded-t bg-brand-green" style={{ height: `${(GASTOS[i] / max) * 100}%` }} />
+                      <div
+                        className="w-3 md:w-4 rounded-t bg-brand-blue"
+                        style={{ height: `${(INGRESOS[i] / max) * 100}%` }}
+                      />
+                      <div
+                        className="w-3 md:w-4 rounded-t bg-brand-green"
+                        style={{ height: `${(GASTOS[i] / max) * 100}%` }}
+                      />
                     </div>
                     <div className="text-[10px] text-slate-500">{m}</div>
                   </div>
@@ -107,7 +129,9 @@ export function DashboardPreview({ monitor = false }: { monitor?: boolean }) {
                       <div className="text-xs font-medium text-brand-navy">{f.m}</div>
                       <span
                         className={`inline-block rounded-full px-2 py-0.5 text-[10px] ${
-                          f.ok ? "bg-brand-green/15 text-brand-green-deep" : "bg-amber-100 text-amber-700"
+                          f.ok
+                            ? "bg-brand-green/15 text-brand-green-deep"
+                            : "bg-amber-100 text-amber-700"
                         }`}
                       >
                         {f.e}

@@ -38,11 +38,16 @@ function ResetPasswordPage() {
       setReady(true);
       return;
     }
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event) => {
       if (event === "PASSWORD_RECOVERY") setReady(true);
     });
     const t = setTimeout(() => setInvalid((v) => !v), 5000);
-    return () => { subscription.unsubscribe(); clearTimeout(t); };
+    return () => {
+      subscription.unsubscribe();
+      clearTimeout(t);
+    };
   }, []);
 
   const submit = async (e: React.FormEvent) => {
@@ -61,7 +66,9 @@ function ResetPasswordPage() {
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
       <Card className="w-full max-w-md p-8">
         <div className="flex items-center gap-2 mb-6">
-          <Link to="/" aria-label="Ir al inicio" className="inline-flex"><img src={logo} alt="IngreSaaS" className="h-9 w-auto" /></Link>
+          <Link to="/" aria-label="Ir al inicio" className="inline-flex">
+            <img src={logo} alt="IngreSaaS" className="h-9 w-auto" />
+          </Link>
         </div>
         <h1 className="text-2xl font-semibold mb-1">Restablecer contraseña</h1>
         {ready ? (
@@ -113,7 +120,9 @@ function ResetPasswordPage() {
           </p>
         )}
         <p className="text-sm text-center mt-4 text-muted-foreground">
-          <Link to="/login" className="text-primary font-medium">Volver al inicio de sesión</Link>
+          <Link to="/login" className="text-primary font-medium">
+            Volver al inicio de sesión
+          </Link>
         </p>
       </Card>
     </div>

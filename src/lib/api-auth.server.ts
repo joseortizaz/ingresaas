@@ -50,10 +50,12 @@ export async function authenticate(request: Request): Promise<ApiContext | Respo
   if (!data) return jsonError(401, "invalid_token", "API key inválida o revocada");
   const tenantId = data as string;
 
-  const { data: allowed, error: rlError } = await (supabaseAdmin.rpc as unknown as (
-    fn: string,
-    args: Record<string, unknown>,
-  ) => Promise<{ data: boolean | null; error: { message: string } | null }>)("check_api_rate_limit", {
+  const { data: allowed, error: rlError } = await (
+    supabaseAdmin.rpc as unknown as (
+      fn: string,
+      args: Record<string, unknown>,
+    ) => Promise<{ data: boolean | null; error: { message: string } | null }>
+  )("check_api_rate_limit", {
     _tenant_id: tenantId,
     _max_requests: RATE_LIMIT_MAX_REQUESTS,
     _window_seconds: RATE_LIMIT_WINDOW_SECONDS,
@@ -61,7 +63,11 @@ export async function authenticate(request: Request): Promise<ApiContext | Respo
   // Si el chequeo de rate limit falla por error de infraestructura, no bloqueamos
   // la request (fail-open) para no tumbar la API por un problema no relacionado.
   if (!rlError && allowed === false) {
-    return jsonError(429, "rate_limited", "Demasiadas solicitudes. Intenta de nuevo en unos segundos.");
+    return jsonError(
+      429,
+      "rate_limited",
+      "Demasiadas solicitudes. Intenta de nuevo en unos segundos.",
+    );
   }
 
   return { tenantId };

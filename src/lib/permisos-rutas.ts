@@ -19,7 +19,11 @@ export function entradaDeRuta(menu: readonly EntradaMenu[], ruta: string): Entra
 }
 
 /** ¿Puede este usuario abrir la ruta? Rutas que no están en el menú: sí (las protege la RLS o son 404). */
-export function rutaPermitida(menu: readonly EntradaMenu[], ruta: string, roles: readonly string[]): boolean {
+export function rutaPermitida(
+  menu: readonly EntradaMenu[],
+  ruta: string,
+  roles: readonly string[],
+): boolean {
   const e = entradaDeRuta(menu, ruta);
   if (!e) return true;
   // El super administrador solo usa su panel (y lo que el menú le muestra), no los módulos de las empresas.

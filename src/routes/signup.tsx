@@ -43,7 +43,8 @@ function SignupPage() {
     e.preventDefault();
     setLoading(true);
     const { data, error } = await supabase.auth.signUp({
-      email, password,
+      email,
+      password,
       options: {
         emailRedirectTo: window.location.origin,
         data: { razon_social: razonSocial, nombre },
@@ -73,27 +74,58 @@ function SignupPage() {
         <form onSubmit={submit} className="space-y-4">
           <div>
             <Label htmlFor="razon-social">Razón social</Label>
-            <Input id="razon-social" required value={razonSocial} onChange={(e) => setRazonSocial(e.target.value)} placeholder="Mi Empresa SRL" />
+            <Input
+              id="razon-social"
+              required
+              value={razonSocial}
+              onChange={(e) => setRazonSocial(e.target.value)}
+              placeholder="Mi Empresa SRL"
+            />
           </div>
           <div>
             <Label htmlFor="nombre">Tu nombre</Label>
-            <Input id="nombre" required value={nombre} onChange={(e) => setNombre(e.target.value)} />
+            <Input
+              id="nombre"
+              required
+              value={nombre}
+              onChange={(e) => setNombre(e.target.value)}
+            />
           </div>
           <div>
             <Label htmlFor="email">Email</Label>
-            <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+            <Input
+              id="email"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
           </div>
           <div>
             <Label htmlFor="password">Contraseña</Label>
-            <Input id="password" type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} />
+            <Input
+              id="password"
+              type="password"
+              required
+              minLength={8}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
           </div>
           <Turnstile onVerify={setCaptchaToken} onExpire={() => setCaptchaToken(undefined)} />
-          <Button type="submit" className="w-full" disabled={loading || (captchaRequired && !captchaToken)}>
+          <Button
+            type="submit"
+            className="w-full"
+            disabled={loading || (captchaRequired && !captchaToken)}
+          >
             {loading ? "Creando…" : "Crear empresa"}
           </Button>
         </form>
         <p className="text-sm text-center mt-4 text-muted-foreground">
-          ¿Ya tienes cuenta? <Link to="/login" className="text-primary font-medium">Inicia sesión</Link>
+          ¿Ya tienes cuenta?{" "}
+          <Link to="/login" className="text-primary font-medium">
+            Inicia sesión
+          </Link>
         </p>
       </Card>
     </div>

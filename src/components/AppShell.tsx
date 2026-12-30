@@ -3,40 +3,132 @@ import { rutaPermitida } from "@/lib/permisos-rutas";
 import { useAuth, type AppRole } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { useRef } from "react";
-import { LayoutDashboard, FileText, Users, BookOpen, Truck, Receipt, Settings, ShieldCheck, BarChart3, LogOut, Wallet, ListChecks, Crown, Building2, FileSpreadsheet, Repeat, Package, Briefcase, TrendingDown, CreditCard, Sparkles, Plug, PieChart, AlertCircle, KeyRound, PackageCheck } from "lucide-react";
+import {
+  LayoutDashboard,
+  FileText,
+  Users,
+  BookOpen,
+  Truck,
+  Receipt,
+  Settings,
+  ShieldCheck,
+  BarChart3,
+  LogOut,
+  Wallet,
+  ListChecks,
+  Crown,
+  Building2,
+  FileSpreadsheet,
+  Repeat,
+  Package,
+  Briefcase,
+  TrendingDown,
+  CreditCard,
+  Sparkles,
+  Plug,
+  PieChart,
+  AlertCircle,
+  KeyRound,
+  PackageCheck,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useQuery } from "@tanstack/react-query";
 import logo from "@/assets/logo-ingresaas-horizontal.png";
 
-type Item = { to: string; label: string; icon: React.ComponentType<{ className?: string }>; roles?: AppRole[] };
+type Item = {
+  to: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  roles?: AppRole[];
+};
 
 const NAV: Item[] = [
   { to: "/superadmin", label: "Super Admin", icon: Crown, roles: ["super_admin"] },
-  { to: "/superadmin/suscripciones", label: "Suscripciones", icon: CreditCard, roles: ["super_admin"] },
+  {
+    to: "/superadmin/suscripciones",
+    label: "Suscripciones",
+    icon: CreditCard,
+    roles: ["super_admin"],
+  },
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/facturas", label: "Facturas", icon: FileText, roles: ["administrador", "agente_facturacion", "contador"] },
-  { to: "/cotizaciones", label: "Cotizaciones", icon: FileSpreadsheet, roles: ["administrador", "agente_facturacion", "contador"] },
-  { to: "/conduces", label: "Conduces", icon: PackageCheck, roles: ["administrador", "agente_facturacion", "contador"] },
-  { to: "/recurrentes", label: "Facturas Recurrentes", icon: Repeat, roles: ["administrador", "agente_facturacion"] },
+  {
+    to: "/facturas",
+    label: "Facturas",
+    icon: FileText,
+    roles: ["administrador", "agente_facturacion", "contador"],
+  },
+  {
+    to: "/cotizaciones",
+    label: "Cotizaciones",
+    icon: FileSpreadsheet,
+    roles: ["administrador", "agente_facturacion", "contador"],
+  },
+  {
+    to: "/conduces",
+    label: "Conduces",
+    icon: PackageCheck,
+    roles: ["administrador", "agente_facturacion", "contador"],
+  },
+  {
+    to: "/recurrentes",
+    label: "Facturas Recurrentes",
+    icon: Repeat,
+    roles: ["administrador", "agente_facturacion"],
+  },
   { to: "/cobros", label: "Cobros", icon: Wallet, roles: ["administrador", "agente_facturacion"] },
-  { to: "/cuentas-por-cobrar", label: "Cuentas por Cobrar", icon: AlertCircle, roles: ["administrador", "contador"] },
-  { to: "/clientes", label: "Clientes", icon: Users, roles: ["administrador", "agente_facturacion", "contador"] },
-  { to: "/productos", label: "Productos", icon: Package, roles: ["administrador", "agente_facturacion", "contador"] },
+  {
+    to: "/cuentas-por-cobrar",
+    label: "Cuentas por Cobrar",
+    icon: AlertCircle,
+    roles: ["administrador", "contador"],
+  },
+  {
+    to: "/clientes",
+    label: "Clientes",
+    icon: Users,
+    roles: ["administrador", "agente_facturacion", "contador"],
+  },
+  {
+    to: "/productos",
+    label: "Productos",
+    icon: Package,
+    roles: ["administrador", "agente_facturacion", "contador"],
+  },
   { to: "/proveedores", label: "Proveedores", icon: Truck, roles: ["administrador", "contador"] },
   { to: "/gastos", label: "Gastos", icon: TrendingDown, roles: ["administrador", "contador"] },
-  { to: "/cuentas", label: "Catálogo de Cuentas", icon: BookOpen, roles: ["administrador", "contador"] },
+  {
+    to: "/cuentas",
+    label: "Catálogo de Cuentas",
+    icon: BookOpen,
+    roles: ["administrador", "contador"],
+  },
   { to: "/asientos", label: "Asientos", icon: ListChecks, roles: ["administrador", "contador"] },
   { to: "/nomina", label: "Nómina", icon: Briefcase, roles: ["administrador", "contador"] },
   { to: "/reportes", label: "Reportes DGII", icon: BarChart3 },
-  { to: "/reportes-internos", label: "Ingresos y Gastos", icon: PieChart, roles: ["administrador"] },
+  {
+    to: "/reportes-internos",
+    label: "Ingresos y Gastos",
+    icon: PieChart,
+    roles: ["administrador"],
+  },
   { to: "/configuracion", label: "Configuración Fiscal", icon: Settings, roles: ["administrador"] },
   { to: "/api-integraciones", label: "API & Webhooks", icon: Plug, roles: ["administrador"] },
-  { to: "/perfil-empresa", label: "Perfil de Empresa", icon: Building2, roles: ["administrador", "contador", "agente_facturacion"] },
+  {
+    to: "/perfil-empresa",
+    label: "Perfil de Empresa",
+    icon: Building2,
+    roles: ["administrador", "contador", "agente_facturacion"],
+  },
   { to: "/auditoria", label: "Auditoría", icon: ShieldCheck, roles: ["administrador"] },
   { to: "/planes", label: "Planes", icon: Sparkles, roles: ["administrador"] },
   { to: "/suscripcion", label: "Mi Suscripción", icon: CreditCard, roles: ["administrador"] },
-  { to: "/mfa", label: "Seguridad", icon: KeyRound, roles: ["super_admin", "administrador", "contador", "agente_facturacion"] },
+  {
+    to: "/mfa",
+    label: "Seguridad",
+    icon: KeyRound,
+    roles: ["super_admin", "administrador", "contador", "agente_facturacion"],
+  },
 ];
 
 export function AppShell() {
@@ -78,21 +170,25 @@ export function AppShell() {
     queryFn: async () => {
       const path = empresa!.logo_url as string;
       if (/^https?:\/\//.test(path)) return path;
-      const { data } = await supabase.storage
-        .from("tenant-assets")
-        .createSignedUrl(path, 60 * 60);
+      const { data } = await supabase.storage.from("tenant-assets").createSignedUrl(path, 60 * 60);
       return data?.signedUrl ?? null;
     },
   });
 
   if (auth.loading) {
-    return <div className="flex h-screen items-center justify-center text-muted-foreground">Cargando…</div>;
+    return (
+      <div className="flex h-screen items-center justify-center text-muted-foreground">
+        Cargando…
+      </div>
+    );
   }
   if (!auth.session) {
     // Si el usuario cerró sesión a propósito va a la landing; si entró a una
     // ruta protegida sin sesión, al login.
     // C4b (B-017): <Navigate> redirige después del render (antes navigate() en pleno render daba un aviso de React)
-    return typeof window !== "undefined" ? <Navigate to={loggingOut.current ? "/" : "/login"} /> : null;
+    return typeof window !== "undefined" ? (
+      <Navigate to={loggingOut.current ? "/" : "/login"} />
+    ) : null;
   }
   if (auth.mfaPending) {
     // Sesión con contraseña correcta pero sin el código de la verificación en dos pasos.
@@ -157,16 +253,22 @@ export function AppShell() {
                 to={item.to}
                 className={cn(
                   "flex items-center gap-2 px-3 py-2 rounded-md text-sm transition-colors",
-                  active ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-secondary",
+                  active
+                    ? "bg-primary text-primary-foreground"
+                    : "text-foreground hover:bg-secondary",
                 )}
               >
                 <Icon className="h-4 w-4" />
                 <span className="flex-1">{item.label}</span>
                 {item.to === "/superadmin/suscripciones" && pendientesCount > 0 && (
-                  <span className={cn(
-                    "ml-auto inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-semibold",
-                    active ? "bg-primary-foreground text-primary" : "bg-destructive text-destructive-foreground"
-                  )}>
+                  <span
+                    className={cn(
+                      "ml-auto inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-semibold",
+                      active
+                        ? "bg-primary-foreground text-primary"
+                        : "bg-destructive text-destructive-foreground",
+                    )}
+                  >
                     {pendientesCount}
                   </span>
                 )}
@@ -193,8 +295,16 @@ export function AppShell() {
           // C1d (B-011): misma matriz del menú; la URL escrita a mano no abre páginas de otros roles
           <div className="max-w-md mx-auto mt-16 text-center space-y-3">
             <h2 className="text-lg font-semibold">No tienes acceso a esta sección</h2>
-            <p className="text-sm text-muted-foreground">Tu rol no incluye este módulo. Si lo necesitas, pídeselo al administrador de tu empresa.</p>
-            <Link to={isSuperAdmin ? "/superadmin" : "/dashboard"} className="text-sm text-primary underline">Volver al inicio</Link>
+            <p className="text-sm text-muted-foreground">
+              Tu rol no incluye este módulo. Si lo necesitas, pídeselo al administrador de tu
+              empresa.
+            </p>
+            <Link
+              to={isSuperAdmin ? "/superadmin" : "/dashboard"}
+              className="text-sm text-primary underline"
+            >
+              Volver al inicio
+            </Link>
           </div>
         )}
       </main>

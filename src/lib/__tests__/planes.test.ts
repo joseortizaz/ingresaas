@@ -12,7 +12,8 @@ const migracion = readFileSync(
 
 function preciosDeLaBase(): Record<string, [number, number, number]> {
   const out: Record<string, [number, number, number]> = {};
-  const re = /\('(\w+)'::public\.plan_codigo,\s*(\d+)::numeric,\s*(\d+)::numeric,\s*(\d+)::numeric\)/g;
+  const re =
+    /\('(\w+)'::public\.plan_codigo,\s*(\d+)::numeric,\s*(\d+)::numeric,\s*(\d+)::numeric\)/g;
   for (const m of migracion.matchAll(re)) out[m[1]] = [Number(m[2]), Number(m[3]), Number(m[4])];
   return out;
 }

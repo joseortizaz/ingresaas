@@ -15,7 +15,11 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { sendTransactionalEmailInternal } from "@/lib/email/send-internal.server";
 
 function fmtMoneyServer(n: number): string {
-  return new Intl.NumberFormat("es-DO", { style: "currency", currency: "DOP", minimumFractionDigits: 2 }).format(n);
+  return new Intl.NumberFormat("es-DO", {
+    style: "currency",
+    currency: "DOP",
+    minimumFractionDigits: 2,
+  }).format(n);
 }
 
 function fmtDateServer(iso: string): string {
@@ -116,7 +120,8 @@ export async function ejecutarRecordatoriosDeCuotas(): Promise<RecordatoriosResu
       for (const cuota of (cuotasVencidas ?? []) as CuotaRow[]) {
         if (Number(cuota.monto_pagado) >= Number(cuota.monto)) continue;
         const diasMora = Math.floor(
-          (Date.parse(`${hoyStr}T00:00:00Z`) - Date.parse(`${cuota.fecha_vencimiento}T00:00:00Z`)) / 86_400_000,
+          (Date.parse(`${hoyStr}T00:00:00Z`) - Date.parse(`${cuota.fecha_vencimiento}T00:00:00Z`)) /
+            86_400_000,
         );
         const ok = await notificarCuota({ tenant, cuota, tipo: "mora", diasMora });
         if (ok) {
@@ -163,7 +168,11 @@ async function notificarCuota(args: {
     .eq("id", factura.cliente_id)
     .maybeSingle();
   if (clErr || !cliente) {
-    console.error("[recordatorios-cuotas] no se encontró el cliente de la factura", factura.id, clErr);
+    console.error(
+      "[recordatorios-cuotas] no se encontró el cliente de la factura",
+      factura.id,
+      clErr,
+    );
     return false;
   }
   if (!cliente.email) {
@@ -203,7 +212,12 @@ async function notificarCuota(args: {
   });
 
   if (!sendResult.ok) {
-    console.error("[recordatorios-cuotas] no se pudo enviar", templateName, cuota.id, sendResult.reason);
+    console.error(
+      "[recordatorios-cuotas] no se pudo enviar",
+      templateName,
+      cuota.id,
+      sendResult.reason,
+    );
     return false;
   }
   return true;

@@ -16,27 +16,53 @@ export interface AuthState {
   mfaPending: boolean;
 }
 
-export function useAuth(): AuthState & { hasRole: (r: AppRole) => boolean; hasAny: (rs: AppRole[]) => boolean } {
+export function useAuth(): AuthState & {
+  hasRole: (r: AppRole) => boolean;
+  hasAny: (rs: AppRole[]) => boolean;
+} {
   const [state, setState] = useState<AuthState>({
-    loading: true, session: null, user: null, tenantId: null, nombre: null, roles: [], debeCambiarPassword: false, mfaPending: false,
+    loading: true,
+    session: null,
+    user: null,
+    tenantId: null,
+    nombre: null,
+    roles: [],
+    debeCambiarPassword: false,
+    mfaPending: false,
   });
 
   useEffect(() => {
     let mounted = true;
     const load = async (session: Session | null) => {
       if (!session) {
-        if (mounted) setState({ loading: false, session: null, user: null, tenantId: null, nombre: null, roles: [], debeCambiarPassword: false, mfaPending: false });
+        if (mounted)
+          setState({
+            loading: false,
+            session: null,
+            user: null,
+            tenantId: null,
+            nombre: null,
+            roles: [],
+            debeCambiarPassword: false,
+            mfaPending: false,
+          });
         return;
       }
       const [{ data: profile }, { data: roles }] = await Promise.all([
-        supabase.from("profiles").select("tenant_id, nombre, debe_cambiar_password").eq("id", session.user.id).maybeSingle(),
+        supabase
+          .from("profiles")
+          .select("tenant_id, nombre, debe_cambiar_password")
+          .eq("id", session.user.id)
+          .maybeSingle(),
         supabase.from("user_roles").select("role").eq("user_id", session.user.id),
       ]);
       let mfaPending = false;
       try {
         const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
         mfaPending = aal?.nextLevel === "aal2" && aal?.currentLevel !== "aal2";
-      } catch { /* MFA no disponible: se ignora */ }
+      } catch {
+        /* MFA no disponible: se ignora */
+      }
       if (!mounted) return;
       setState({
         loading: false,
@@ -49,9 +75,16 @@ export function useAuth(): AuthState & { hasRole: (r: AppRole) => boolean; hasAn
         mfaPending,
       });
     };
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, s) => { load(s); });
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_e, s) => {
+      load(s);
+    });
     supabase.auth.getSession().then(({ data }) => load(data.session));
-    return () => { mounted = false; subscription.unsubscribe(); };
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   return {

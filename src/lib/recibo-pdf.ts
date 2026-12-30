@@ -61,11 +61,20 @@ export async function generateReciboPdf(d: ReciboPdfData): Promise<jsPDF> {
   if (d.companyLogoUrl) {
     const img = await loadImageAsDataUrl(d.companyLogoUrl);
     if (img) {
-      const maxW = 150, maxH = 90;
+      const maxW = 150,
+        maxH = 90;
       const ratio = Math.min(maxW / img.w, maxH / img.h);
-      const w = img.w * ratio, h = img.h * ratio;
-      try { doc.addImage(img.data, "PNG", left, 48, w, h); }
-      catch { try { doc.addImage(img.data, "JPEG", left, 48, w, h); } catch { /* skip */ } }
+      const w = img.w * ratio,
+        h = img.h * ratio;
+      try {
+        doc.addImage(img.data, "PNG", left, 48, w, h);
+      } catch {
+        try {
+          doc.addImage(img.data, "JPEG", left, 48, w, h);
+        } catch {
+          /* skip */
+        }
+      }
       yLogoBottom = 48 + h;
     }
   }
@@ -85,13 +94,23 @@ export async function generateReciboPdf(d: ReciboPdfData): Promise<jsPDF> {
 
   // Empresa emisora
   let y = Math.max(yLogoBottom + 20, 160);
-  if (d.companyRnc) { doc.text(`RNC: ${d.companyRnc}`, left, y); y += 14; }
+  if (d.companyRnc) {
+    doc.text(`RNC: ${d.companyRnc}`, left, y);
+    y += 14;
+  }
   if (d.companyAddress) {
     const lines = doc.splitTextToSize(d.companyAddress, pageW - 96);
-    doc.text(lines, left, y); y += 14 * lines.length;
+    doc.text(lines, left, y);
+    y += 14 * lines.length;
   }
-  if (d.companyPhone) { doc.text(d.companyPhone, left, y); y += 14; }
-  if (d.companyEmail) { doc.text(d.companyEmail, left, y); y += 14; }
+  if (d.companyPhone) {
+    doc.text(d.companyPhone, left, y);
+    y += 14;
+  }
+  if (d.companyEmail) {
+    doc.text(d.companyEmail, left, y);
+    y += 14;
+  }
 
   y += 8;
   doc.setDrawColor(220);
@@ -120,12 +139,20 @@ export async function generateReciboPdf(d: ReciboPdfData): Promise<jsPDF> {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(10);
   doc.setTextColor(90);
-  doc.text(`RNC/Cédula: ${d.clientDocumento || "N/A"}`, left, y); y += 14;
-  if (d.clientEmail) { doc.text(`Email: ${d.clientEmail}`, left, y); y += 14; }
-  if (d.clientTelefono) { doc.text(`Tel: ${d.clientTelefono}`, left, y); y += 14; }
+  doc.text(`RNC/Cédula: ${d.clientDocumento || "N/A"}`, left, y);
+  y += 14;
+  if (d.clientEmail) {
+    doc.text(`Email: ${d.clientEmail}`, left, y);
+    y += 14;
+  }
+  if (d.clientTelefono) {
+    doc.text(`Tel: ${d.clientTelefono}`, left, y);
+    y += 14;
+  }
   if (d.clientDireccion) {
     const lines = doc.splitTextToSize(`Dirección: ${d.clientDireccion}`, midX - 10 - left);
-    doc.text(lines, left, y); y += 14 * lines.length;
+    doc.text(lines, left, y);
+    y += 14 * lines.length;
   }
 
   y += 20;
@@ -163,12 +190,17 @@ export async function generateReciboPdf(d: ReciboPdfData): Promise<jsPDF> {
   const totLabelX = left + 320;
   const totValX = right;
 
-  const row = (label: string, value: string, opts?: { bold?: boolean; color?: [number, number, number]; size?: number }) => {
+  const row = (
+    label: string,
+    value: string,
+    opts?: { bold?: boolean; color?: [number, number, number]; size?: number },
+  ) => {
     doc.setFont("helvetica", opts?.bold ? "bold" : "normal");
     doc.setFontSize(opts?.size ?? 10);
     doc.setTextColor(90);
     doc.text(label, totLabelX, y);
-    if (opts?.color) doc.setTextColor(...opts.color); else doc.setTextColor(20);
+    if (opts?.color) doc.setTextColor(...opts.color);
+    else doc.setTextColor(20);
     doc.text(value, totValX, y, { align: "right" });
     y += (opts?.size ?? 10) + 8;
   };
@@ -203,7 +235,9 @@ export async function generateReciboPdf(d: ReciboPdfData): Promise<jsPDF> {
   doc.setTextColor(140);
   doc.text("Gracias por su preferencia.", pageW / 2, pageH - 50, { align: "center" });
   doc.setFontSize(9);
-  doc.text("Generado por IngreSaaS - Software de Contabilidad", pageW / 2, pageH - 34, { align: "center" });
+  doc.text("Generado por IngreSaaS - Software de Contabilidad", pageW / 2, pageH - 34, {
+    align: "center",
+  });
 
   return doc;
 }

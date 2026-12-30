@@ -16,7 +16,10 @@ export const infoCuentasAcceso = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await exigirSuperAdmin(context.userId);
-    const out: Record<string, { creada: string; ultimoIngreso: string | null; confirmada: boolean }> = {};
+    const out: Record<
+      string,
+      { creada: string; ultimoIngreso: string | null; confirmada: boolean }
+    > = {};
     for (let page = 1; page <= 20; page++) {
       const { data, error } = await supabaseAdmin.auth.admin.listUsers({ page, perPage: 200 });
       if (error) throw new Error(error.message);
@@ -39,42 +42,63 @@ export const infoCuentasAcceso = createServerFn({ method: "POST" })
 export const eliminarEmpresa = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
-    z.object({
-      tenantId: z.string().uuid(),
-      motivo: z.string().trim().max(300).optional(),
-    }).parse(input),
+    z
+      .object({
+        tenantId: z.string().uuid(),
+        motivo: z.string().trim().max(300).optional(),
+      })
+      .parse(input),
   )
   .handler(async ({ data, context }) => {
     const { userId } = context;
     await exigirSuperAdmin(userId);
 
     const { data: tenant } = await supabaseAdmin
-      .from("tenants").select("id, razon_social, rnc").eq("id", data.tenantId).maybeSingle();
+      .from("tenants")
+      .select("id, razon_social, rnc")
+      .eq("id", data.tenantId)
+      .maybeSingle();
     if (!tenant) throw new Error("La empresa ya no existe");
     const { data: tEmail } = await (supabaseAdmin as any)
-      .from("tenants").select("email_registro, origen").eq("id", data.tenantId).maybeSingle();
+      .from("tenants")
+      .select("email_registro, origen")
+      .eq("id", data.tenantId)
+      .maybeSingle();
 
     // Nunca la empresa del propio super administrador
     const { data: saRoles } = await supabaseAdmin
-      .from("user_roles").select("user_id").eq("tenant_id", data.tenantId).eq("role", "super_admin");
-    if ((saRoles ?? []).length > 0) throw new Error("No se puede eliminar la empresa de la plataforma");
+      .from("user_roles")
+      .select("user_id")
+      .eq("tenant_id", data.tenantId)
+      .eq("role", "super_admin");
+    if ((saRoles ?? []).length > 0)
+      throw new Error("No se puede eliminar la empresa de la plataforma");
     const { data: miPerfil } = await supabaseAdmin
-      .from("profiles").select("tenant_id").eq("id", userId).maybeSingle();
+      .from("profiles")
+      .select("tenant_id")
+      .eq("id", userId)
+      .maybeSingle();
     if (!miPerfil?.tenant_id) throw new Error("No se encontró la empresa de la plataforma");
 
     // Solo si no tiene datos de negocio
     const tablas = ["facturas", "cobros", "clientes", "proveedores", "asientos_contables"] as const;
     for (const t of tablas) {
       const { count } = await (supabaseAdmin as any)
-        .from(t).select("id", { count: "exact", head: true }).eq("tenant_id", data.tenantId);
+        .from(t)
+        .select("id", { count: "exact", head: true })
+        .eq("tenant_id", data.tenantId);
       if ((count ?? 0) > 0) {
-        throw new Error(`No se puede eliminar: la empresa tiene datos (${t}). Suspéndela en su lugar.`);
+        throw new Error(
+          `No se puede eliminar: la empresa tiene datos (${t}). Suspéndela en su lugar.`,
+        );
       }
     }
 
     // Cuentas de acceso que pertenecen a esta empresa
     const { data: perfiles } = await supabaseAdmin
-      .from("profiles").select("id, email").eq("tenant_id", data.tenantId);
+      .from("profiles")
+      .select("id, email")
+      .eq("tenant_id", data.tenantId);
     const correos = (perfiles ?? []).map((p) => p.email).filter(Boolean);
 
     // Registrar ANTES de borrar, en la empresa de la plataforma (el log propio de
@@ -103,13 +127,18 @@ export const eliminarEmpresa = createServerFn({ method: "POST" })
     const noEliminadas: string[] = [];
     for (const p of perfiles ?? []) {
       const { data: esSuper } = await supabaseAdmin
-        .from("user_roles").select("role").eq("user_id", p.id).eq("role", "super_admin");
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", p.id)
+        .eq("role", "super_admin");
       if ((esSuper ?? []).length > 0) continue;
       const { error } = await supabaseAdmin.auth.admin.deleteUser(p.id);
       if (error) noEliminadas.push(p.email ?? p.id);
     }
     if (noEliminadas.length) {
-      throw new Error(`La empresa se eliminó, pero no se pudo borrar la cuenta de acceso de: ${noEliminadas.join(", ")}`);
+      throw new Error(
+        `La empresa se eliminó, pero no se pudo borrar la cuenta de acceso de: ${noEliminadas.join(", ")}`,
+      );
     }
     return { ok: true, correos };
   });

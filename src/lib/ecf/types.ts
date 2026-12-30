@@ -9,8 +9,14 @@ export type TipoECF = "31" | "32" | "33" | "34" | "41" | "43" | "44" | "45" | "4
 export type EstadoEmisorECF = "no_iniciado" | "en_pruebas" | "certificado" | "suspendido";
 export type AmbienteECF = "testecf" | "certificacion" | "produccion";
 export type EstadoEnvioECF =
-  | "pendiente" | "firmado" | "enviado" | "en_proceso"
-  | "aceptado" | "aceptado_condicional" | "rechazado" | "contingencia";
+  | "pendiente"
+  | "firmado"
+  | "enviado"
+  | "en_proceso"
+  | "aceptado"
+  | "aceptado_condicional"
+  | "rechazado"
+  | "contingencia";
 
 export interface EmisorECF {
   rnc: string;

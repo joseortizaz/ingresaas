@@ -10,11 +10,21 @@ export const Route = createFileRoute("/_authenticated/asientos")({ component: As
 function Asientos() {
   const { data } = useQuery({
     queryKey: ["asientos"],
-    queryFn: async () => (await supabase.from("asientos_contables").select("*, asiento_lineas(*, cuentas_contables(codigo, nombre))").order("created_at", { ascending: false }).limit(50)).data ?? [],
+    queryFn: async () =>
+      (
+        await supabase
+          .from("asientos_contables")
+          .select("*, asiento_lineas(*, cuentas_contables(codigo, nombre))")
+          .order("created_at", { ascending: false })
+          .limit(50)
+      ).data ?? [],
   });
   return (
     <div>
-      <PageHeader title="Asientos Contables" description="Generados automáticamente a partir de facturas y cobros" />
+      <PageHeader
+        title="Asientos Contables"
+        description="Generados automáticamente a partir de facturas y cobros"
+      />
       <div className="space-y-3">
         {(data ?? []).map((a: any) => (
           <Card key={a.id} className="p-4">
@@ -23,12 +33,19 @@ function Asientos() {
                 <div className="font-semibold">
                   {a.concepto}
                   {a.origen === "anulacion_factura" && (
-                    <span className="ml-2 text-xs rounded px-1.5 py-0.5 bg-destructive/10 text-destructive align-middle">Reversión</span>
+                    <span className="ml-2 text-xs rounded px-1.5 py-0.5 bg-destructive/10 text-destructive align-middle">
+                      Reversión
+                    </span>
                   )}
                 </div>
-                <div className="text-xs text-muted-foreground">{fmtDate(a.fecha)} · {a.origen}</div>
+                <div className="text-xs text-muted-foreground">
+                  {fmtDate(a.fecha)} · {a.origen}
+                </div>
               </div>
-              <div className="text-right text-sm"><div>Débito: {fmtMoney(a.total_debito)}</div><div>Crédito: {fmtMoney(a.total_credito)}</div></div>
+              <div className="text-right text-sm">
+                <div>Débito: {fmtMoney(a.total_debito)}</div>
+                <div>Crédito: {fmtMoney(a.total_credito)}</div>
+              </div>
             </div>
             <table className="w-full text-sm">
               <tbody>
@@ -36,15 +53,21 @@ function Asientos() {
                   <tr key={l.id} className="border-t border-border">
                     <td className="py-1.5 font-mono text-xs">{l.cuentas_contables?.codigo}</td>
                     <td className="py-1.5">{l.cuentas_contables?.nombre}</td>
-                    <td className="py-1.5 text-right">{Number(l.debito) > 0 ? fmtMoney(l.debito) : ""}</td>
-                    <td className="py-1.5 text-right">{Number(l.credito) > 0 ? fmtMoney(l.credito) : ""}</td>
+                    <td className="py-1.5 text-right">
+                      {Number(l.debito) > 0 ? fmtMoney(l.debito) : ""}
+                    </td>
+                    <td className="py-1.5 text-right">
+                      {Number(l.credito) > 0 ? fmtMoney(l.credito) : ""}
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </Card>
         ))}
-        {(!data || data.length === 0) && <div className="text-muted-foreground">Aún no hay asientos.</div>}
+        {(!data || data.length === 0) && (
+          <div className="text-muted-foreground">Aún no hay asientos.</div>
+        )}
       </div>
     </div>
   );

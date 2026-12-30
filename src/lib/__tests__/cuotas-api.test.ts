@@ -4,12 +4,42 @@ import { conCuotas } from "../cuotas-api.server";
 describe("conCuotas", () => {
   it("agrega cuotas ordenadas, monto_inicial y saldo", () => {
     const r = conCuotas({
-      id: "f1", total: "10000", monto_pagado: "4000",
+      id: "f1",
+      total: "10000",
+      monto_pagado: "4000",
       factura_cuotas: [
-        { id: "c2", numero_cuota: 2, fecha_vencimiento: "2026-10-30", monto: "2000", monto_pagado: "0", estado: "pendiente" },
-        { id: "c1", numero_cuota: 1, fecha_vencimiento: "2026-09-30", monto: "2000", monto_pagado: "2000", estado: "pagada" },
-        { id: "c3", numero_cuota: 3, fecha_vencimiento: "2026-11-30", monto: "2000", monto_pagado: "0", estado: "pendiente" },
-        { id: "c4", numero_cuota: 4, fecha_vencimiento: "2026-12-30", monto: "2000", monto_pagado: "0", estado: "pendiente" },
+        {
+          id: "c2",
+          numero_cuota: 2,
+          fecha_vencimiento: "2026-10-30",
+          monto: "2000",
+          monto_pagado: "0",
+          estado: "pendiente",
+        },
+        {
+          id: "c1",
+          numero_cuota: 1,
+          fecha_vencimiento: "2026-09-30",
+          monto: "2000",
+          monto_pagado: "2000",
+          estado: "pagada",
+        },
+        {
+          id: "c3",
+          numero_cuota: 3,
+          fecha_vencimiento: "2026-11-30",
+          monto: "2000",
+          monto_pagado: "0",
+          estado: "pendiente",
+        },
+        {
+          id: "c4",
+          numero_cuota: 4,
+          fecha_vencimiento: "2026-12-30",
+          monto: "2000",
+          monto_pagado: "0",
+          estado: "pendiente",
+        },
       ],
     });
     expect(r.monto_inicial).toBe(2000);

@@ -42,9 +42,7 @@ export interface SendInternalParams {
   idempotencyKey?: string;
 }
 
-export type SendInternalResult =
-  | { ok: true }
-  | { ok: false; reason: string };
+export type SendInternalResult = { ok: true } | { ok: false; reason: string };
 
 /**
  * Envía (encola) un correo transaccional usando el service role, sin
@@ -103,7 +101,9 @@ export async function sendTransactionalEmailInternal(
     .maybeSingle();
 
   if (tokenLookupError) {
-    console.error("[email interno] Falló lookup de token de unsubscribe", { error: tokenLookupError });
+    console.error("[email interno] Falló lookup de token de unsubscribe", {
+      error: tokenLookupError,
+    });
     return { ok: false, reason: "No se pudo preparar el correo" };
   }
 
@@ -113,10 +113,15 @@ export async function sendTransactionalEmailInternal(
     unsubscribeToken = generateToken();
     const { error: tokenError } = await supabaseAdmin
       .from("email_unsubscribe_tokens")
-      .upsert({ token: unsubscribeToken, email: normalizedEmail }, { onConflict: "email", ignoreDuplicates: true });
+      .upsert(
+        { token: unsubscribeToken, email: normalizedEmail },
+        { onConflict: "email", ignoreDuplicates: true },
+      );
 
     if (tokenError) {
-      console.error("[email interno] Falló creación de token de unsubscribe", { error: tokenError });
+      console.error("[email interno] Falló creación de token de unsubscribe", {
+        error: tokenError,
+      });
       return { ok: false, reason: "No se pudo preparar el correo" };
     }
 
@@ -127,7 +132,9 @@ export async function sendTransactionalEmailInternal(
       .maybeSingle();
 
     if (reReadError || !storedToken) {
-      console.error("[email interno] Falló re-lectura del token de unsubscribe", { error: reReadError });
+      console.error("[email interno] Falló re-lectura del token de unsubscribe", {
+        error: reReadError,
+      });
       return { ok: false, reason: "No se pudo preparar el correo" };
     }
     unsubscribeToken = storedToken.token;
@@ -148,7 +155,8 @@ export async function sendTransactionalEmailInternal(
   const element = React.createElement(template.component, templateData);
   const html = await render(element);
   const plainText = await render(element, { plainText: true });
-  const resolvedSubject = typeof template.subject === "function" ? template.subject(templateData) : template.subject;
+  const resolvedSubject =
+    typeof template.subject === "function" ? template.subject(templateData) : template.subject;
 
   // 4. Encolar (el procesador de la cola maneja envío/reintentos, igual que
   // para los correos disparados desde el cliente)

@@ -27,7 +27,10 @@ function serializeError(error: unknown): { message: string; stack?: string } {
  * rechaza — si el webhook mismo falla, se traga en silencio para no romper
  * el manejo de errores que ya existía (console.error sigue corriendo aparte).
  */
-export async function reportError(error: unknown, context: Record<string, unknown> = {}): Promise<void> {
+export async function reportError(
+  error: unknown,
+  context: Record<string, unknown> = {},
+): Promise<void> {
   const webhookUrl = process.env.ERROR_WEBHOOK_URL;
   if (!webhookUrl) return;
 

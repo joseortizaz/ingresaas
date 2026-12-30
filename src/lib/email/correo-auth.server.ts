@@ -58,7 +58,12 @@ export interface CorreoAuth {
 }
 
 /** Enlace de verificación de Supabase Auth (GET /auth/v1/verify). */
-export function urlVerificacion(supabaseUrl: string, tokenHash: string, tipo: string, redirectTo?: string): string {
+export function urlVerificacion(
+  supabaseUrl: string,
+  tokenHash: string,
+  tipo: string,
+  redirectTo?: string,
+): string {
   const u = new URL("/auth/v1/verify", supabaseUrl);
   u.searchParams.set("token", tokenHash);
   u.searchParams.set("type", tipo);
@@ -95,7 +100,8 @@ export function correosDelHook(carga: CargaHookEnvio, supabaseUrl: string): Corr
   if (tipo === "email_change" && carga.user.new_email) {
     const out: CorreoAuth[] = [];
     if (d.token_hash_new) out.push(uno(carga.user.new_email, d.token_hash_new, d.token_new));
-    if (d.token_hash) out.push(uno(carga.user.email ?? carga.user.new_email, d.token_hash, d.token));
+    if (d.token_hash)
+      out.push(uno(carga.user.email ?? carga.user.new_email, d.token_hash, d.token));
     if (!out.length) out.push(uno(carga.user.new_email, undefined, d.token));
     return out;
   }
@@ -105,13 +111,23 @@ export function correosDelHook(carga: CargaHookEnvio, supabaseUrl: string): Corr
 }
 
 /** Renderiza un correo de autenticación: HTML, texto plano y asunto. */
-export async function renderizarCorreoAuth(c: CorreoAuth): Promise<{ html: string; text: string; asunto: string }> {
+export async function renderizarCorreoAuth(
+  c: CorreoAuth,
+): Promise<{ html: string; text: string; asunto: string }> {
   const elemento = React.createElement(PLANTILLAS[c.tipo], c.props);
-  return { html: await render(elemento), text: await render(elemento, { plainText: true }), asunto: ASUNTOS[c.tipo] };
+  return {
+    html: await render(elemento),
+    text: await render(elemento, { plainText: true }),
+    asunto: ASUNTOS[c.tipo],
+  };
 }
 
 /** Renderiza y encola un correo de autenticación. */
-export async function encolarCorreoAuth(supabase: SupabaseClient<any, any>, c: CorreoAuth, runId: string): Promise<void> {
+export async function encolarCorreoAuth(
+  supabase: SupabaseClient<any, any>,
+  c: CorreoAuth,
+  runId: string,
+): Promise<void> {
   const { html, text } = await renderizarCorreoAuth(c);
   const messageId = crypto.randomUUID();
 

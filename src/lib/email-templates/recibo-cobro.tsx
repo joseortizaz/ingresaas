@@ -1,4 +1,4 @@
-import * as React from 'react'
+import * as React from "react";
 import {
   Body,
   Container,
@@ -9,45 +9,47 @@ import {
   Preview,
   Section,
   Text,
-} from '@react-email/components'
-import type { TemplateEntry } from './registry'
+} from "@react-email/components";
+import type { TemplateEntry } from "./registry";
 
 interface ReciboCobroProps {
-  companyName?: string
-  companyRnc?: string | null
-  companyAddress?: string | null
-  companyPhone?: string | null
-  clientName?: string
-  invoiceNcf?: string
-  invoiceTotal?: string
-  amountPaid?: string
-  amountPending?: string
-  paymentDate?: string
-  paymentMethod?: string
-  bankName?: string | null
-  note?: string | null
-  receiptNumber?: string
+  companyName?: string;
+  companyRnc?: string | null;
+  companyAddress?: string | null;
+  companyPhone?: string | null;
+  clientName?: string;
+  invoiceNcf?: string;
+  invoiceTotal?: string;
+  amountPaid?: string;
+  amountPending?: string;
+  paymentDate?: string;
+  paymentMethod?: string;
+  bankName?: string | null;
+  note?: string | null;
+  receiptNumber?: string;
 }
 
 const ReciboCobroEmail = ({
-  companyName = 'Su empresa',
+  companyName = "Su empresa",
   companyRnc,
   companyAddress,
   companyPhone,
-  clientName = 'Cliente',
-  invoiceNcf = '',
-  invoiceTotal = '',
-  amountPaid = '',
-  amountPending = '',
-  paymentDate = '',
-  paymentMethod = '',
+  clientName = "Cliente",
+  invoiceNcf = "",
+  invoiceTotal = "",
+  amountPaid = "",
+  amountPending = "",
+  paymentDate = "",
+  paymentMethod = "",
   bankName,
   note,
-  receiptNumber = '',
+  receiptNumber = "",
 }: ReciboCobroProps) => (
   <Html lang="es" dir="ltr">
     <Head />
-    <Preview>Recibo de pago {receiptNumber} — Factura {invoiceNcf}</Preview>
+    <Preview>
+      Recibo de pago {receiptNumber} — Factura {invoiceNcf}
+    </Preview>
     <Body style={main}>
       <Container style={container}>
         <Heading style={h1}>{companyName}</Heading>
@@ -79,7 +81,7 @@ const ReciboCobroEmail = ({
           <Text style={label}>Vía de recepción</Text>
           <Text style={value}>
             {paymentMethod}
-            {bankName ? ` — ${bankName}` : ''}
+            {bankName ? ` — ${bankName}` : ""}
           </Text>
 
           {note ? (
@@ -90,48 +92,57 @@ const ReciboCobroEmail = ({
           ) : null}
         </Section>
 
-        <Text style={footer}>
-          Gracias por su pago. Conserve este recibo como comprobante.
-        </Text>
+        <Text style={footer}>Gracias por su pago. Conserve este recibo como comprobante.</Text>
       </Container>
     </Body>
   </Html>
-)
+);
 
 export const template = {
   component: ReciboCobroEmail,
   subject: (d: Record<string, any>) =>
-    `Recibo de pago ${d.receiptNumber ?? ''} — Factura ${d.invoiceNcf ?? ''}`.trim(),
-  displayName: 'Recibo de cobro',
+    `Recibo de pago ${d.receiptNumber ?? ""} — Factura ${d.invoiceNcf ?? ""}`.trim(),
+  displayName: "Recibo de cobro",
   previewData: {
-    companyName: 'Ceapsi SRL',
-    companyRnc: '131-12345-6',
-    clientName: 'Cliente Ejemplo',
-    invoiceNcf: 'B0100000001',
-    invoiceTotal: 'RD$10,000.00',
-    amountPaid: 'RD$4,000.00',
-    amountPending: 'RD$6,000.00',
-    paymentDate: '24/05/2026',
-    paymentMethod: 'Transferencia',
-    bankName: 'Banco Popular',
-    note: 'Abono parcial acordado por whatsapp.',
-    receiptNumber: 'REC-000123',
+    companyName: "Ceapsi SRL",
+    companyRnc: "131-12345-6",
+    clientName: "Cliente Ejemplo",
+    invoiceNcf: "B0100000001",
+    invoiceTotal: "RD$10,000.00",
+    amountPaid: "RD$4,000.00",
+    amountPending: "RD$6,000.00",
+    paymentDate: "24/05/2026",
+    paymentMethod: "Transferencia",
+    bankName: "Banco Popular",
+    note: "Abono parcial acordado por whatsapp.",
+    receiptNumber: "REC-000123",
   },
-} satisfies TemplateEntry
+} satisfies TemplateEntry;
 
-const main = { backgroundColor: '#ffffff', fontFamily: 'Arial, sans-serif' }
-const container = { padding: '24px 28px', maxWidth: '560px' }
-const h1 = { fontSize: '22px', fontWeight: 'bold' as const, color: '#0f172a', margin: '0 0 4px' }
-const h2 = { fontSize: '18px', fontWeight: 'bold' as const, color: '#0f172a', margin: '8px 0 4px' }
-const meta = { fontSize: '12px', color: '#64748b', margin: '0 0 2px' }
-const hr = { borderColor: '#e2e8f0', margin: '20px 0' }
+const main = { backgroundColor: "#ffffff", fontFamily: "Arial, sans-serif" };
+const container = { padding: "24px 28px", maxWidth: "560px" };
+const h1 = { fontSize: "22px", fontWeight: "bold" as const, color: "#0f172a", margin: "0 0 4px" };
+const h2 = { fontSize: "18px", fontWeight: "bold" as const, color: "#0f172a", margin: "8px 0 4px" };
+const meta = { fontSize: "12px", color: "#64748b", margin: "0 0 2px" };
+const hr = { borderColor: "#e2e8f0", margin: "20px 0" };
 const card = {
-  border: '1px solid #e2e8f0',
-  borderRadius: '8px',
-  padding: '16px 18px',
-  margin: '16px 0 24px',
-}
-const label = { fontSize: '11px', color: '#64748b', textTransform: 'uppercase' as const, margin: '10px 0 2px', letterSpacing: '0.05em' }
-const value = { fontSize: '14px', color: '#0f172a', margin: '0 0 4px', fontWeight: 500 as const }
-const amount = { fontSize: '18px', color: '#0f172a', margin: '0 0 4px', fontWeight: 700 as const }
-const footer = { fontSize: '12px', color: '#94a3b8', margin: '24px 0 0', textAlign: 'center' as const }
+  border: "1px solid #e2e8f0",
+  borderRadius: "8px",
+  padding: "16px 18px",
+  margin: "16px 0 24px",
+};
+const label = {
+  fontSize: "11px",
+  color: "#64748b",
+  textTransform: "uppercase" as const,
+  margin: "10px 0 2px",
+  letterSpacing: "0.05em",
+};
+const value = { fontSize: "14px", color: "#0f172a", margin: "0 0 4px", fontWeight: 500 as const };
+const amount = { fontSize: "18px", color: "#0f172a", margin: "0 0 4px", fontWeight: 700 as const };
+const footer = {
+  fontSize: "12px",
+  color: "#94a3b8",
+  margin: "24px 0 0",
+  textAlign: "center" as const,
+};

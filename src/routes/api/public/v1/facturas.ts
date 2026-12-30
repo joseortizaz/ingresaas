@@ -19,7 +19,10 @@ const createSchema = z.object({
   cliente_id: z.string().uuid(),
   // B-067: se documenta en minúsculas (b01, b02, b15) y se acepta también en mayúsculas; la base usa B01, B02, B15.
   // Los mismos tipos que ofrece la pantalla de nueva factura (B14 no existe en la base).
-  tipo_ncf: z.string().transform((s) => s.trim().toUpperCase()).pipe(z.enum(["B01", "B02", "B15"])),
+  tipo_ncf: z
+    .string()
+    .transform((s) => s.trim().toUpperCase())
+    .pipe(z.enum(["B01", "B02", "B15"])),
   condicion_pago: z.enum(["contado", "credito"]).default("contado"),
   fecha: z.string().default(today),
   tipo_descuento: z.enum(["monto", "porcentaje"]).default("monto"),
@@ -60,7 +63,11 @@ export const Route = createFileRoute("/api/public/v1/facturas")({
         const auth = await authenticate(request);
         if (auth instanceof Response) return auth;
         let body: unknown;
-        try { body = await request.json(); } catch { return jsonError(400, "invalid_json", "Body inválido"); }
+        try {
+          body = await request.json();
+        } catch {
+          return jsonError(400, "invalid_json", "Body inválido");
+        }
         const parsed = createSchema.safeParse(body);
         if (!parsed.success) return jsonError(400, "validation", parsed.error.message);
         const p = parsed.data;
@@ -77,7 +84,10 @@ export const Route = createFileRoute("/api/public/v1/facturas")({
         } as never);
         if (error) return jsonError(400, "rpc_error", error.message);
         const { data: factura } = await supabaseAdmin
-          .from("facturas").select("*, factura_lineas(*)").eq("id", facturaId as unknown as string).single();
+          .from("facturas")
+          .select("*, factura_lineas(*)")
+          .eq("id", facturaId as unknown as string)
+          .single();
         return jsonOk({ data: factura }, 201);
       },
     },

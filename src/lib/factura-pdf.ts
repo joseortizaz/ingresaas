@@ -72,7 +72,9 @@ const RD = (n: number) =>
   "RD$" +
   Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-async function loadImageAsDataUrl(url: string): Promise<{ data: string; w: number; h: number } | null> {
+async function loadImageAsDataUrl(
+  url: string,
+): Promise<{ data: string; w: number; h: number } | null> {
   try {
     const res = await fetch(url);
     if (!res.ok) return null;
@@ -105,7 +107,8 @@ export async function generateFacturaPdf(d: FacturaPdfData): Promise<jsPDF> {
   let yLogoBottom = 60;
   {
     // En el servidor llega el logo ya cargado (companyLogo); en el navegador, su URL.
-    const img = d.companyLogo ?? (d.companyLogoUrl ? await loadImageAsDataUrl(d.companyLogoUrl) : null);
+    const img =
+      d.companyLogo ?? (d.companyLogoUrl ? await loadImageAsDataUrl(d.companyLogoUrl) : null);
     if (img) {
       const maxW = 150;
       const maxH = 90;
@@ -117,7 +120,9 @@ export async function generateFacturaPdf(d: FacturaPdfData): Promise<jsPDF> {
       } catch {
         try {
           doc.addImage(img.data, "JPEG", left, 48, w, h);
-        } catch { /* skip */ }
+        } catch {
+          /* skip */
+        }
       }
       yLogoBottom = 48 + h;
     }
@@ -137,7 +142,8 @@ export async function generateFacturaPdf(d: FacturaPdfData): Promise<jsPDF> {
   doc.setFontSize(10);
   doc.setTextColor(90);
   doc.text(`Fecha Emisión: ${d.fechaEmision}`, right, 106, { align: "right" });
-  const terminoTexto = d.condicionTexto || (d.fechaVencimiento ? `Vencimiento: ${d.fechaVencimiento}` : null);
+  const terminoTexto =
+    d.condicionTexto || (d.fechaVencimiento ? `Vencimiento: ${d.fechaVencimiento}` : null);
   if (terminoTexto) {
     const terminoLines = doc.splitTextToSize(terminoTexto, 220);
     doc.text(terminoLines, right, 120, { align: "right" });
@@ -154,14 +160,23 @@ export async function generateFacturaPdf(d: FacturaPdfData): Promise<jsPDF> {
   doc.setTextColor(90);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(10);
-  if (d.companyRnc) { doc.text(`RNC: ${d.companyRnc}`, left, y); y += 14; }
+  if (d.companyRnc) {
+    doc.text(`RNC: ${d.companyRnc}`, left, y);
+    y += 14;
+  }
   if (d.companyAddress) {
     const lines = doc.splitTextToSize(d.companyAddress, pageW - 96);
     doc.text(lines, left, y);
     y += 14 * lines.length;
   }
-  if (d.companyPhone) { doc.text(d.companyPhone, left, y); y += 14; }
-  if (d.companyEmail) { doc.text(d.companyEmail, left, y); y += 14; }
+  if (d.companyPhone) {
+    doc.text(d.companyPhone, left, y);
+    y += 14;
+  }
+  if (d.companyEmail) {
+    doc.text(d.companyEmail, left, y);
+    y += 14;
+  }
 
   y += 8;
   doc.setDrawColor(220);
@@ -195,9 +210,16 @@ export async function generateFacturaPdf(d: FacturaPdfData): Promise<jsPDF> {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(10);
   doc.setTextColor(90);
-  doc.text(`RNC/Cédula: ${d.clienteDocumento || "N/A"}`, left, y); y += 14;
-  if (d.clienteEmail) { doc.text(`Email: ${d.clienteEmail}`, left, y); y += 14; }
-  if (d.clienteTelefono) { doc.text(`Tel: ${d.clienteTelefono}`, left, y); y += 14; }
+  doc.text(`RNC/Cédula: ${d.clienteDocumento || "N/A"}`, left, y);
+  y += 14;
+  if (d.clienteEmail) {
+    doc.text(`Email: ${d.clienteEmail}`, left, y);
+    y += 14;
+  }
+  if (d.clienteTelefono) {
+    doc.text(`Tel: ${d.clienteTelefono}`, left, y);
+    y += 14;
+  }
   if (d.clienteDireccion) {
     const lines = doc.splitTextToSize(`Dirección: ${d.clienteDireccion}`, midX - 10 - left);
     doc.text(lines, left, y);
@@ -246,7 +268,12 @@ export async function generateFacturaPdf(d: FacturaPdfData): Promise<jsPDF> {
       doc.setTextColor(20);
     }
     doc.text(descLines, colDesc, y);
-    doc.text(sinPrecios && ln.unidad ? `${ln.cantidad} ${ln.unidad}` : String(ln.cantidad), colCantX, y, { align: "right" });
+    doc.text(
+      sinPrecios && ln.unidad ? `${ln.cantidad} ${ln.unidad}` : String(ln.cantidad),
+      colCantX,
+      y,
+      { align: "right" },
+    );
     if (!sinPrecios) {
       doc.text(RD(ln.precio), colPrec, y, { align: "right" });
       doc.text(RD(ln.subtotal), colSub, y, { align: "right" });
@@ -260,14 +287,20 @@ export async function generateFacturaPdf(d: FacturaPdfData): Promise<jsPDF> {
 
   // ----- Conduce: datos de entrega, notas y firmas -----
   if (sinPrecios) {
-    const needed = 40 + (d.datosEntrega?.length ?? 0) * 16 + (d.notas ? 50 : 0) + (d.firmas?.length ? 110 : 0);
-    if (y + needed > pageH - 90) { doc.addPage(); y = 60; }
+    const needed =
+      40 + (d.datosEntrega?.length ?? 0) * 16 + (d.notas ? 50 : 0) + (d.firmas?.length ? 110 : 0);
+    if (y + needed > pageH - 90) {
+      doc.addPage();
+      y = 60;
+    }
     if (d.datosEntrega?.length) {
       doc.setFontSize(10);
       for (const it of d.datosEntrega) {
-        doc.setFont("helvetica", "bold"); doc.setTextColor(20, 28, 56);
+        doc.setFont("helvetica", "bold");
+        doc.setTextColor(20, 28, 56);
         doc.text(`${it.label}:`, left, y);
-        doc.setFont("helvetica", "normal"); doc.setTextColor(60);
+        doc.setFont("helvetica", "normal");
+        doc.setTextColor(60);
         const vl = doc.splitTextToSize(it.value, right - left - 130);
         doc.text(vl, left + 130, y);
         y += 16 * vl.length;
@@ -275,9 +308,12 @@ export async function generateFacturaPdf(d: FacturaPdfData): Promise<jsPDF> {
       y += 6;
     }
     if (d.notas) {
-      doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.setTextColor(20, 28, 56);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(10);
+      doc.setTextColor(20, 28, 56);
       doc.text("Notas:", left, y);
-      doc.setFont("helvetica", "normal"); doc.setTextColor(60);
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(60);
       const nl = doc.splitTextToSize(d.notas, right - left - 50);
       doc.text(nl, left + 50, y);
       y += 14 * nl.length + 8;
@@ -291,9 +327,12 @@ export async function generateFacturaPdf(d: FacturaPdfData): Promise<jsPDF> {
         const x = left + i * (w + gap);
         doc.setDrawColor(120);
         doc.line(x, y, x + w, y);
-        doc.setFont("helvetica", "bold"); doc.setFontSize(9); doc.setTextColor(20, 28, 56);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(9);
+        doc.setTextColor(20, 28, 56);
         doc.text(label, x + w / 2, y + 14, { align: "center" });
-        doc.setFont("helvetica", "normal"); doc.setTextColor(120);
+        doc.setFont("helvetica", "normal");
+        doc.setTextColor(120);
         doc.text("Nombre, cédula, firma y fecha", x + w / 2, y + 26, { align: "center" });
       });
       y += 40;
@@ -304,7 +343,11 @@ export async function generateFacturaPdf(d: FacturaPdfData): Promise<jsPDF> {
   const totLabelX = left + 320;
   const totValX = right;
 
-  const row = (label: string, value: string, opts?: { bold?: boolean; color?: [number, number, number]; size?: number }) => {
+  const row = (
+    label: string,
+    value: string,
+    opts?: { bold?: boolean; color?: [number, number, number]; size?: number },
+  ) => {
     doc.setFont("helvetica", opts?.bold ? "bold" : "normal");
     doc.setFontSize(opts?.size ?? 10);
     doc.setTextColor(90);
@@ -341,9 +384,13 @@ export async function generateFacturaPdf(d: FacturaPdfData): Promise<jsPDF> {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(10);
   doc.setTextColor(140);
-  doc.text(d.piePagina || "Gracias por su preferencia.", pageW / 2, pageH - 50, { align: "center" });
+  doc.text(d.piePagina || "Gracias por su preferencia.", pageW / 2, pageH - 50, {
+    align: "center",
+  });
   doc.setFontSize(9);
-  doc.text("Generado por IngreSaaS - Software de Contabilidad", pageW / 2, pageH - 34, { align: "center" });
+  doc.text("Generado por IngreSaaS - Software de Contabilidad", pageW / 2, pageH - 34, {
+    align: "center",
+  });
 
   return doc;
 }

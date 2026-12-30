@@ -41,7 +41,11 @@ export const Route = createFileRoute("/api/public/v1/clientes")({
         const auth = await authenticate(request);
         if (auth instanceof Response) return auth;
         let body: unknown;
-        try { body = await request.json(); } catch { return jsonError(400, "invalid_json", "Body inválido"); }
+        try {
+          body = await request.json();
+        } catch {
+          return jsonError(400, "invalid_json", "Body inválido");
+        }
         const parsed = createSchema.safeParse(body);
         if (!parsed.success) return jsonError(400, "validation", parsed.error.message);
         const { data, error } = await supabaseAdmin

@@ -9,14 +9,22 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { fmtMoney, fmtDate, today } from "@/lib/format";
 import { ESTADO_LABEL, getPlan } from "@/lib/planes";
 import { CheckCircle2, Pause, Search, Pencil, XCircle, Briefcase, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/_authenticated/superadmin_/suscripciones")({ component: SuscripcionesAdmin });
+export const Route = createFileRoute("/_authenticated/superadmin_/suscripciones")({
+  component: SuscripcionesAdmin,
+});
 
 type Susc = any;
 
@@ -26,30 +34,38 @@ function SuscripcionesAdmin() {
   const [q, setQ] = useState("");
   const [filtroEstado, setFiltroEstado] = useState<string>("todos");
   const [editing, setEditing] = useState<Susc | null>(null);
-  const [accion, setAccion] = useState<"activar" | "suspender" | "editar" | "rechazar" | "activar_nomina" | "suspender_nomina" | null>(null);
+  const [accion, setAccion] = useState<
+    "activar" | "suspender" | "editar" | "rechazar" | "activar_nomina" | "suspender_nomina" | null
+  >(null);
 
   const { data: subs } = useQuery({
     queryKey: ["sa-subs"],
     enabled: auth.roles.includes("super_admin"),
-    queryFn: async () => (await supabase.from("suscripciones")
-      .select("*").order("created_at", { ascending: false })).data ?? [],
+    queryFn: async () =>
+      (await supabase.from("suscripciones").select("*").order("created_at", { ascending: false }))
+        .data ?? [],
   });
   const { data: tenants } = useQuery({
     queryKey: ["sa-tenants-min"],
     enabled: auth.roles.includes("super_admin"),
-    queryFn: async () => (await supabase.from("tenants").select("id, razon_social, rnc")).data ?? [],
+    queryFn: async () =>
+      (await supabase.from("tenants").select("id, razon_social, rnc")).data ?? [],
   });
 
   if (auth.loading) return <div className="text-muted-foreground">Cargando…</div>;
   if (!auth.roles.includes("super_admin")) {
-    return <div className="text-muted-foreground">Acceso restringido: solo super administradores.</div>;
+    return (
+      <div className="text-muted-foreground">Acceso restringido: solo super administradores.</div>
+    );
   }
 
   const tenantById = new Map((tenants ?? []).map((t: any) => [t.id, t]));
   const filtered = (subs ?? []).filter((s: Susc) => {
     const t = tenantById.get(s.tenant_id) as any;
-    const matchQ = !q || (t?.razon_social ?? "").toLowerCase().includes(q.toLowerCase())
-      || (t?.rnc ?? "").includes(q);
+    const matchQ =
+      !q ||
+      (t?.razon_social ?? "").toLowerCase().includes(q.toLowerCase()) ||
+      (t?.rnc ?? "").includes(q);
     const matchE = filtroEstado === "todos" || s.estado === filtroEstado;
     return matchQ && matchE;
   });
@@ -58,9 +74,11 @@ function SuscripcionesAdmin() {
     setEditing({
       ...s,
       fecha_inicio: s.fecha_inicio ?? today(),
-      fecha_termino: s.fecha_termino ?? new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
+      fecha_termino:
+        s.fecha_termino ?? new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
       nomina_fecha_inicio: s.nomina_fecha_inicio ?? today(),
-      nomina_fecha_termino: s.nomina_fecha_termino ?? new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
+      nomina_fecha_termino:
+        s.nomina_fecha_termino ?? new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
     });
     setAccion(a);
   };
@@ -69,16 +87,21 @@ function SuscripcionesAdmin() {
     setEditing({
       ...s,
       nomina_fecha_inicio: s.nomina_fecha_inicio ?? today(),
-      nomina_fecha_termino: s.nomina_fecha_termino ?? new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
+      nomina_fecha_termino:
+        s.nomina_fecha_termino ?? new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
     });
     setAccion(a);
   };
 
   const guardar = async () => {
     if (!editing || !accion) return;
-    let payload: any = { notas_admin: editing.notas_admin, referencia_pago: editing.referencia_pago };
+    let payload: any = {
+      notas_admin: editing.notas_admin,
+      referencia_pago: editing.referencia_pago,
+    };
     if (accion === "activar") {
-      if (!editing.fecha_inicio || !editing.fecha_termino) return toast.error("Indica las fechas de inicio y término");
+      if (!editing.fecha_inicio || !editing.fecha_termino)
+        return toast.error("Indica las fechas de inicio y término");
       payload = {
         ...payload,
         estado: "activa",
@@ -92,7 +115,8 @@ function SuscripcionesAdmin() {
     } else if (accion === "rechazar") {
       payload = { ...payload, estado: "cancelada" };
     } else if (accion === "activar_nomina") {
-      if (!editing.nomina_fecha_inicio || !editing.nomina_fecha_termino) return toast.error("Indica las fechas del módulo de nómina");
+      if (!editing.nomina_fecha_inicio || !editing.nomina_fecha_termino)
+        return toast.error("Indica las fechas del módulo de nómina");
       payload = {
         ...payload,
         nomina_estado: "activa",
@@ -118,7 +142,8 @@ function SuscripcionesAdmin() {
     const { error } = await supabase.from("suscripciones").update(payload).eq("id", editing.id);
     if (error) return toast.error(error.message);
     toast.success("Suscripción actualizada");
-    setEditing(null); setAccion(null);
+    setEditing(null);
+    setAccion(null);
     qc.invalidateQueries({ queryKey: ["sa-subs"] });
     qc.invalidateQueries({ queryKey: ["sa-subs-pendientes-count"] });
   };
@@ -127,14 +152,22 @@ function SuscripcionesAdmin() {
 
   return (
     <div>
-      <PageHeader title="Gestión de Suscripciones" description="Administra los planes, pagos y estados de cada empresa." />
+      <PageHeader
+        title="Gestión de Suscripciones"
+        description="Administra los planes, pagos y estados de cada empresa."
+      />
 
       {pendientes > 0 && (
         <Card className="p-4 mb-4 border-amber-500/40 bg-amber-500/5 flex items-start gap-3">
           <AlertCircle className="h-5 w-5 text-amber-600 mt-0.5 shrink-0" />
           <div className="text-sm">
-            Tienes <strong>{pendientes} solicitud{pendientes === 1 ? "" : "es"} de suscripción pendiente{pendientes === 1 ? "" : "s"}</strong> de revisión.
-            Verifica el pago por transferencia bancaria antes de activar el plan o el módulo de nómina.
+            Tienes{" "}
+            <strong>
+              {pendientes} solicitud{pendientes === 1 ? "" : "es"} de suscripción pendiente
+              {pendientes === 1 ? "" : "s"}
+            </strong>{" "}
+            de revisión. Verifica el pago por transferencia bancaria antes de activar el plan o el
+            módulo de nómina.
           </div>
         </Card>
       )}
@@ -142,9 +175,18 @@ function SuscripcionesAdmin() {
       <Card className="p-3 mb-4 flex flex-col sm:flex-row gap-2">
         <div className="relative flex-1">
           <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-          <Input className="pl-9" placeholder="Buscar por razón social o RNC…" value={q} onChange={(e) => setQ(e.target.value)} />
+          <Input
+            className="pl-9"
+            placeholder="Buscar por razón social o RNC…"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+          />
         </div>
-        <select className="rounded-md border border-input bg-background px-3 py-2 text-sm" value={filtroEstado} onChange={(e) => setFiltroEstado(e.target.value)}>
+        <select
+          className="rounded-md border border-input bg-background px-3 py-2 text-sm"
+          value={filtroEstado}
+          onChange={(e) => setFiltroEstado(e.target.value)}
+        >
           <option value="todos">Todos los estados</option>
           <option value="pendiente">Pendiente</option>
           <option value="activa">Activa</option>
@@ -172,12 +214,18 @@ function SuscripcionesAdmin() {
               const t = tenantById.get(s.tenant_id) as any;
               const est = ESTADO_LABEL[s.estado] ?? { label: s.estado, tone: "outline" as const };
               const plan = getPlan(s.plan);
-              const nEst: string = s.nomina_estado ?? (s.incluye_nomina ? "pendiente" : "no_solicitado");
+              const nEst: string =
+                s.nomina_estado ?? (s.incluye_nomina ? "pendiente" : "no_solicitado");
               const nominaBadge =
-                nEst === "activa" ? <Badge className="bg-emerald-600 hover:bg-emerald-600">Activa</Badge> :
-                nEst === "pendiente" ? <Badge variant="secondary">Pendiente</Badge> :
-                nEst === "suspendida" ? <Badge variant="destructive">Suspendida</Badge> :
-                <span className="text-muted-foreground text-xs">No solicitado</span>;
+                nEst === "activa" ? (
+                  <Badge className="bg-emerald-600 hover:bg-emerald-600">Activa</Badge>
+                ) : nEst === "pendiente" ? (
+                  <Badge variant="secondary">Pendiente</Badge>
+                ) : nEst === "suspendida" ? (
+                  <Badge variant="destructive">Suspendida</Badge>
+                ) : (
+                  <span className="text-muted-foreground text-xs">No solicitado</span>
+                );
               return (
                 <tr key={s.id} className="border-t border-border">
                   <td className="p-3">
@@ -187,14 +235,22 @@ function SuscripcionesAdmin() {
                   <td className="p-3">{plan.nombre}</td>
                   <td className="p-3">{nominaBadge}</td>
                   <td className="p-3 text-right font-mono">{fmtMoney(s.precio_total)}</td>
-                  <td className="p-3"><Badge variant={est.tone}>{est.label}</Badge></td>
+                  <td className="p-3">
+                    <Badge variant={est.tone}>{est.label}</Badge>
+                  </td>
                   <td className="p-3 text-xs">
                     {s.fecha_inicio ? (
-                      <>{fmtDate(s.fecha_inicio)} → {s.fecha_termino ? fmtDate(s.fecha_termino) : "—"}</>
-                    ) : <span className="text-muted-foreground">Sin activar</span>}
+                      <>
+                        {fmtDate(s.fecha_inicio)} →{" "}
+                        {s.fecha_termino ? fmtDate(s.fecha_termino) : "—"}
+                      </>
+                    ) : (
+                      <span className="text-muted-foreground">Sin activar</span>
+                    )}
                     {nEst === "activa" && s.nomina_fecha_inicio && (
                       <div className="text-emerald-700 mt-0.5">
-                        Nómina: {fmtDate(s.nomina_fecha_inicio)} → {s.nomina_fecha_termino ? fmtDate(s.nomina_fecha_termino) : "—"}
+                        Nómina: {fmtDate(s.nomina_fecha_inicio)} →{" "}
+                        {s.nomina_fecha_termino ? fmtDate(s.nomina_fecha_termino) : "—"}
                       </div>
                     )}
                   </td>
@@ -202,35 +258,66 @@ function SuscripcionesAdmin() {
                     <div className="flex flex-wrap gap-1 justify-end">
                       {s.estado === "pendiente" && (
                         <>
-                          <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white" onClick={() => openAccion(s, "activar")}>
+                          <Button
+                            size="sm"
+                            className="bg-emerald-600 hover:bg-emerald-700 text-white"
+                            onClick={() => openAccion(s, "activar")}
+                          >
                             <CheckCircle2 className="h-3 w-3 mr-1" /> Aprobar suscripción
                           </Button>
-                          <Button size="sm" variant="destructive" onClick={() => openAccionExt(s, "rechazar")}>
+                          <Button
+                            size="sm"
+                            variant="destructive"
+                            onClick={() => openAccionExt(s, "rechazar")}
+                          >
                             <XCircle className="h-3 w-3 mr-1" /> Rechazar
                           </Button>
                         </>
                       )}
-                      {s.estado !== "activa" && s.estado !== "cancelada" && s.estado !== "pendiente" && (
-                        <Button size="sm" variant="default" onClick={() => openAccion(s, "activar")}>
-                          <CheckCircle2 className="h-3 w-3 mr-1" /> Activar plan
-                        </Button>
-                      )}
+                      {s.estado !== "activa" &&
+                        s.estado !== "cancelada" &&
+                        s.estado !== "pendiente" && (
+                          <Button
+                            size="sm"
+                            variant="default"
+                            onClick={() => openAccion(s, "activar")}
+                          >
+                            <CheckCircle2 className="h-3 w-3 mr-1" /> Activar plan
+                          </Button>
+                        )}
                       {s.estado === "activa" && (
-                        <Button size="sm" variant="destructive" onClick={() => openAccion(s, "suspender")}>
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          onClick={() => openAccion(s, "suspender")}
+                        >
                           <Pause className="h-3 w-3 mr-1" /> Suspender plan
                         </Button>
                       )}
                       {(nEst === "pendiente" || nEst === "suspendida") && s.incluye_nomina && (
-                        <Button size="sm" className="bg-indigo-600 hover:bg-indigo-700 text-white" onClick={() => openAccionExt(s, "activar_nomina")}>
+                        <Button
+                          size="sm"
+                          className="bg-indigo-600 hover:bg-indigo-700 text-white"
+                          onClick={() => openAccionExt(s, "activar_nomina")}
+                        >
                           <Briefcase className="h-3 w-3 mr-1" /> Aprobar nómina
                         </Button>
                       )}
                       {nEst === "activa" && (
-                        <Button size="sm" variant="outline" onClick={() => openAccionExt(s, "suspender_nomina")}>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => openAccionExt(s, "suspender_nomina")}
+                        >
                           <Pause className="h-3 w-3 mr-1" /> Pausar nómina
                         </Button>
                       )}
-                      <Button size="sm" variant="outline" onClick={() => openAccion(s, "editar")} title="Editar">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => openAccion(s, "editar")}
+                        title="Editar"
+                      >
                         <Pencil className="h-3 w-3" />
                       </Button>
                     </div>
@@ -239,7 +326,11 @@ function SuscripcionesAdmin() {
               );
             })}
             {filtered.length === 0 && (
-              <tr><td colSpan={7} className="p-6 text-center text-muted-foreground">Sin suscripciones</td></tr>
+              <tr>
+                <td colSpan={7} className="p-6 text-center text-muted-foreground">
+                  Sin suscripciones
+                </td>
+              </tr>
             )}
           </tbody>
         </table>
@@ -260,17 +351,26 @@ function SuscripcionesAdmin() {
           {editing && (
             <div className="space-y-3">
               <div className="text-sm text-muted-foreground">
-                {(tenantById.get(editing.tenant_id) as any)?.razon_social} · Plan {getPlan(editing.plan).nombre} · {fmtMoney(editing.precio_total)}/mes
+                {(tenantById.get(editing.tenant_id) as any)?.razon_social} · Plan{" "}
+                {getPlan(editing.plan).nombre} · {fmtMoney(editing.precio_total)}/mes
               </div>
               {(accion === "activar" || accion === "editar") && (
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <Label>Inicio del plan *</Label>
-                    <Input type="date" value={editing.fecha_inicio ?? ""} onChange={(e) => setEditing({ ...editing, fecha_inicio: e.target.value })} />
+                    <Input
+                      type="date"
+                      value={editing.fecha_inicio ?? ""}
+                      onChange={(e) => setEditing({ ...editing, fecha_inicio: e.target.value })}
+                    />
                   </div>
                   <div>
                     <Label>Término del plan *</Label>
-                    <Input type="date" value={editing.fecha_termino ?? ""} onChange={(e) => setEditing({ ...editing, fecha_termino: e.target.value })} />
+                    <Input
+                      type="date"
+                      value={editing.fecha_termino ?? ""}
+                      onChange={(e) => setEditing({ ...editing, fecha_termino: e.target.value })}
+                    />
                   </div>
                 </div>
               )}
@@ -278,27 +378,58 @@ function SuscripcionesAdmin() {
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <Label>Inicio Nómina *</Label>
-                    <Input type="date" value={editing.nomina_fecha_inicio ?? ""} onChange={(e) => setEditing({ ...editing, nomina_fecha_inicio: e.target.value })} />
+                    <Input
+                      type="date"
+                      value={editing.nomina_fecha_inicio ?? ""}
+                      onChange={(e) =>
+                        setEditing({ ...editing, nomina_fecha_inicio: e.target.value })
+                      }
+                    />
                   </div>
                   <div>
                     <Label>Término Nómina *</Label>
-                    <Input type="date" value={editing.nomina_fecha_termino ?? ""} onChange={(e) => setEditing({ ...editing, nomina_fecha_termino: e.target.value })} />
+                    <Input
+                      type="date"
+                      value={editing.nomina_fecha_termino ?? ""}
+                      onChange={(e) =>
+                        setEditing({ ...editing, nomina_fecha_termino: e.target.value })
+                      }
+                    />
                   </div>
                 </div>
               )}
               <div>
                 <Label>Referencia de transferencia</Label>
-                <Input value={editing.referencia_pago ?? ""} onChange={(e) => setEditing({ ...editing, referencia_pago: e.target.value })} placeholder="No. de transferencia, banco…" />
+                <Input
+                  value={editing.referencia_pago ?? ""}
+                  onChange={(e) => setEditing({ ...editing, referencia_pago: e.target.value })}
+                  placeholder="No. de transferencia, banco…"
+                />
               </div>
               <div>
                 <Label>Notas internas</Label>
-                <Textarea rows={3} value={editing.notas_admin ?? ""} onChange={(e) => setEditing({ ...editing, notas_admin: e.target.value })} />
+                <Textarea
+                  rows={3}
+                  value={editing.notas_admin ?? ""}
+                  onChange={(e) => setEditing({ ...editing, notas_admin: e.target.value })}
+                />
               </div>
             </div>
           )}
           <DialogFooter>
-            <Button variant="outline" onClick={() => { setEditing(null); setAccion(null); }}>Cancelar</Button>
-            <Button onClick={guardar} variant={accion === "rechazar" || accion === "suspender" ? "destructive" : "default"}>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setEditing(null);
+                setAccion(null);
+              }}
+            >
+              Cancelar
+            </Button>
+            <Button
+              onClick={guardar}
+              variant={accion === "rechazar" || accion === "suspender" ? "destructive" : "default"}
+            >
               {accion === "activar" && "Activar plan"}
               {accion === "activar_nomina" && "Activar nómina"}
               {accion === "suspender" && "Suspender"}

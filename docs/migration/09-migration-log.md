@@ -474,6 +474,17 @@
 
 ### 2026-12-30 — **C5a aprobado por el usuario (L3)**.
 
+### 2026-12-30 — **C5a CERRADO**: Worker desplegado; el usuario comprobó en producción sesión, funciones de servidor y exportación a Excel.
+
+### 2026-12-30 — Fase B · C5b Formato y lint bloqueante (en verificación)
+- Rama `calidad/c5b-formato`. Lint de partida: 6 999 errores en 149 archivos (6 632 de Prettier, 366 `no-explicit-any`, 1 `no-non-null-asserted-optional-chain`) y 12 avisos.
+- Prettier en `src/`, `e2e/` y configuración (131 archivos). Fuera: `*.md`, `docs/`, `archivo/`, `infra/` (Prettier rellenaría las tablas de Markdown y reescribiría el historial). Nuevo script `format:check`; en CI el formato y el lint **bloquean**; `no-explicit-any` es aviso hasta C5c. Resultado: 0 errores, 378 avisos (366 `any`, 12 `react-refresh`).
+- Único cambio de código: `removeMember` exige la empresa del administrador (`profile?.tenant_id!` podía ser `undefined` y coincidir con un miembro inexistente).
+- Verificación de que el formateo no cambia el comportamiento: build antes y después comparado sin hashes ni espacios; solo difieren `team.functions` (el arreglo), claves de objeto sin comillas, el espacio final de textos JSX separado en su propio nodo (mismo texto) y la lista de archivos públicos (cambia en cada build). `tsc` limpio; vitest 62/62; **R1 24/24**.
+- Pendiente tras la fusión: añadir el commit del formateo a `.git-blame-ignore-revs` (su hash solo se conoce después del squash).
+
+### 2026-12-30 — **C5b aprobado por el usuario (L3)**.
+
 ### Siguiente
 - **Fase B:** C2 (facturación y cobros: B-024, B-032, B-029, B-031, B-020 ya hecho, B-021, B-016, B-054, B-048). **S7b** tras el periodo estable.
 - B-015, B-018/B-019 y B-041 **aplicadas en producción** (2026-12-21). B-061 también aplicada y probada en la app.

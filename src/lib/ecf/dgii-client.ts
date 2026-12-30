@@ -39,7 +39,10 @@ const BASE_URLS: Record<AmbienteECF, string> = {
   produccion: "https://ecf.dgii.gov/emisorreceptor",
 };
 
-export async function enviarECF(_xmlFirmado: string, _ambiente: AmbienteECF): Promise<ResultadoEnvioECF> {
+export async function enviarECF(
+  _xmlFirmado: string,
+  _ambiente: AmbienteECF,
+): Promise<ResultadoEnvioECF> {
   throw new Error(
     "enviarECF: pendiente de implementar -- las URLs y el mecanismo de autenticacion de los " +
       "servicios web de la DGII son placeholders sin confirmar. Ver el comentario al inicio de " +
@@ -47,7 +50,10 @@ export async function enviarECF(_xmlFirmado: string, _ambiente: AmbienteECF): Pr
   );
 }
 
-export async function consultarEstadoECF(_trackId: string, _ambiente: AmbienteECF): Promise<ResultadoConsultaECF> {
+export async function consultarEstadoECF(
+  _trackId: string,
+  _ambiente: AmbienteECF,
+): Promise<ResultadoConsultaECF> {
   throw new Error(
     "consultarEstadoECF: pendiente de implementar -- ver el comentario al inicio de " +
       "src/lib/ecf/dgii-client.ts.",

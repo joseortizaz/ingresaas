@@ -76,15 +76,27 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "IngreSaaS — Contabilidad y Facturación RD" },
-      { name: "description", content: "SaaS de contabilidad y facturación con NCF, ITBIS y asientos automáticos para República Dominicana." },
+      {
+        name: "description",
+        content:
+          "SaaS de contabilidad y facturación con NCF, ITBIS y asientos automáticos para República Dominicana.",
+      },
       { name: "author", content: "IngreSaaS" },
       { name: "google-site-verification", content: "ONhyyHSA23oFrx9PET-bdTGwAhQyvaHMWEJkvte3baY" },
       { property: "og:title", content: "IngreSaaS — Contabilidad y Facturación RD" },
-      { property: "og:description", content: "SaaS de contabilidad y facturación con NCF, ITBIS y asientos automáticos para República Dominicana." },
+      {
+        property: "og:description",
+        content:
+          "SaaS de contabilidad y facturación con NCF, ITBIS y asientos automáticos para República Dominicana.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "IngreSaaS — Contabilidad y Facturación RD" },
-      { name: "twitter:description", content: "SaaS de contabilidad y facturación con NCF, ITBIS y asientos automáticos para República Dominicana." },
+      {
+        name: "twitter:description",
+        content:
+          "SaaS de contabilidad y facturación con NCF, ITBIS y asientos automáticos para República Dominicana.",
+      },
       { property: "og:image", content: "https://ingresaas.net/og-image.png" },
       { name: "twitter:image", content: "https://ingresaas.net/og-image.png" },
     ],
@@ -134,7 +146,9 @@ function AuthSync() {
   const router = useRouter();
   const queryClient = useQueryClient();
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(() => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange(() => {
       router.invalidate();
       queryClient.invalidateQueries();
     });

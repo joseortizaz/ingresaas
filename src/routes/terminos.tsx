@@ -1,5 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { FileText, Scale, ShieldCheck, CreditCard, AlertTriangle, Mail, Building2 } from "lucide-react";
+import {
+  FileText,
+  Scale,
+  ShieldCheck,
+  CreditCard,
+  AlertTriangle,
+  Mail,
+  Building2,
+} from "lucide-react";
 import logo from "@/assets/logo-ingresaas-horizontal.png";
 
 export const Route = createFileRoute("/terminos")({
@@ -71,24 +79,22 @@ function Terminos() {
             Términos y condiciones de uso
           </h1>
           <p className="mt-4 text-slate-600 max-w-2xl">
-            Vigentes desde el {fechaVigencia}. Al registrarte o utilizar
-            IngreSaaS aceptas los términos descritos a continuación.
+            Vigentes desde el {fechaVigencia}. Al registrarte o utilizar IngreSaaS aceptas los
+            términos descritos a continuación.
           </p>
         </div>
 
         <div className="grid gap-6 md:grid-cols-2">
           <Section icon={Building2} title="1. Titularidad del servicio">
             <p>
-              <strong>IngreSaaS</strong> es una marca comercial propiedad
-              de <strong>Narnia Tech Solution, SRL</strong>, sociedad
-              constituida bajo las leyes de la República Dominicana, con RNC{" "}
-              <strong>1-33-74485-6</strong> (en adelante, "Narnia Tech" o "el
-              Proveedor").
+              <strong>IngreSaaS</strong> es una marca comercial propiedad de{" "}
+              <strong>Narnia Tech Solution, SRL</strong>, sociedad constituida bajo las leyes de la
+              República Dominicana, con RNC <strong>1-33-74485-6</strong> (en adelante, "Narnia
+              Tech" o "el Proveedor").
             </p>
             <p>
-              Cualquier referencia a "nosotros", "la plataforma" o "el
-              servicio" en estos términos se entiende hecha a Narnia Tech
-              Solution, SRL a través de su producto IngreSaaS.
+              Cualquier referencia a "nosotros", "la plataforma" o "el servicio" en estos términos
+              se entiende hecha a Narnia Tech Solution, SRL a través de su producto IngreSaaS.
             </p>
             <p>
               Sitio del grupo:{" "}
@@ -105,69 +111,62 @@ function Terminos() {
 
           <Section icon={FileText} title="2. Objeto del servicio">
             <p>
-              IngreSaaS es un software como servicio (SaaS) de
-              contabilidad y facturación orientado a empresas de República
-              Dominicana. Permite emitir comprobantes fiscales (NCF), llevar
-              inventario, registrar cobros, gestionar nómina y generar
-              reportes exigidos por la DGII (606, 607, 608, IT-1, IR-17, entre
-              otros).
+              IngreSaaS es un software como servicio (SaaS) de contabilidad y facturación orientado
+              a empresas de República Dominicana. Permite emitir comprobantes fiscales (NCF), llevar
+              inventario, registrar cobros, gestionar nómina y generar reportes exigidos por la DGII
+              (606, 607, 608, IT-1, IR-17, entre otros).
             </p>
             <p>
-              El servicio se ofrece "tal cual" y puede evolucionar en
-              funcionalidades. El uso de módulos específicos puede requerir
-              plan de suscripción vigente.
+              El servicio se ofrece "tal cual" y puede evolucionar en funcionalidades. El uso de
+              módulos específicos puede requerir plan de suscripción vigente.
             </p>
           </Section>
 
           <Section icon={ShieldCheck} title="3. Cuenta y responsabilidades del usuario">
             <p>
-              El titular de la cuenta es responsable de la veracidad de los
-              datos suministrados (razón social, RNC, direcciones, correos) y
-              de mantener actualizada la información de la empresa.
+              El titular de la cuenta es responsable de la veracidad de los datos suministrados
+              (razón social, RNC, direcciones, correos) y de mantener actualizada la información de
+              la empresa.
             </p>
             <p>
-              El usuario debe custodiar sus credenciales de acceso. Toda
-              actividad realizada bajo su cuenta se considera efectuada por
-              él. Notifíquenos de inmediato cualquier uso no autorizado.
+              El usuario debe custodiar sus credenciales de acceso. Toda actividad realizada bajo su
+              cuenta se considera efectuada por él. Notifíquenos de inmediato cualquier uso no
+              autorizado.
             </p>
             <p>
-              El usuario se compromete a utilizar la plataforma cumpliendo la
-              legislación dominicana aplicable, especialmente las normas de la
-              Dirección General de Impuestos Internos (DGII) y la Ley 172-13
-              de Protección de Datos Personales.
+              El usuario se compromete a utilizar la plataforma cumpliendo la legislación dominicana
+              aplicable, especialmente las normas de la Dirección General de Impuestos Internos
+              (DGII) y la Ley 172-13 de Protección de Datos Personales.
             </p>
           </Section>
 
           <Section icon={CreditCard} title="4. Planes, pagos y renovaciones">
             <p>
-              IngreSaaS puede ofrecerse en planes gratuitos o de pago.
-              Los precios, ciclos de facturación y límites de cada plan se
-              informan en la sección de suscripción dentro de la aplicación.
+              IngreSaaS puede ofrecerse en planes gratuitos o de pago. Los precios, ciclos de
+              facturación y límites de cada plan se informan en la sección de suscripción dentro de
+              la aplicación.
             </p>
             <p>
-              Las suscripciones se renuevan automáticamente al final de cada
-              ciclo, salvo cancelación previa desde el propio panel del
-              usuario. Los pagos realizados no son reembolsables una vez
-              consumido el período correspondiente.
+              Las suscripciones se renuevan automáticamente al final de cada ciclo, salvo
+              cancelación previa desde el propio panel del usuario. Los pagos realizados no son
+              reembolsables una vez consumido el período correspondiente.
             </p>
             <p>
-              El impago o rechazo del cargo puede suspender el acceso a
-              módulos de pago; los datos permanecerán disponibles según la
-              política de retención descrita en la página de seguridad.
+              El impago o rechazo del cargo puede suspender el acceso a módulos de pago; los datos
+              permanecerán disponibles según la política de retención descrita en la página de
+              seguridad.
             </p>
           </Section>
 
           <Section icon={ShieldCheck} title="5. Propiedad de los datos">
             <p>
-              Toda la información contable, comercial y fiscal cargada por el
-              cliente es y sigue siendo propiedad del cliente. Narnia Tech
-              actúa como encargado del tratamiento y utiliza los datos
-              únicamente para prestar el servicio y cumplir requerimientos
+              Toda la información contable, comercial y fiscal cargada por el cliente es y sigue
+              siendo propiedad del cliente. Narnia Tech actúa como encargado del tratamiento y
+              utiliza los datos únicamente para prestar el servicio y cumplir requerimientos
               legales.
             </p>
             <p>
-              El cliente puede solicitar la exportación o eliminación de sus
-              datos escribiendo a{" "}
+              El cliente puede solicitar la exportación o eliminación de sus datos escribiendo a{" "}
               <a
                 href="mailto:info@ingresaas.net"
                 className="text-brand-blue underline decoration-brand-blue/40 hover:decoration-brand-blue"
@@ -180,71 +179,62 @@ function Terminos() {
 
           <Section icon={FileText} title="6. Propiedad intelectual">
             <p>
-              El software, marca, logotipos, interfaz, código fuente y
-              documentación de IngreSaaS son propiedad exclusiva de
-              Narnia Tech Solution, SRL y están protegidos por las leyes
+              El software, marca, logotipos, interfaz, código fuente y documentación de IngreSaaS
+              son propiedad exclusiva de Narnia Tech Solution, SRL y están protegidos por las leyes
               dominicanas e internacionales de propiedad intelectual.
             </p>
             <p>
-              Queda prohibida su reproducción, ingeniería inversa,
-              redistribución o uso fuera del alcance de la suscripción
-              contratada.
+              Queda prohibida su reproducción, ingeniería inversa, redistribución o uso fuera del
+              alcance de la suscripción contratada.
             </p>
           </Section>
 
           <Section icon={AlertTriangle} title="7. Disponibilidad y limitación de responsabilidad">
             <p>
-              Narnia Tech realiza esfuerzos razonables para mantener el
-              servicio disponible, pero no garantiza operación ininterrumpida.
-              Podrán existir ventanas de mantenimiento o eventos ajenos al
-              proveedor (proveedores de nube, telecomunicaciones, cambios
-              regulatorios).
+              Narnia Tech realiza esfuerzos razonables para mantener el servicio disponible, pero no
+              garantiza operación ininterrumpida. Podrán existir ventanas de mantenimiento o eventos
+              ajenos al proveedor (proveedores de nube, telecomunicaciones, cambios regulatorios).
             </p>
             <p>
-              En la máxima medida permitida por la ley, Narnia Tech no será
-              responsable por lucro cesante, daños indirectos o consecuentes
-              derivados del uso o imposibilidad de uso de la plataforma. La
-              responsabilidad total no excederá los montos pagados por el
-              cliente en los últimos 3 meses.
+              En la máxima medida permitida por la ley, Narnia Tech no será responsable por lucro
+              cesante, daños indirectos o consecuentes derivados del uso o imposibilidad de uso de
+              la plataforma. La responsabilidad total no excederá los montos pagados por el cliente
+              en los últimos 3 meses.
             </p>
             <p>
-              La correcta declaración y pago de impuestos ante la DGII es
-              responsabilidad exclusiva del contribuyente. IngreSaaS es
-              una herramienta de apoyo y no sustituye el criterio de un
-              profesional contable o legal.
+              La correcta declaración y pago de impuestos ante la DGII es responsabilidad exclusiva
+              del contribuyente. IngreSaaS es una herramienta de apoyo y no sustituye el criterio de
+              un profesional contable o legal.
             </p>
           </Section>
 
           <Section icon={AlertTriangle} title="8. Uso aceptable y suspensión">
             <p>
-              Está prohibido usar la plataforma para actividades ilícitas,
-              cargar contenido malicioso, intentar vulnerar la seguridad,
-              revender el servicio sin autorización o emitir comprobantes que
-              no correspondan a operaciones reales.
+              Está prohibido usar la plataforma para actividades ilícitas, cargar contenido
+              malicioso, intentar vulnerar la seguridad, revender el servicio sin autorización o
+              emitir comprobantes que no correspondan a operaciones reales.
             </p>
             <p>
-              Narnia Tech podrá suspender o cancelar cuentas que incumplan
-              estos términos o que representen un riesgo para la plataforma o
-              para otros usuarios, notificando por correo cuando sea posible.
+              Narnia Tech podrá suspender o cancelar cuentas que incumplan estos términos o que
+              representen un riesgo para la plataforma o para otros usuarios, notificando por correo
+              cuando sea posible.
             </p>
           </Section>
 
           <Section icon={Scale} title="9. Legislación aplicable">
             <p>
-              Estos términos se rigen por las leyes de la República
-              Dominicana. Cualquier controversia derivada del uso del servicio
-              se someterá a los tribunales competentes del Distrito Nacional,
-              renunciando las partes a cualquier otro fuero.
+              Estos términos se rigen por las leyes de la República Dominicana. Cualquier
+              controversia derivada del uso del servicio se someterá a los tribunales competentes
+              del Distrito Nacional, renunciando las partes a cualquier otro fuero.
             </p>
           </Section>
 
           <Section icon={FileText} title="10. Modificaciones">
             <p>
-              Narnia Tech podrá actualizar estos términos para reflejar
-              cambios en el producto, la ley o la operación del negocio. La
-              versión vigente estará siempre publicada en esta página con su
-              fecha de actualización. El uso continuado del servicio después
-              de una modificación implica su aceptación.
+              Narnia Tech podrá actualizar estos términos para reflejar cambios en el producto, la
+              ley o la operación del negocio. La versión vigente estará siempre publicada en esta
+              página con su fecha de actualización. El uso continuado del servicio después de una
+              modificación implica su aceptación.
             </p>
           </Section>
 
@@ -275,7 +265,10 @@ function Terminos() {
 
         <p className="mt-12 text-xs text-slate-500">
           Ver también nuestra{" "}
-          <Link to="/seguridad" className="text-brand-blue underline decoration-brand-blue/40 hover:decoration-brand-blue">
+          <Link
+            to="/seguridad"
+            className="text-brand-blue underline decoration-brand-blue/40 hover:decoration-brand-blue"
+          >
             página de seguridad y privacidad
           </Link>
           .
