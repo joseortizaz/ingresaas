@@ -569,6 +569,11 @@
 
 ### 2026-12-30 — **M5 aprobado por el usuario (L3)**.
 
+### 2026-12-30 — **M5 CERRADO**: fusionado y Worker desplegado.
+
+### 2026-12-31 — Copias de seguridad de producción activadas
+- El usuario comprobó que el proyecto de producción, en una organización Free, **no tenía copias**. Lo transfirió a su organización de pago de la misma cuenta, siguiendo la guía oficial (sin mover datos, sin corte, mismas claves y cadenas de conexión). Ahora hay **copia diaria**. Detalle y restauración: `22-guia-corte.md` §D.
+
 ### Siguiente
 - **Fase B:** C2 (facturación y cobros: B-024, B-032, B-029, B-031, B-020 ya hecho, B-021, B-016, B-054, B-048). **S7b** tras el periodo estable.
 - B-015, B-018/B-019 y B-041 **aplicadas en producción** (2026-12-21). B-061 también aplicada y probada en la app.
