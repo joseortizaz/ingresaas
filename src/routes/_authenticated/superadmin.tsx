@@ -93,11 +93,11 @@ function SuperAdmin() {
           .limit(40)
       ).data ?? [],
   });
-  const { data: facturas } = useQuery({
-    queryKey: ["sa-facturas"],
+  // D2 (U-021): solo totales por empresa; el super admin no lee las facturas
+  const { data: resumen } = useQuery({
+    queryKey: ["sa-resumen-empresas"],
     enabled: auth.roles.includes("super_admin"),
-    queryFn: async () =>
-      (await supabase.from("facturas").select("tenant_id, total, fecha")).data ?? [],
+    queryFn: async () => (await supabase.rpc("resumen_empresas_superadmin")).data ?? [],
   });
 
   if (auth.loading) return <div className="text-muted-foreground">Cargando…</div>;
@@ -107,14 +107,16 @@ function SuperAdmin() {
     );
   }
 
-  const totalFacturado = (facturas ?? []).reduce((s, f) => s + Number(f.total ?? 0), 0);
-  const byTenant = new Map<string, { count: number; total: number }>();
-  (facturas ?? []).forEach((f) => {
-    const r = byTenant.get(f.tenant_id) ?? { count: 0, total: 0 };
-    r.count++;
-    r.total += Number(f.total ?? 0);
-    byTenant.set(f.tenant_id, r);
-  });
+  const totalFacturado = (resumen ?? []).reduce((s, r) => s + Number(r.total ?? 0), 0);
+  const totalFacturas = (resumen ?? []).reduce((s, r) => s + Number(r.facturas ?? 0), 0);
+  const byTenant = new Map<string, { count: number; total: number; mes: number }>();
+  (resumen ?? []).forEach((r) =>
+    byTenant.set(r.tenant_id, {
+      count: Number(r.facturas),
+      total: Number(r.total),
+      mes: Number(r.total_mes),
+    }),
+  );
   const usersByTenant = new Map<string, number>();
   (profiles ?? []).forEach((p) =>
     usersByTenant.set(p.tenant_id, (usersByTenant.get(p.tenant_id) ?? 0) + 1),
@@ -205,7 +207,7 @@ function SuperAdmin() {
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
         <Stat icon={Building2} label="Empresas" value={String(tenants?.length ?? 0)} />
         <Stat icon={Users} label="Usuarios" value={String(profiles?.length ?? 0)} />
-        <Stat icon={FileText} label="Facturas emitidas" value={String(facturas?.length ?? 0)} />
+        <Stat icon={FileText} label="Facturas emitidas" value={String(totalFacturas)} />
         <Stat icon={DollarSign} label="Volumen total" value={fmtMoney(totalFacturado)} />
       </div>
 
@@ -233,7 +235,7 @@ function SuperAdmin() {
           </thead>
           <tbody>
             {(tenants ?? []).map((t) => {
-              const stats = byTenant.get(t.id) ?? { count: 0, total: 0 };
+              const stats = byTenant.get(t.id) ?? { count: 0, total: 0, mes: 0 };
               const sub = subByTenant.get(t.id);
               const subActiva = sub?.estado === "activa";
               const nominaActiva = sub?.nomina_estado === "activa";
@@ -275,7 +277,12 @@ function SuperAdmin() {
                   </td>
                   <td className="p-3 text-right">{usersByTenant.get(t.id) ?? 0}</td>
                   <td className="p-3 text-right">{stats.count}</td>
-                  <td className="p-3 text-right font-mono">{fmtMoney(stats.total)}</td>
+                  <td className="p-3 text-right font-mono">
+                    {fmtMoney(stats.total)}
+                    <div className="text-xs text-muted-foreground">
+                      este mes {fmtMoney(stats.mes)}
+                    </div>
+                  </td>
                   <td className="p-3 text-xs text-muted-foreground">
                     {new Date(t.created_at).toLocaleDateString("es-DO")}
                   </td>

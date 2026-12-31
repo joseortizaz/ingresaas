@@ -55,16 +55,16 @@
              tabla             | admin_alfa | contador_alfa | agente_alfa | admin_beta | super_admin 
 -------------------------------+------------+---------------+-------------+------------+-------------
  api_keys                      |          0 |             0 |           0 |          0 |           0
- asientos_contables            |         21 |            21 |           0 |          1 |          22
- clientes                      |          6 |             6 |           6 |          2 |           8
- cobros                        |          4 |             4 |           4 |          0 |           4
+ asientos_contables            |         21 |            21 |           0 |          1 |           0
+ clientes                      |          6 |             6 |           6 |          2 |           0
+ cobros                        |          4 |             4 |           4 |          0 |           0
  conduces                      |          5 |             5 |           5 |          0 |           0
  cotizaciones                  |          6 |             6 |           6 |          0 |           0
  cuentas_contables             |         36 |            36 |           0 |         36 |          36
  empleados                     |          4 |             4 |           0 |          0 |           0
- facturas                      |         10 |            10 |          10 |          1 |          11
+ facturas                      |         10 |            10 |          10 |          1 |           0
  gastos                        |          3 |             3 |           0 |          0 |           0
- logs_auditoria                |         21 |             0 |           0 |          3 |          25
+ logs_auditoria                |         21 |             0 |           0 |          3 |           5
  nomina_detalle                |          6 |             6 |           0 |          0 |           0
  nominas                       |          2 |             2 |           0 |          0 |           0
  prestamos_empleado            |          1 |             1 |           0 |          0 |           0

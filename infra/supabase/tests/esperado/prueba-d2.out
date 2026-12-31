@@ -1,0 +1,14 @@
+ n  |                   caso                   |                     esperado                     |                    resultado                     | veredicto 
+----+------------------------------------------+--------------------------------------------------+--------------------------------------------------+-----------
+  1 | facturas de otras empresas               | n=0                                              | n=0                                              | OK
+  2 | cobros de otras empresas                 | n=0                                              | n=0                                              | OK
+  3 | clientes de otras empresas               | n=0                                              | n=0                                              | OK
+  4 | asientos de otras empresas               | n=0                                              | n=0                                              | OK
+  5 | líneas de asiento de otras empresas      | n=0                                              | n=0                                              | OK
+  6 | auditoría de otras empresas              | plataforma true, negocio 0                       | plataforma true, negocio 0                       | OK
+  7 | resumen por empresa                      | facturas true, total true                        | facturas true, total true                        | OK
+  8 | datos de plataforma                      | empresas true, perfiles true, suscripciones true | empresas true, perfiles true, suscripciones true | OK
+  9 | administrador de empresa pide el resumen | Sin permiso                                      | Sin permiso                                      | OK
+ 10 | el administrador ve sus facturas         | true                                             | true                                             | OK
+(10 rows)
+
