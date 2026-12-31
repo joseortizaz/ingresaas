@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { verificarPasswordActual } from "@/lib/password.functions";
+import { mensajeError } from "@/lib/errores";
 
 export function CambiarPasswordCard({ className = "" }: { className?: string }) {
   const [actual, setActual] = useState("");
@@ -49,8 +50,8 @@ export function CambiarPasswordCard({ className = "" }: { className?: string }) 
       setActual("");
       setPwd("");
       setPwd2("");
-    } catch (err: any) {
-      toast.error(err?.message ?? "No se pudo cambiar la contraseña");
+    } catch (err) {
+      toast.error(mensajeError(err) ?? "No se pudo cambiar la contraseña");
     } finally {
       setLoading(false);
     }

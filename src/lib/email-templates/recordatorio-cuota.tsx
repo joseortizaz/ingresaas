@@ -92,7 +92,7 @@ const RecordatorioCuotaEmail = ({
 
 export const template = {
   component: RecordatorioCuotaEmail,
-  subject: (d: Record<string, any>) =>
+  subject: (d: Record<string, unknown>) =>
     `Recordatorio: cuota ${d.cuotaNumero ?? ""} de la factura ${d.invoiceNcf ?? ""} vence pronto`.trim(),
   displayName: "Recordatorio de cuota",
   previewData: {

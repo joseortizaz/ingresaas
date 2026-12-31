@@ -2,6 +2,7 @@
 // (navegador) y el adjunto del correo (servidor), para que ambos PDF sean idénticos. El cliente de
 // Supabase que se recibe es el del usuario: la RLS limita la consulta a su empresa.
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
 import type { FacturaPdfData } from "@/lib/factura-pdf";
 import type { ImagenPdf } from "@/lib/imagen-bytes";
 import { fmtDate, condicionFacturaTexto } from "@/lib/format";
@@ -14,7 +15,7 @@ export interface OpcionesLogo {
 }
 
 export async function datosFacturaPdf(
-  sb: SupabaseClient<any, any>,
+  sb: SupabaseClient<Database>,
   facturaId: string,
   opciones: OpcionesLogo = {},
 ): Promise<FacturaPdfData | null> {
@@ -34,20 +35,20 @@ export async function datosFacturaPdf(
       .limit(1),
   ]);
   if (!f) return null;
-  const t: any = (tenantRows ?? [])[0] ?? {};
-  const c: any = (f as any).clientes ?? {};
+  const t = tenantRows?.[0];
+  const c = f.clientes;
   let companyLogoUrl: string | null = null;
   let companyLogo: ImagenPdf | null = null;
-  if (t.logo_url) {
+  if (t?.logo_url) {
     if (opciones.logo) companyLogo = await opciones.logo(t.logo_url).catch(() => null);
     else if (opciones.logoUrl)
       companyLogoUrl = await opciones.logoUrl(t.logo_url).catch(() => null);
   }
   return {
-    companyName: t.nombre_comercial || t.razon_social || "",
-    companyRnc: t.rnc,
-    companyAddress: t.direccion,
-    companyPhone: t.telefono,
+    companyName: t?.nombre_comercial || t?.razon_social || "",
+    companyRnc: t?.rnc,
+    companyAddress: t?.direccion,
+    companyPhone: t?.telefono,
     companyEmail: null,
     companyLogoUrl,
     companyLogo,
@@ -56,11 +57,11 @@ export async function datosFacturaPdf(
     fechaVencimiento: f.fecha_vencimiento ? fmtDate(f.fecha_vencimiento) : null,
     condicionTexto: condicionFacturaTexto(f.condicion_pago, f.fecha, f.fecha_vencimiento),
     estado: f.estado,
-    clienteNombre: c.razon_social || "—",
-    clienteDocumento: c.documento,
-    clienteEmail: c.email,
-    clienteTelefono: c.telefono,
-    clienteDireccion: c.direccion,
+    clienteNombre: c?.razon_social || "—",
+    clienteDocumento: c?.documento,
+    clienteEmail: c?.email,
+    clienteTelefono: c?.telefono,
+    clienteDireccion: c?.direccion,
     lineas: (lineas ?? []).map((l) => ({
       descripcion: l.descripcion,
       cantidad: Number(l.cantidad),

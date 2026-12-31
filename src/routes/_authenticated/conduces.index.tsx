@@ -17,7 +17,9 @@ import {
 import { Plus, Pencil, FileDown, Truck, PackageCheck, Ban, Undo2 } from "lucide-react";
 import { fmtDate, today } from "@/lib/format";
 import { toast } from "sonner";
+import type { Tables } from "@/integrations/supabase/types";
 import { generateConducePdf } from "@/lib/conduce-pdf";
+import { mensajeError } from "@/lib/errores";
 
 export const Route = createFileRoute("/_authenticated/conduces/")({ component: Conduces });
 
@@ -42,10 +44,10 @@ function Conduces() {
   });
 
   // Diálogo de entrega (quién recibió) y de anulación (motivo)
-  const [entrega, setEntrega] = useState<any | null>(null);
+  const [entrega, setEntrega] = useState<Pick<Tables<"conduces">, "id" | "numero"> | null>(null);
   const [recibidoPor, setRecibidoPor] = useState("");
   const [fechaEntrega, setFechaEntrega] = useState(today());
-  const [anular, setAnular] = useState<any | null>(null);
+  const [anular, setAnular] = useState<Pick<Tables<"conduces">, "id" | "numero"> | null>(null);
   const [motivo, setMotivo] = useState("");
 
   const cambiarEstado = useMutation({
@@ -71,7 +73,7 @@ function Conduces() {
       setEntrega(null);
       setAnular(null);
     },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e) => toast.error(e.message),
   });
 
   const descargarPdf = async (id: string) => {
@@ -92,9 +94,9 @@ function Conduces() {
           .limit(1),
       ]);
       if (!con) return toast.error("Conduce no encontrado");
-      const t: any = (tenantRows ?? [])[0] ?? {};
+      const t = tenantRows?.[0];
       let logoUrl: string | null = null;
-      if (t.logo_url) {
+      if (t?.logo_url) {
         const { data: sig } = await supabase.storage
           .from("tenant-assets")
           .createSignedUrl(t.logo_url, 3600);
@@ -106,8 +108,8 @@ function Conduces() {
         empresa: { ...t, logoUrl },
       });
       doc.save(`${con.numero}.pdf`);
-    } catch (e: any) {
-      toast.error(e?.message ?? "Error al generar PDF");
+    } catch (e) {
+      toast.error(mensajeError(e) ?? "Error al generar PDF");
     }
   };
 
@@ -229,7 +231,7 @@ function Conduces() {
             {errLista && (
               <tr>
                 <td colSpan={6} className="p-6 text-center text-destructive">
-                  No se pudieron cargar los conduces: {(errLista as any).message}
+                  No se pudieron cargar los conduces: {errLista.message}
                 </td>
               </tr>
             )}
@@ -274,6 +276,7 @@ function Conduces() {
             <Button
               disabled={cambiarEstado.isPending}
               onClick={() =>
+                entrega &&
                 cambiarEstado.mutate({
                   id: entrega.id,
                   estado: "entregado",
@@ -308,7 +311,9 @@ function Conduces() {
             <Button
               variant="destructive"
               disabled={!motivo.trim() || cambiarEstado.isPending}
-              onClick={() => cambiarEstado.mutate({ id: anular.id, estado: "anulado", motivo })}
+              onClick={() =>
+                anular && cambiarEstado.mutate({ id: anular.id, estado: "anulado", motivo })
+              }
             >
               Anular conduce
             </Button>

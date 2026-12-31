@@ -89,7 +89,7 @@ const AvisoMoraEmail = ({
 
 export const template = {
   component: AvisoMoraEmail,
-  subject: (d: Record<string, any>) =>
+  subject: (d: Record<string, unknown>) =>
     `Aviso de atraso en el pago — Factura ${d.invoiceNcf ?? ""}`.trim(),
   displayName: "Aviso de mora",
   previewData: {

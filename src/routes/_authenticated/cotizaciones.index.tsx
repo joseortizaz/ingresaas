@@ -20,6 +20,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { AvisoNcf } from "@/components/AvisoNcf";
+import { mensajeError } from "@/lib/errores";
 
 export const Route = createFileRoute("/_authenticated/cotizaciones/")({ component: Cotizaciones });
 
@@ -53,7 +54,7 @@ function Cotizaciones() {
       qc.invalidateQueries({ queryKey: ["cotizaciones"] });
       toast.success("Estado actualizado");
     },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e) => toast.error(e.message),
   });
 
   const descargarPdf = async (cotizacionId: string) => {
@@ -74,13 +75,13 @@ function Cotizaciones() {
           .limit(1),
       ]);
       if (!cot) return toast.error("Cotización no encontrada");
-      const t: any = (tenantRows ?? [])[0] ?? {};
-      const c: any = (cot as any).clientes ?? {};
+      const t = tenantRows?.[0];
+      const c = cot.clientes;
       let logoUrl: string | null = null;
-      if (t.logo_url) {
+      if (t?.logo_url) {
         const { data: sig } = await supabase.storage
           .from("tenant-assets")
-          .createSignedUrl(t.logo_url, 3600);
+          .createSignedUrl(t?.logo_url, 3600);
         logoUrl = sig?.signedUrl ?? null;
       }
       const validoHasta = new Date(
@@ -91,10 +92,10 @@ function Cotizaciones() {
       const doc = await generateFacturaPdf({
         documentTitle: "COTIZACIÓN",
         clienteLabel: "COTIZAR A",
-        companyName: t.nombre_comercial || t.razon_social || "",
-        companyRnc: t.rnc,
-        companyAddress: t.direccion,
-        companyPhone: t.telefono,
+        companyName: t?.nombre_comercial || t?.razon_social || "",
+        companyRnc: t?.rnc,
+        companyAddress: t?.direccion,
+        companyPhone: t?.telefono,
         companyEmail: null,
         companyLogoUrl: logoUrl,
         ncf: cot.numero,
@@ -102,11 +103,11 @@ function Cotizaciones() {
         condicionTexto: `Válida por ${cot.validez_dias} días (vence ${fmtDate(validoHasta)})`,
         estadoTitulo: "VÁLIDA HASTA",
         estado: fmtDate(validoHasta),
-        clienteNombre: c.razon_social || "—",
-        clienteDocumento: c.documento,
-        clienteEmail: c.email,
-        clienteTelefono: c.telefono,
-        clienteDireccion: c.direccion,
+        clienteNombre: c?.razon_social || "—",
+        clienteDocumento: c?.documento,
+        clienteEmail: c?.email,
+        clienteTelefono: c?.telefono,
+        clienteDireccion: c?.direccion,
         lineas: (lineas ?? []).map((l) => ({
           descripcion: l.descripcion,
           cantidad: Number(l.cantidad),
@@ -119,8 +120,8 @@ function Cotizaciones() {
         total: Number(cot.total),
       });
       doc.save(`${cot.numero}.pdf`);
-    } catch (e: any) {
-      toast.error(e?.message ?? "Error al generar PDF");
+    } catch (e) {
+      toast.error(mensajeError(e) ?? "Error al generar PDF");
     }
   };
 
@@ -129,7 +130,7 @@ function Cotizaciones() {
   const [tipoNcf, setTipoNcf] = useState<"B01" | "B02" | "B15">("B02");
   const [condicion, setCondicion] = useState<"contado" | "credito">("contado");
   const [enviando, setEnviando] = useState(false);
-  const abrirConvertir = (c: any) => {
+  const abrirConvertir = (c: { id: string; numero: string }) => {
     setTipoNcf("B02");
     setCondicion("contado");
     setConvirtiendo({ id: c.id, numero: c.numero });
@@ -273,7 +274,7 @@ function Cotizaciones() {
             {errLista && (
               <tr>
                 <td colSpan={6} className="p-6 text-center text-destructive">
-                  No se pudieron cargar las cotizaciones: {(errLista as any).message}
+                  No se pudieron cargar las cotizaciones: {errLista.message}
                 </td>
               </tr>
             )}
@@ -301,7 +302,7 @@ function Cotizaciones() {
           <div className="space-y-4">
             <div>
               <Label htmlFor="conv-tipo-ncf">Tipo NCF</Label>
-              <Select value={tipoNcf} onValueChange={(v) => setTipoNcf(v as any)}>
+              <Select value={tipoNcf} onValueChange={(v) => setTipoNcf(v as typeof tipoNcf)}>
                 <SelectTrigger id="conv-tipo-ncf">
                   <SelectValue />
                 </SelectTrigger>
@@ -317,7 +318,7 @@ function Cotizaciones() {
             </div>
             <div>
               <Label htmlFor="conv-condicion">Condición</Label>
-              <Select value={condicion} onValueChange={(v) => setCondicion(v as any)}>
+              <Select value={condicion} onValueChange={(v) => setCondicion(v as typeof condicion)}>
                 <SelectTrigger id="conv-condicion">
                   <SelectValue />
                 </SelectTrigger>

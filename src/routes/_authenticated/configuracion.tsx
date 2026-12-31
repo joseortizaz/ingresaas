@@ -16,6 +16,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
+import type { Enums, Tables, TablesUpdate } from "@/integrations/supabase/types";
 import { useAuth } from "@/hooks/use-auth";
 import { validarRNC } from "@/lib/format";
 import { AvisoNcf } from "@/components/AvisoNcf";
@@ -44,7 +45,8 @@ function Configuracion() {
   });
   const [nuevoBanco, setNuevoBanco] = useState("");
 
-  const [form, setForm] = useState<any>({});
+  // los campos se editan sueltos y se guardan juntos; vacío hasta que carga la empresa
+  const [form, setForm] = useState<Partial<Tables<"tenants">>>({});
   useEffect(() => {
     if (tenant) setForm(tenant);
   }, [tenant]);
@@ -94,7 +96,7 @@ function Configuracion() {
     qc.invalidateQueries({ queryKey: ["tenant"] });
   };
 
-  const saveNcf = async (id: string, patch: any) => {
+  const saveNcf = async (id: string, patch: TablesUpdate<"ncf_secuencias">) => {
     const { error } = await supabase.from("ncf_secuencias").update(patch).eq("id", id);
     if (error) return toast.error(error.message);
     toast.success("Secuencia NCF actualizada");
@@ -155,7 +157,9 @@ function Configuracion() {
               <Label htmlFor="cfg-regimen">Régimen fiscal</Label>
               <Select
                 value={form.regimen_fiscal ?? "ordinario"}
-                onValueChange={(v) => setForm({ ...form, regimen_fiscal: v })}
+                onValueChange={(v) =>
+                  setForm({ ...form, regimen_fiscal: v as Enums<"regimen_fiscal"> })
+                }
               >
                 <SelectTrigger id="cfg-regimen">
                   <SelectValue />

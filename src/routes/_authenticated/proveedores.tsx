@@ -22,6 +22,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
+import type { Enums, Tables } from "@/integrations/supabase/types";
 import { Plus, Pencil } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 
@@ -32,7 +33,7 @@ function Proveedores() {
   const auth = useAuth();
   const [open, setOpen] = useState(false);
   const empty = {
-    tipo_documento: "rnc_empresa",
+    tipo_documento: "rnc_empresa" as Enums<"tipo_documento">,
     documento: "",
     razon_social: "",
     nombre_comercial: "",
@@ -41,8 +42,8 @@ function Proveedores() {
     email: "",
     activo: true,
   };
-  const [f, setF] = useState<any>(empty);
-  const [editando, setEditando] = useState<any>(null);
+  const [f, setF] = useState(empty);
+  const [editando, setEditando] = useState<Tables<"proveedores"> | null>(null);
   const { data } = useQuery({
     queryKey: ["proveedores"],
     queryFn: async () =>
@@ -54,7 +55,7 @@ function Proveedores() {
     setF(empty);
     setOpen(true);
   };
-  const abrirEditar = (p: any) => {
+  const abrirEditar = (p: Tables<"proveedores">) => {
     setEditando(p);
     setF({
       tipo_documento: p.tipo_documento,
@@ -119,7 +120,9 @@ function Proveedores() {
                   <Label>Tipo</Label>
                   <Select
                     value={f.tipo_documento}
-                    onValueChange={(v) => setF({ ...f, tipo_documento: v })}
+                    onValueChange={(v) =>
+                      setF({ ...f, tipo_documento: v as Enums<"tipo_documento"> })
+                    }
                   >
                     <SelectTrigger>
                       <SelectValue />

@@ -21,12 +21,13 @@ import { fmtMoney, fmtDate, today } from "@/lib/format";
 import { ESTADO_LABEL, getPlan } from "@/lib/planes";
 import { CheckCircle2, Pause, Search, Pencil, XCircle, Briefcase, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
+import type { Tables, TablesUpdate } from "@/integrations/supabase/types";
 
 export const Route = createFileRoute("/_authenticated/superadmin_/suscripciones")({
   component: SuscripcionesAdmin,
 });
 
-type Susc = any;
+type Susc = Tables<"suscripciones">;
 
 function SuscripcionesAdmin() {
   const auth = useAuth();
@@ -61,7 +62,7 @@ function SuscripcionesAdmin() {
 
   const tenantById = new Map((tenants ?? []).map((t) => [t.id, t]));
   const filtered = (subs ?? []).filter((s: Susc) => {
-    const t = tenantById.get(s.tenant_id) as any;
+    const t = tenantById.get(s.tenant_id);
     const matchQ =
       !q ||
       (t?.razon_social ?? "").toLowerCase().includes(q.toLowerCase()) ||
@@ -95,7 +96,7 @@ function SuscripcionesAdmin() {
 
   const guardar = async () => {
     if (!editing || !accion) return;
-    let payload: any = {
+    let payload: TablesUpdate<"suscripciones"> = {
       notas_admin: editing.notas_admin,
       referencia_pago: editing.referencia_pago,
     };
@@ -211,7 +212,7 @@ function SuscripcionesAdmin() {
           </thead>
           <tbody>
             {filtered.map((s: Susc) => {
-              const t = tenantById.get(s.tenant_id) as any;
+              const t = tenantById.get(s.tenant_id);
               const est = ESTADO_LABEL[s.estado] ?? { label: s.estado, tone: "outline" as const };
               const plan = getPlan(s.plan);
               const nEst: string =
@@ -351,7 +352,7 @@ function SuscripcionesAdmin() {
           {editing && (
             <div className="space-y-3">
               <div className="text-sm text-muted-foreground">
-                {(tenantById.get(editing.tenant_id) as any)?.razon_social} · Plan{" "}
+                {tenantById.get(editing.tenant_id)?.razon_social} · Plan{" "}
                 {getPlan(editing.plan).nombre} · {fmtMoney(editing.precio_total)}/mes
               </div>
               {(accion === "activar" || accion === "editar") && (

@@ -33,6 +33,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { infoCuentasAcceso, eliminarEmpresa } from "@/lib/superadmin.functions";
 import { toast } from "sonner";
+import type { Tables, TablesUpdate } from "@/integrations/supabase/types";
+import { mensajeError } from "@/lib/errores";
 
 export const Route = createFileRoute("/_authenticated/superadmin")({ component: SuperAdmin });
 
@@ -41,7 +43,9 @@ function SuperAdmin() {
   const qc = useQueryClient();
   const infoFn = useServerFn(infoCuentasAcceso);
   const eliminarFn = useServerFn(eliminarEmpresa);
-  const [aEliminar, setAEliminar] = useState<any | null>(null);
+  const [aEliminar, setAEliminar] = useState<
+    (Pick<Tables<"tenants">, "id" | "razon_social"> & { correos: string[] }) | null
+  >(null);
   const [eliminando, setEliminando] = useState(false);
 
   const { data: tenants } = useQuery({
@@ -103,7 +107,7 @@ function SuperAdmin() {
     );
   }
 
-  const totalFacturado = (facturas ?? []).reduce((s, f: any) => s + Number(f.total ?? 0), 0);
+  const totalFacturado = (facturas ?? []).reduce((s, f) => s + Number(f.total ?? 0), 0);
   const byTenant = new Map<string, { count: number; total: number }>();
   (facturas ?? []).forEach((f) => {
     const r = byTenant.get(f.tenant_id) ?? { count: 0, total: 0 };
@@ -117,7 +121,8 @@ function SuperAdmin() {
   );
 
   // Latest subscription per tenant
-  const subByTenant = new Map<string, any>();
+  type Suscripcion = NonNullable<typeof subs>[number];
+  const subByTenant = new Map<string, Suscripcion>();
   (subs ?? []).forEach((s) => {
     if (!subByTenant.has(s.tenant_id)) subByTenant.set(s.tenant_id, s);
   });
@@ -142,17 +147,17 @@ function SuperAdmin() {
         "sa-cuentas-acceso",
         "sa-actividad",
       ].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
-    } catch (e: any) {
-      toast.error(e?.message ?? "No se pudo eliminar");
+    } catch (e) {
+      toast.error(mensajeError(e) ?? "No se pudo eliminar");
     } finally {
       setEliminando(false);
     }
   };
 
-  const toggleSub = async (sub: any, tenantId: string) => {
+  const toggleSub = async (sub: Suscripcion | undefined, tenantId: string) => {
     if (!sub) return toast.error("Este tenant no tiene una suscripción registrada");
     const activa = sub.estado === "activa";
-    const payload: any = activa
+    const payload: TablesUpdate<"suscripciones"> = activa
       ? { estado: "suspendida" }
       : {
           estado: "activa",
@@ -169,10 +174,10 @@ function SuperAdmin() {
     qc.invalidateQueries({ queryKey: ["sa-subs-pendientes-count"] });
   };
 
-  const toggleNomina = async (sub: any) => {
+  const toggleNomina = async (sub: Suscripcion | undefined) => {
     if (!sub) return toast.error("Este tenant no tiene una suscripción registrada");
     const activa = sub.nomina_estado === "activa";
-    const payload: any = activa
+    const payload: TablesUpdate<"suscripciones"> = activa
       ? { nomina_estado: "suspendida" }
       : {
           nomina_estado: "activa",

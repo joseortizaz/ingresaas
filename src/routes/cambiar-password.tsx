@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { cambiarPasswordObligatoria } from "@/lib/password.functions";
 import { toast } from "sonner";
+import { mensajeError } from "@/lib/errores";
 
 export const Route = createFileRoute("/cambiar-password")({
   component: CambiarPasswordPage,
@@ -52,9 +53,9 @@ function CambiarPasswordPage() {
       // Cambiar la contraseña desde el servidor cierra las sesiones abiertas: se vuelve a entrar con la nueva.
       if (auth.user?.email)
         await supabase.auth.signInWithPassword({ email: auth.user.email, password: pwd });
-    } catch (err: any) {
+    } catch (err) {
       setLoading(false);
-      return toast.error(err?.message ?? "No se pudo cambiar la contraseña");
+      return toast.error(mensajeError(err) ?? "No se pudo cambiar la contraseña");
     }
     setLoading(false);
     toast.success("Contraseña actualizada");

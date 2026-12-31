@@ -100,7 +100,7 @@ const ReciboCobroEmail = ({
 
 export const template = {
   component: ReciboCobroEmail,
-  subject: (d: Record<string, any>) =>
+  subject: (d: Record<string, unknown>) =>
     `Recibo de pago ${d.receiptNumber ?? ""} — Factura ${d.invoiceNcf ?? ""}`.trim(),
   displayName: "Recibo de cobro",
   previewData: {

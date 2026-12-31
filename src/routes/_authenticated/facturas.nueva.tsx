@@ -85,10 +85,10 @@ function NuevaFactura() {
       }
       setNcfActual(f.ncf);
       setClienteId(f.cliente_id);
-      setTipoNcf(f.tipo_ncf as any);
-      setCondicion(f.condicion_pago as any);
+      setTipoNcf(f.tipo_ncf);
+      setCondicion(f.condicion_pago);
       setFecha(f.fecha);
-      setTipoDescuento(f.tipo_descuento as any);
+      setTipoDescuento(f.tipo_descuento);
       setDescuentoValor(Number(f.descuento_valor));
       if (f.condicion_pago === "credito" && f.fecha_vencimiento) {
         const dias = Math.round(
@@ -109,7 +109,7 @@ function NuevaFactura() {
             cantidad: Number(l.cantidad),
             precio: Number(l.precio),
             tasa_itbis: Number(l.tasa_itbis),
-            producto_id: (l as any).producto_id,
+            producto_id: l.producto_id,
           })),
         );
       const { data: cs } = await supabase
@@ -133,7 +133,7 @@ function NuevaFactura() {
   const setLinea = (i: number, patch: Partial<Linea>) =>
     setLineas(lineas.map((l, idx) => (idx === i ? { ...l, ...patch } : l)));
   const seleccionarProducto = (i: number, productoId: string) => {
-    const p: any = (productos ?? []).find((x) => x.id === productoId);
+    const p = (productos ?? []).find((x) => x.id === productoId);
     if (!p) return;
     setLinea(i, {
       producto_id: p.id,
@@ -181,15 +181,15 @@ function NuevaFactura() {
     }
     setLoading(true);
     const { data, error } = isEdit
-      ? await (supabase.rpc as any)("actualizar_factura", {
+      ? await supabase.rpc("actualizar_factura", {
           _factura_id: editId,
           _cliente_id: clienteId,
           _condicion: condicion,
           _fecha: fecha,
           _tipo_descuento: tipoDescuento,
           _descuento_valor: descuentoValor,
-          _lineas: lineas as any,
-          _cuotas: condicion === "credito" && cuotas.length > 0 ? (cuotas as any) : null,
+          _lineas: lineas,
+          _cuotas: condicion === "credito" && cuotas.length > 0 ? cuotas : null,
         })
       : await supabase.rpc("crear_factura", {
           _cliente_id: clienteId,
@@ -198,8 +198,8 @@ function NuevaFactura() {
           _fecha: fecha,
           _tipo_descuento: tipoDescuento,
           _descuento_valor: descuentoValor,
-          _lineas: lineas as any,
-          _cuotas: condicion === "credito" && cuotas.length > 0 ? (cuotas as any) : null,
+          _lineas: lineas,
+          _cuotas: condicion === "credito" && cuotas.length > 0 ? cuotas : null,
         });
     if (error) {
       setLoading(false);
@@ -295,7 +295,11 @@ function NuevaFactura() {
             </div>
             <div>
               <Label htmlFor="fac-tipo-ncf">Tipo NCF</Label>
-              <Select value={tipoNcf} onValueChange={(v) => setTipoNcf(v as any)} disabled={isEdit}>
+              <Select
+                value={tipoNcf}
+                onValueChange={(v) => setTipoNcf(v as typeof tipoNcf)}
+                disabled={isEdit}
+              >
                 <SelectTrigger id="fac-tipo-ncf">
                   <SelectValue />
                 </SelectTrigger>
@@ -313,7 +317,7 @@ function NuevaFactura() {
             </div>
             <div>
               <Label htmlFor="fac-condicion">Condición</Label>
-              <Select value={condicion} onValueChange={(v) => setCondicion(v as any)}>
+              <Select value={condicion} onValueChange={(v) => setCondicion(v as typeof condicion)}>
                 <SelectTrigger id="fac-condicion">
                   <SelectValue />
                 </SelectTrigger>
@@ -334,7 +338,10 @@ function NuevaFactura() {
             </div>
             <div>
               <Label htmlFor="fac-tipo-desc">Tipo descuento</Label>
-              <Select value={tipoDescuento} onValueChange={(v) => setTipoDescuento(v as any)}>
+              <Select
+                value={tipoDescuento}
+                onValueChange={(v) => setTipoDescuento(v as typeof tipoDescuento)}
+              >
                 <SelectTrigger id="fac-tipo-desc">
                   <SelectValue />
                 </SelectTrigger>

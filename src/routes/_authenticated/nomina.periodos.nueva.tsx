@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
+import type { Enums } from "@/integrations/supabase/types";
 import { useAuth } from "@/hooks/use-auth";
 import { today } from "@/lib/format";
 
@@ -22,9 +23,9 @@ export const Route = createFileRoute("/_authenticated/nomina/periodos/nueva")({ 
 function Nueva() {
   const auth = useAuth();
   const nav = useNavigate();
-  const [f, setF] = useState<any>({
+  const [f, setF] = useState({
     nombre: `Nómina ${new Date().toLocaleDateString("es-DO", { month: "long", year: "numeric" })}`,
-    forma_pago: "mensual",
+    forma_pago: "mensual" as Enums<"forma_pago_empleado">,
     periodo_inicio: new Date(new Date().getFullYear(), new Date().getMonth(), 1)
       .toISOString()
       .slice(0, 10),
@@ -35,7 +36,7 @@ function Nueva() {
   const crear = async () => {
     const { data, error } = await supabase
       .from("nominas")
-      .insert({ ...f, tenant_id: auth.tenantId, created_by: auth.user?.id })
+      .insert({ ...f, tenant_id: auth.tenantId!, created_by: auth.user?.id })
       .select()
       .single();
     if (error) return toast.error(error.message);
@@ -53,7 +54,10 @@ function Nueva() {
         </div>
         <div>
           <Label>Forma de pago</Label>
-          <Select value={f.forma_pago} onValueChange={(v) => setF({ ...f, forma_pago: v })}>
+          <Select
+            value={f.forma_pago}
+            onValueChange={(v) => setF({ ...f, forma_pago: v as Enums<"forma_pago_empleado"> })}
+          >
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>

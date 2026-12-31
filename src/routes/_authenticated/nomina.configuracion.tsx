@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
+import type { Tables } from "@/integrations/supabase/types";
 import { useAuth } from "@/hooks/use-auth";
 import { Plus, Trash2 } from "lucide-react";
 
@@ -51,12 +52,13 @@ function Config() {
     queryFn: async () => (await supabase.from("cargos").select("*").order("nombre")).data ?? [],
   });
 
-  const [t, setT] = useState<any>(null);
+  const [t, setT] = useState<Tables<"tss_tasas"> | null>(null);
   useEffect(() => {
     if (tasas) setT(tasas);
   }, [tasas]);
 
   const guardarTasas = async () => {
+    if (!t) return;
     const { error } = await supabase
       .from("tss_tasas")
       .update({
@@ -125,17 +127,19 @@ function Config() {
                 Tasas vigentes (Ley 87-01). Valores en porcentaje.
               </p>
               <div className="grid grid-cols-2 gap-3">
-                {[
-                  ["sfs_empleado", "SFS empleado (%)"],
-                  ["sfs_empleador", "SFS empleador (%)"],
-                  ["afp_empleado", "AFP empleado (%)"],
-                  ["afp_empleador", "AFP empleador (%)"],
-                  ["srl_empleador", "SRL empleador (%)"],
-                  ["infotep_empleador", "INFOTEP empleador (%)"],
-                  ["tope_sfs", "Tope SFS (RD$ mensual)"],
-                  ["tope_afp", "Tope AFP (RD$ mensual)"],
-                  ["salario_minimo_cotizable", "Salario mínimo cotizable"],
-                ].map(([k, l]) => (
+                {(
+                  [
+                    ["sfs_empleado", "SFS empleado (%)"],
+                    ["sfs_empleador", "SFS empleador (%)"],
+                    ["afp_empleado", "AFP empleado (%)"],
+                    ["afp_empleador", "AFP empleador (%)"],
+                    ["srl_empleador", "SRL empleador (%)"],
+                    ["infotep_empleador", "INFOTEP empleador (%)"],
+                    ["tope_sfs", "Tope SFS (RD$ mensual)"],
+                    ["tope_afp", "Tope AFP (RD$ mensual)"],
+                    ["salario_minimo_cotizable", "Salario mínimo cotizable"],
+                  ] as const
+                ).map(([k, l]) => (
                   <div key={k}>
                     <Label>{l}</Label>
                     <Input

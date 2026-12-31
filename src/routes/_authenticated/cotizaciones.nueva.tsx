@@ -82,7 +82,7 @@ function NuevaCot() {
       setFecha(cot.fecha);
       setValidez(cot.validez_dias);
       setNotas(cot.notas ?? "");
-      setTipoDescuento(cot.tipo_descuento as any);
+      setTipoDescuento(cot.tipo_descuento);
       setDescuentoValor(Number(cot.descuento_valor));
       const { data: ls } = await supabase
         .from("cotizacion_lineas")
@@ -111,7 +111,7 @@ function NuevaCot() {
   const setLinea = (i: number, p: Partial<Linea>) =>
     setLineas(lineas.map((l, idx) => (idx === i ? { ...l, ...p } : l)));
   const seleccionarProducto = (i: number, productoId: string) => {
-    const p: any = (productos ?? []).find((x) => x.id === productoId);
+    const p = (productos ?? []).find((x) => x.id === productoId);
     if (!p) return;
     setLinea(i, {
       producto_id: p.id,
@@ -130,7 +130,7 @@ function NuevaCot() {
       return toast.error("Revisa las líneas");
     setLoading(true);
     const { error } = isEdit
-      ? await (supabase.rpc as any)("actualizar_cotizacion", {
+      ? await supabase.rpc("actualizar_cotizacion", {
           _cotizacion_id: editId,
           _cliente_id: clienteId,
           _fecha: fecha,
@@ -138,7 +138,7 @@ function NuevaCot() {
           _tipo_descuento: tipoDescuento,
           _descuento_valor: descuentoValor,
           _notas: notas,
-          _lineas: lineas as any,
+          _lineas: lineas,
         })
       : await supabase.rpc("crear_cotizacion", {
           _cliente_id: clienteId,
@@ -147,7 +147,7 @@ function NuevaCot() {
           _tipo_descuento: tipoDescuento,
           _descuento_valor: descuentoValor,
           _notas: notas,
-          _lineas: lineas as any,
+          _lineas: lineas,
         });
     setLoading(false);
     if (error) return toast.error(error.message);
@@ -193,7 +193,10 @@ function NuevaCot() {
             </div>
             <div>
               <Label>Tipo descuento</Label>
-              <Select value={tipoDescuento} onValueChange={(v) => setTipoDescuento(v as any)}>
+              <Select
+                value={tipoDescuento}
+                onValueChange={(v) => setTipoDescuento(v as typeof tipoDescuento)}
+              >
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>

@@ -17,6 +17,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
+import { NULO } from "@/lib/rpc";
+import type { Tables } from "@/integrations/supabase/types";
 import { Plus, Pencil, Search, ArrowDownToLine, ArrowUpFromLine, History } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { fmtMoney } from "@/lib/format";
@@ -42,14 +44,14 @@ function Productos() {
   const [open, setOpen] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
-  const [f, setF] = useState<any>(empty);
+  const [f, setF] = useState(empty);
   const [movOpen, setMovOpen] = useState(false);
-  const [movProd, setMovProd] = useState<any>(null);
+  const [movProd, setMovProd] = useState<Tables<"productos"> | null>(null);
   const [movTipo, setMovTipo] = useState<"entrada" | "salida" | "ajuste">("entrada");
   const [movCantidad, setMovCantidad] = useState(0);
   const [movMotivo, setMovMotivo] = useState("");
   const [histOpen, setHistOpen] = useState(false);
-  const [histProd, setHistProd] = useState<any>(null);
+  const [histProd, setHistProd] = useState<Tables<"productos"> | null>(null);
 
   const { data } = useQuery({
     queryKey: ["productos"],
@@ -64,7 +66,7 @@ function Productos() {
         await supabase
           .from("movimientos_inventario")
           .select("*")
-          .eq("producto_id", histProd.id)
+          .eq("producto_id", histProd!.id) // solo corre con histProd (enabled)
           .order("created_at", { ascending: false })
           .limit(50)
       ).data ?? [],
@@ -85,7 +87,7 @@ function Productos() {
     setF(empty);
     setOpen(true);
   };
-  const abrirEditar = (p: any) => {
+  const abrirEditar = (p: Tables<"productos">) => {
     setEditId(p.id);
     setF({
       codigo: p.codigo ?? "",
@@ -110,7 +112,9 @@ function Productos() {
       if (error) return toast.error(error.message);
       toast.success("Producto actualizado");
     } else {
-      const { error } = await supabase.from("productos").insert({ ...f, tenant_id: auth.tenantId });
+      const { error } = await supabase
+        .from("productos")
+        .insert({ ...f, tenant_id: auth.tenantId! });
       if (error) return toast.error(error.message);
       toast.success("Producto creado");
     }
@@ -121,7 +125,7 @@ function Productos() {
     qc.invalidateQueries({ queryKey: ["productos-sel"] });
   };
 
-  const abrirMov = (p: any, tipo: "entrada" | "salida" | "ajuste") => {
+  const abrirMov = (p: Tables<"productos">, tipo: "entrada" | "salida" | "ajuste") => {
     setMovProd(p);
     setMovTipo(tipo);
     setMovCantidad(0);
@@ -136,8 +140,7 @@ function Productos() {
       _producto_id: movProd.id,
       _tipo: movTipo,
       _cantidad: movCantidad,
-      // el tipo generado no admite null, pero la función sí (motivo vacío → NULL, como antes)
-      _motivo: movMotivo || (null as unknown as string),
+      _motivo: movMotivo || NULO, // motivo vacío → NULL, como antes
     });
     if (error) return toast.error(error.message);
     toast.success("Movimiento registrado");
@@ -145,7 +148,7 @@ function Productos() {
     qc.invalidateQueries({ queryKey: ["productos"] });
     qc.invalidateQueries({ queryKey: ["productos-sel"] });
   };
-  const abrirHistorial = (p: any) => {
+  const abrirHistorial = (p: Tables<"productos">) => {
     setHistProd(p);
     setHistOpen(true);
   };

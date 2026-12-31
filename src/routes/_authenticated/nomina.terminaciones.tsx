@@ -23,8 +23,24 @@ import {
 } from "@/components/ui/dialog";
 import { useState } from "react";
 import { toast } from "sonner";
+import type { Enums } from "@/integrations/supabase/types";
+import { NULO } from "@/lib/rpc";
 import { fmtMoney, fmtDate, today } from "@/lib/format";
 import { Plus, Calculator } from "lucide-react";
+
+// Respuesta de calcular_prestaciones (jsonb)
+type Prestaciones = {
+  anos_servicio: number;
+  salario_diario: number;
+  preaviso_dias: number;
+  preaviso_monto: number;
+  cesantia_dias: number;
+  cesantia_monto: number;
+  vacaciones_dias: number;
+  vacaciones_monto: number;
+  regalia_monto: number;
+  total: number;
+};
 
 export const Route = createFileRoute("/_authenticated/nomina/terminaciones")({ component: Term });
 
@@ -39,8 +55,14 @@ const MOTIVOS = [
 function Term() {
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
-  const [calc, setCalc] = useState<any>(null);
-  const [f, setF] = useState<any>({
+  const [calc, setCalc] = useState<Prestaciones | null>(null);
+  const [f, setF] = useState<{
+    empleado_id: string;
+    motivo: Enums<"motivo_terminacion">;
+    fecha_salida: string;
+    otros: number | string;
+    notas: string;
+  }>({
     empleado_id: "",
     motivo: "desahucio",
     fecha_salida: today(),
@@ -78,7 +100,7 @@ function Term() {
       _fecha_salida: f.fecha_salida,
     });
     if (error) return toast.error(error.message);
-    setCalc(data);
+    setCalc(data as unknown as Prestaciones);
   };
 
   const registrar = async () => {
@@ -87,7 +109,7 @@ function Term() {
       _motivo: f.motivo,
       _fecha_salida: f.fecha_salida,
       _otros: Number(f.otros) || 0,
-      _notas: f.notas || null,
+      _notas: f.notas || NULO,
     });
     if (error) return toast.error(error.message);
     toast.success("Terminación registrada y prestaciones calculadas");
@@ -155,7 +177,7 @@ function Term() {
                       <Select
                         value={f.motivo}
                         onValueChange={(v) => {
-                          setF({ ...f, motivo: v });
+                          setF({ ...f, motivo: v as Enums<"motivo_terminacion"> });
                           setCalc(null);
                         }}
                       >

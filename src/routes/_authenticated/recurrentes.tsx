@@ -201,7 +201,9 @@ function Recurrentes() {
                     <Label>Frecuencia</Label>
                     <Select
                       value={form.frecuencia}
-                      onValueChange={(v) => setForm({ ...form, frecuencia: v as any })}
+                      onValueChange={(v) =>
+                        setForm({ ...form, frecuencia: v as (typeof form)["frecuencia"] })
+                      }
                     >
                       <SelectTrigger>
                         <SelectValue />
@@ -221,7 +223,9 @@ function Recurrentes() {
                     <Label>Tipo NCF</Label>
                     <Select
                       value={form.tipo_ncf}
-                      onValueChange={(v) => setForm({ ...form, tipo_ncf: v as any })}
+                      onValueChange={(v) =>
+                        setForm({ ...form, tipo_ncf: v as (typeof form)["tipo_ncf"] })
+                      }
                     >
                       <SelectTrigger>
                         <SelectValue />
@@ -253,7 +257,9 @@ function Recurrentes() {
                     <Label>Condición</Label>
                     <Select
                       value={form.condicion_pago}
-                      onValueChange={(v) => setForm({ ...form, condicion_pago: v as any })}
+                      onValueChange={(v) =>
+                        setForm({ ...form, condicion_pago: v as (typeof form)["condicion_pago"] })
+                      }
                     >
                       <SelectTrigger>
                         <SelectValue />
@@ -277,7 +283,9 @@ function Recurrentes() {
                     <Label>Tipo descuento</Label>
                     <Select
                       value={form.tipo_descuento}
-                      onValueChange={(v) => setForm({ ...form, tipo_descuento: v as any })}
+                      onValueChange={(v) =>
+                        setForm({ ...form, tipo_descuento: v as (typeof form)["tipo_descuento"] })
+                      }
                     >
                       <SelectTrigger>
                         <SelectValue />

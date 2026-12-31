@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/accordion";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
+import type { Enums, Tables } from "@/integrations/supabase/types";
 import { Plus, Pencil, Search, FileText, Receipt, ChevronDown } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { validarRNC, validarCedula } from "@/lib/format";
@@ -38,7 +39,7 @@ import { PROVINCIAS_RD } from "@/lib/provincias-rd";
 export const Route = createFileRoute("/_authenticated/clientes")({ component: Clientes });
 
 const empty = {
-  tipo_documento: "rnc_empresa",
+  tipo_documento: "rnc_empresa" as Enums<"tipo_documento">,
   documento: "",
   razon_social: "",
   direccion: "",
@@ -54,7 +55,7 @@ function Clientes() {
   const [open, setOpen] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
-  const [f, setF] = useState<any>(empty);
+  const [f, setF] = useState(empty);
   const { data } = useQuery({
     queryKey: ["clientes"],
     queryFn: async () =>
@@ -82,16 +83,16 @@ function Clientes() {
   });
 
   const cotsPor = useMemo(() => {
-    const m = new Map<string, any[]>();
-    for (const c of (cotizaciones ?? []) as any[]) {
+    const m = new Map<string, NonNullable<typeof cotizaciones>>();
+    for (const c of cotizaciones ?? []) {
       if (!m.has(c.cliente_id)) m.set(c.cliente_id, []);
       m.get(c.cliente_id)!.push(c);
     }
     return m;
   }, [cotizaciones]);
   const facsPor = useMemo(() => {
-    const m = new Map<string, any[]>();
-    for (const f of (facturas ?? []) as any[]) {
+    const m = new Map<string, NonNullable<typeof facturas>>();
+    for (const f of facturas ?? []) {
       if (!m.has(f.cliente_id)) m.set(f.cliente_id, []);
       m.get(f.cliente_id)!.push(f);
     }
@@ -113,7 +114,7 @@ function Clientes() {
     setF(empty);
     setOpen(true);
   };
-  const abrirEditar = (c: any) => {
+  const abrirEditar = (c: Tables<"clientes">) => {
     setEditId(c.id);
     setF({
       tipo_documento: c.tipo_documento,
@@ -143,7 +144,7 @@ function Clientes() {
       if (error) return toast.error(error.message);
       toast.success("Cliente actualizado");
     } else {
-      const { error } = await supabase.from("clientes").insert({ ...f, tenant_id: auth.tenantId });
+      const { error } = await supabase.from("clientes").insert({ ...f, tenant_id: auth.tenantId! });
       if (error) return toast.error(error.message);
       toast.success("Cliente creado");
     }
@@ -185,7 +186,7 @@ function Clientes() {
               <Label htmlFor="cliente-tipo-doc">Tipo de documento</Label>
               <Select
                 value={f.tipo_documento}
-                onValueChange={(v) => setF({ ...f, tipo_documento: v })}
+                onValueChange={(v) => setF({ ...f, tipo_documento: v as Enums<"tipo_documento"> })}
               >
                 <SelectTrigger id="cliente-tipo-doc">
                   <SelectValue />

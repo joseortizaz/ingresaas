@@ -7,18 +7,17 @@ import { fmtDate, fmtMoney } from "@/lib/format";
 import { ReciboPreview } from "@/components/ReciboPreview";
 import { generateReciboPdf } from "@/lib/recibo-pdf";
 import { toast } from "sonner";
+import { mensajeError } from "@/lib/errores";
 
 export const Route = createFileRoute("/_authenticated/cobros/$id")({ component: VerRecibo });
 
-const metodoLabel = (m: string) =>
-  (
-    ({
-      efectivo: "Efectivo",
-      transferencia: "Transferencia",
-      deposito: "Depósito",
-      cheque: "Cheque",
-    }) as any
-  )[m] ?? m;
+const METODOS: Record<string, string> = {
+  efectivo: "Efectivo",
+  transferencia: "Transferencia",
+  deposito: "Depósito",
+  cheque: "Cheque",
+};
+const metodoLabel = (m: string | null) => (m ? (METODOS[m] ?? m) : "");
 
 function VerRecibo() {
   const { id } = Route.useParams();
@@ -51,31 +50,31 @@ function VerRecibo() {
   if (isLoading) return <div className="p-6 text-muted-foreground">Cargando…</div>;
   if (!data?.c) return <div className="p-6 text-muted-foreground">Recibo no encontrado</div>;
 
-  const c: any = data.c;
-  const t: any = data.tenant ?? {};
-  const f: any = c.facturas ?? {};
-  const cli: any = f.clientes ?? {};
-  const total = Number(f.total ?? 0);
-  const pagado = Number(f.monto_pagado ?? 0);
+  const c = data.c;
+  const t = data.tenant;
+  const f = c.facturas;
+  const cli = f?.clientes;
+  const total = Number(f?.total ?? 0);
+  const pagado = Number(f?.monto_pagado ?? 0);
   const recNum = `REC-${String(c.id).slice(0, 8).toUpperCase()}`;
   const estado = c.estado === "anulado" ? "ANULADO" : "PAGADO";
 
   const previewData = {
-    companyName: t.nombre_comercial || t.razon_social || "",
-    companyRnc: t.rnc,
-    companyAddress: t.direccion,
-    companyPhone: t.telefono,
+    companyName: t?.nombre_comercial || t?.razon_social || "",
+    companyRnc: t?.rnc,
+    companyAddress: t?.direccion,
+    companyPhone: t?.telefono,
     companyEmail: null,
     companyLogoUrl: data.logoUrl,
     receiptNumber: recNum,
     fechaEmision: fmtDate(c.fecha),
     estado,
-    clienteNombre: cli.razon_social || "—",
-    clienteDocumento: cli.documento,
-    clienteEmail: cli.email,
-    clienteTelefono: cli.telefono,
-    clienteDireccion: cli.direccion,
-    invoiceNcf: f.ncf ?? "—",
+    clienteNombre: cli?.razon_social || "—",
+    clienteDocumento: cli?.documento,
+    clienteEmail: cli?.email,
+    clienteTelefono: cli?.telefono,
+    clienteDireccion: cli?.direccion,
+    invoiceNcf: f?.ncf ?? "—",
     invoiceTotal: total,
     montoPagado: Number(c.monto ?? 0),
     saldoPendiente: Math.max(total - pagado, 0),
@@ -109,8 +108,8 @@ function VerRecibo() {
         note: previewData.nota,
       });
       doc.save(`${recNum}.pdf`);
-    } catch (e: any) {
-      toast.error(e?.message ?? "Error al generar PDF");
+    } catch (e) {
+      toast.error(mensajeError(e) ?? "Error al generar PDF");
     }
   };
 

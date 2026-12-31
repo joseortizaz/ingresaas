@@ -2,6 +2,7 @@
 // El navegador solo indica la plantilla, el documento y el destinatario; nunca el contenido. El cliente de
 // Supabase que se recibe es el del usuario: la RLS limita la consulta a su empresa (si no ve el documento, null).
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
 import { datosFacturaPdf } from "@/lib/factura-pdf-datos";
 import { fmtDate, fmtMoney } from "@/lib/format";
 
@@ -18,7 +19,7 @@ const METODOS: Record<string, string> = {
 
 /** Datos de la plantilla "factura" (mismos campos que montaba antes el navegador). */
 export async function datosCorreoFactura(
-  sb: SupabaseClient<any, any>,
+  sb: SupabaseClient<Database>,
   facturaId: string,
 ): Promise<Record<string, unknown> | null> {
   const d = await datosFacturaPdf(sb, facturaId);
@@ -52,7 +53,7 @@ export async function datosCorreoFactura(
 
 /** Datos de la plantilla "recibo-cobro" a partir del cobro (mismos campos que montaba el navegador). */
 export async function datosCorreoRecibo(
-  sb: SupabaseClient<any, any>,
+  sb: SupabaseClient<Database>,
   cobroId: string,
 ): Promise<Record<string, unknown> | null> {
   const { data: c } = await sb
@@ -65,40 +66,36 @@ export async function datosCorreoRecibo(
   if (!c) return null;
   const [{ data: tenantRows }, { data: banco }] = await Promise.all([
     sb.from("tenants").select("razon_social, rnc, direccion, telefono").limit(1),
-    (c as any).banco_id
-      ? sb
-          .from("bancos")
-          .select("nombre")
-          .eq("id", (c as any).banco_id)
-          .maybeSingle()
+    c.banco_id
+      ? sb.from("bancos").select("nombre").eq("id", c.banco_id).maybeSingle()
       : Promise.resolve({ data: null }),
   ]);
-  const t: any = (tenantRows ?? [])[0] ?? {};
-  const f: any = (c as any).facturas ?? {};
-  const totalFact = Number(f.total ?? 0);
-  const pendiente = Math.max(totalFact - Number(f.monto_pagado ?? 0), 0);
+  const t = tenantRows?.[0];
+  const f = c.facturas;
+  const totalFact = Number(f?.total ?? 0);
+  const pendiente = Math.max(totalFact - Number(f?.monto_pagado ?? 0), 0);
   return {
-    companyName: t.razon_social ?? "Empresa",
-    companyRnc: t.rnc ?? null,
-    companyAddress: t.direccion ?? null,
-    companyPhone: t.telefono ?? null,
-    clientName: f.clientes?.razon_social ?? "Cliente",
-    invoiceNcf: f.ncf,
+    companyName: t?.razon_social ?? "Empresa",
+    companyRnc: t?.rnc ?? null,
+    companyAddress: t?.direccion ?? null,
+    companyPhone: t?.telefono ?? null,
+    clientName: f?.clientes?.razon_social ?? "Cliente",
+    invoiceNcf: f?.ncf,
     invoiceTotal: fmtMoney(totalFact),
-    amountPaid: fmtMoney(Number((c as any).monto)),
+    amountPaid: fmtMoney(Number(c.monto)),
     amountPending: fmtMoney(pendiente),
-    paymentDate: fmtDate((c as any).fecha),
-    paymentMethod: METODOS[(c as any).metodo] ?? (c as any).metodo,
-    bankName: (banco as any)?.nombre ?? null,
-    note: (c as any).nota || null,
-    receiptNumber: `REC-${String((c as any).id ?? "")
+    paymentDate: fmtDate(c.fecha),
+    paymentMethod: (c.metodo && METODOS[c.metodo]) ?? c.metodo,
+    bankName: banco?.nombre ?? null,
+    note: c.nota || null,
+    receiptNumber: `REC-${String(c.id ?? "")
       .slice(0, 8)
       .toUpperCase()}`,
   };
 }
 
 export async function datosCorreoDesdeApp(
-  sb: SupabaseClient<any, any>,
+  sb: SupabaseClient<Database>,
   plantilla: PlantillaDesdeApp,
   documentoId: string,
 ) {

@@ -116,7 +116,7 @@ function NuevoConduce() {
 
   const elegirCliente = (id: string) => {
     setClienteId(id);
-    const c: any = (clientes ?? []).find((x) => x.id === id);
+    const c = (clientes ?? []).find((x) => x.id === id);
     // Sugiere la dirección del cliente si todavía no se escribió una de entrega.
     if (c?.direccion && !direccion.trim()) setDireccion(c.direccion);
   };
@@ -124,7 +124,7 @@ function NuevoConduce() {
   const setLinea = (i: number, p: Partial<Linea>) =>
     setLineas(lineas.map((l, idx) => (idx === i ? { ...l, ...p } : l)));
   const seleccionarProducto = (i: number, productoId: string) => {
-    const p: any = (productos ?? []).find((x) => x.id === productoId);
+    const p = (productos ?? []).find((x) => x.id === productoId);
     if (!p) return;
     setLinea(i, {
       producto_id: p.id,

@@ -28,30 +28,45 @@ import { useAuth } from "@/hooks/use-auth";
 import { generateReciboPdf } from "@/lib/recibo-pdf";
 import { sendTransactionalEmail } from "@/lib/email/send";
 import { Download, Mail, Pencil, Ban, Eye, Search, FileDown } from "lucide-react";
+import { mensajeError } from "@/lib/errores";
+import { NULO } from "@/lib/rpc";
 
 export const Route = createFileRoute("/_authenticated/cobros")({ component: Cobros });
 
 function Cobros() {
   const qc = useQueryClient();
   const auth = useAuth();
-  const [sel, setSel] = useState<any>(null);
+  type FacturaPendiente = NonNullable<typeof pendientes>[number];
+  type CobroReg = NonNullable<typeof cobrosReg>[number];
+  type Recibo = {
+    id: string;
+    factura: FacturaPendiente;
+    monto: number;
+    pendiente: number;
+    totalFact: number;
+    fecha: string;
+    metodo: string;
+    bancoNombre: string | null;
+    nota: string;
+  };
+  const [sel, setSel] = useState<FacturaPendiente | null>(null);
   const [monto, setMonto] = useState(0);
   const [metodo, setMetodo] = useState<string>("efectivo");
   const [fecha, setFecha] = useState<string>(today());
   const [bancoId, setBancoId] = useState<string>("");
   const [nota, setNota] = useState<string>("");
-  const [recibo, setRecibo] = useState<any>(null);
+  const [recibo, setRecibo] = useState<Recibo | null>(null);
   const [emailTo, setEmailTo] = useState<string>("");
   const [sending, setSending] = useState(false);
 
   // --- Edición / anulación de cobros registrados ---
-  const [editCobro, setEditCobro] = useState<any>(null);
+  const [editCobro, setEditCobro] = useState<CobroReg | null>(null);
   const [eMonto, setEMonto] = useState(0);
   const [eFecha, setEFecha] = useState(today());
   const [eMetodo, setEMetodo] = useState("efectivo");
   const [eBancoId, setEBancoId] = useState<string>("");
   const [eNota, setENota] = useState("");
-  const [anulCobro, setAnulCobro] = useState<any>(null);
+  const [anulCobro, setAnulCobro] = useState<CobroReg | null>(null);
   const [anulMotivo, setAnulMotivo] = useState("");
 
   // Filtros para cobros registrados
@@ -108,13 +123,13 @@ function Cobros() {
     if (!sel || monto <= 0) return toast.error("Monto inválido");
     if (!fecha) return toast.error("Selecciona la fecha del cobro");
     if (requiereBanco && !bancoId) return toast.error("Selecciona el banco");
-    const { data: cobroId, error } = await (supabase.rpc as any)("registrar_cobro", {
+    const { data: cobroId, error } = await supabase.rpc("registrar_cobro", {
       _factura_id: sel.id,
       _monto: monto,
       _metodo: metodo,
       _fecha: fecha,
-      _banco_id: requiereBanco ? bancoId : null,
-      _nota: nota || null,
+      _banco_id: requiereBanco ? bancoId : NULO,
+      _nota: nota || NULO,
     });
     if (error) return toast.error(error.message);
     toast.success("Cobro registrado");
@@ -148,7 +163,7 @@ function Cobros() {
     qc.invalidateQueries({ queryKey: ["cobros-registrados"] });
   };
 
-  const openCobro = (f: any) => {
+  const openCobro = (f: FacturaPendiente) => {
     setSel(f);
     setMonto(Number(f.total) - Number(f.monto_pagado));
     setFecha(today());
@@ -165,7 +180,7 @@ function Cobros() {
   };
   const metodoLabel = (m: string | null) => (m ? (METODOS[m] ?? m) : "");
 
-  const openEdit = (c: any) => {
+  const openEdit = (c: CobroReg) => {
     setEditCobro(c);
     setEMonto(Number(c.monto));
     setEFecha(c.fecha);
@@ -178,13 +193,13 @@ function Cobros() {
     if (!editCobro) return;
     if (eMonto <= 0) return toast.error("Monto inválido");
     if (eMetodo !== "efectivo" && !eBancoId) return toast.error("Selecciona el banco");
-    const { error } = await (supabase.rpc as any)("editar_cobro", {
+    const { error } = await supabase.rpc("editar_cobro", {
       _cobro_id: editCobro.id,
       _monto: eMonto,
       _fecha: eFecha,
       _metodo: eMetodo,
-      _banco_id: eMetodo === "efectivo" ? null : eBancoId,
-      _nota: eNota || null,
+      _banco_id: eMetodo === "efectivo" ? NULO : eBancoId,
+      _nota: eNota || NULO,
     });
     if (error) return toast.error(error.message);
     toast.success("Cobro actualizado");
@@ -196,7 +211,7 @@ function Cobros() {
   const confirmarAnulacion = async () => {
     if (!anulCobro) return;
     if (!anulMotivo || anulMotivo.trim().length < 3) return toast.error("Indica el motivo");
-    const { error } = await (supabase.rpc as any)("anular_cobro", {
+    const { error } = await supabase.rpc("anular_cobro", {
       _cobro_id: anulCobro.id,
       _motivo: anulMotivo,
     });
@@ -245,7 +260,7 @@ function Cobros() {
     doc.save(`${d.receiptNumber}-${d.invoiceNcf}.pdf`);
   };
 
-  const descargarPdfCobro = async (c: any) => {
+  const descargarPdfCobro = async (c: CobroReg) => {
     const recNum = `REC-${String(c.id ?? "")
       .slice(0, 8)
       .toUpperCase()}`;
@@ -333,7 +348,7 @@ function Cobros() {
 
   const enviarEmail = async () => {
     const d = buildPdfData();
-    if (!d) return;
+    if (!d || !recibo) return;
     if (!emailTo) return toast.error("Indica el correo del cliente");
     setSending(true);
     try {
@@ -343,8 +358,8 @@ function Cobros() {
         documentoId: recibo.id,
       });
       toast.success("Recibo enviado por correo");
-    } catch (e: any) {
-      toast.error(e?.message ?? "No se pudo enviar el correo");
+    } catch (e) {
+      toast.error(mensajeError(e) ?? "No se pudo enviar el correo");
     } finally {
       setSending(false);
     }
