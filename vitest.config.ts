@@ -12,5 +12,14 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["src/**/*.test.ts"],
+    // C5e: cobertura de src/lib (las pantallas las cubren las rondas e2e R1–R4 y la base, las pruebas SQL).
+    // Los umbrales son el mínimo medido en C5e redondeado hacia abajo: el CI falla si la cobertura baja.
+    coverage: {
+      provider: "v8",
+      include: ["src/lib/**"],
+      exclude: ["src/lib/__tests__/**"],
+      reporter: ["text-summary"],
+      thresholds: { lines: 70, statements: 67, branches: 60, functions: 60 },
+    },
   },
 });

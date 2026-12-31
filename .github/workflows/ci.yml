@@ -32,8 +32,9 @@ jobs:
       - name: Type check
         run: bunx tsc --noEmit
 
-      - name: Test
-        run: bun run test
+      # C5e: pruebas unitarias con cobertura; falla si baja de los umbrales de vitest.config.ts.
+      - name: Test (con cobertura)
+        run: bun run test:cobertura
 
       - name: Build
         run: bun run build
