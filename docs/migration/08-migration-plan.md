@@ -56,6 +56,7 @@ Cada una cambia comportamiento: antes de empezarla se actualizan los contratos a
 | D1 | ITBIS después del descuento | U-023 (decisión del usuario) | F-013, F-014, F-017, F-020, F-048 | `prueba-d1` 8/8, `totales.test.ts`, R2 19/19 | migración inversa (definiciones anteriores de las 6 funciones) y revertir el PR | **cerrado** (2026-12-30: migración en producción y pruebas, despliegue; el usuario comprobó 1 062 en factura nueva) |
 | D2 | El super admin sin acceso a datos de negocio | U-021 (decisión del usuario) | F-044, F-046 | `prueba-d2` 10/10, R4 11/11 | migración inversa (políticas anteriores, quitar la función) y revertir el PR | **cerrado** (2026-12-30: migración en producción y pruebas, despliegue; comprobación 3, 1, 1) |
 | M5 | Configuración fiscal en uso | B-054 | F-009, F-012, F-013, F-017, F-027 | `fiscal.test.ts` 7/7, R2 19/19, R3 20/20 (nuevo caso de retención) | revertir el PR | **cerrado** (2026-12-30: fusionado y Worker desplegado) |
+| M6 | Buscador de clientes y proveedores | B-080 (pedido por el usuario) | F-013, F-017, F-019, F-020, F-027 | `buscar-terceros.test.ts` 8/8, R2 19/19, R3 21/21 (caso nuevo) | revertir el PR | **aprobado** (L3, 2026-12-31); falta despliegue |
 | A1 | Conexión con Academia Ceapsi | B-001 | nuevo contrato de conexión | ensayo con datos sintéticos ejecutado por el usuario | `21-shared-data.md` |
 
 **A1 no se abre** hasta que IngreSaaS y Academia Ceapsi estén migrados por separado y el usuario lo apruebe (`references/shared-data-projects.md`). La fuente de verdad por entidad se decide como ADR al abrirlo.

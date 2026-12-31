@@ -574,6 +574,13 @@
 ### 2026-12-31 — Copias de seguridad de producción activadas
 - El usuario comprobó que el proyecto de producción, en una organización Free, **no tenía copias**. Lo transfirió a su organización de pago de la misma cuenta, siguiendo la guía oficial (sin mover datos, sin corte, mismas claves y cadenas de conexión). Ahora hay **copia diaria**. Detalle y restauración: `22-guia-corte.md` §D.
 
+### 2026-12-31 — Fase C · M6 Buscador de clientes y proveedores (B-080, pedido por el usuario) (en verificación)
+- Rama `mejora/buscador-terceros`. Decisión del usuario: en el proveedor de Gastos y en el cliente de facturas, cotizaciones, conduces y recurrentes.
+- `src/lib/buscar-terceros.ts` (nombre sin acentos ni mayúsculas; RNC o cédula por dígitos, desde 3; primero los que empiezan por el texto) y `src/components/BuscadorTercero.tsx` (combobox accesible, teclado, sin dependencias nuevas). `DialogContent`: Escape con la lista abierta solo cierra la lista (antes cerraba el diálogo y se perdía lo escrito; detectado en la prueba).
+- Pruebas: `buscar-terceros.test.ts` 8/8 (vitest 128/128); **R2 19/19**; **R3 21/21** con el caso nuevo `F027-buscador-proveedor` (por nombre, por RNC con guion, Enter, sin coincidencias, Escape).
+
+### 2026-12-31 — **M6 aprobado por el usuario (L3)**.
+
 ### Siguiente
 - **Fase B:** C2 (facturación y cobros: B-024, B-032, B-029, B-031, B-020 ya hecho, B-021, B-016, B-054, B-048). **S7b** tras el periodo estable.
 - B-015, B-018/B-019 y B-041 **aplicadas en producción** (2026-12-21). B-061 también aplicada y probada en la app.

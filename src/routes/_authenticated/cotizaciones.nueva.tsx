@@ -16,6 +16,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
+import { BuscadorTercero } from "@/components/BuscadorTercero";
 import { useConfigFiscal } from "@/hooks/use-config-fiscal";
 import { opcionesItbis } from "@/lib/fiscal";
 import { calcularTotales } from "@/lib/totales";
@@ -182,18 +183,15 @@ function NuevaCot() {
           <div className="grid grid-cols-2 gap-3">
             <div className="col-span-2">
               <Label>Cliente</Label>
-              <Select value={clienteId} onValueChange={setClienteId}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Selecciona cliente" />
-                </SelectTrigger>
-                <SelectContent>
-                  {(clientes ?? []).map((c) => (
-                    <SelectItem key={c.id} value={c.id}>
-                      {c.razon_social} — {c.documento}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <BuscadorTercero
+                value={clienteId}
+                onChange={setClienteId}
+                opciones={(clientes ?? []).map((c) => ({
+                  id: c.id,
+                  nombre: c.razon_social,
+                  documento: c.documento,
+                }))}
+              />
             </div>
             <div>
               <Label>Fecha</Label>

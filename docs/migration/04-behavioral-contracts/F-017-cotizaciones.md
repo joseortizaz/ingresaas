@@ -68,3 +68,6 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Cambio aprobado M5 (2026-12-30)
 - **B-054:** mismas opciones de ITBIS que en las facturas (Configuración).
+
+## Cambio aprobado M6 (2026-12-31, B-080)
+- El cliente es un **buscador predictivo**: al escribir se muestran las coincidencias por nombre (sin distinguir acentos ni mayúsculas) o por RNC o cédula (con o sin guiones, desde 3 dígitos); se elige con clic o con las flechas y Enter. Escape cierra la lista sin cerrar el formulario.

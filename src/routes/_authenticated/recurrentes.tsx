@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
+import { BuscadorTercero } from "@/components/BuscadorTercero";
 import { Plus, Trash2, RefreshCw } from "lucide-react";
 import { fmtDate, today } from "@/lib/format";
 
@@ -47,7 +48,8 @@ function Recurrentes() {
   const { data: clientes } = useQuery({
     queryKey: ["clientes-sel"],
     queryFn: async () =>
-      (await supabase.from("clientes").select("id, razon_social").order("razon_social")).data ?? [],
+      (await supabase.from("clientes").select("id, razon_social, documento").order("razon_social"))
+        .data ?? [],
   });
 
   const [form, setForm] = useState({
@@ -181,21 +183,15 @@ function Recurrentes() {
                   </div>
                   <div className="col-span-2">
                     <Label>Cliente</Label>
-                    <Select
+                    <BuscadorTercero
                       value={form.cliente_id}
-                      onValueChange={(v) => setForm({ ...form, cliente_id: v })}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Selecciona" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {(clientes ?? []).map((c) => (
-                          <SelectItem key={c.id} value={c.id}>
-                            {c.razon_social}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                      onChange={(v) => setForm({ ...form, cliente_id: v })}
+                      opciones={(clientes ?? []).map((c) => ({
+                        id: c.id,
+                        nombre: c.razon_social,
+                        documento: c.documento,
+                      }))}
+                    />
                   </div>
                   <div>
                     <Label>Frecuencia</Label>

@@ -291,6 +291,41 @@ if (COMPLETO) {
       detalle: `registrar_gasto → ${r.status()} ${t}; ${g.estado}, pagado ${g.monto_pagado} de ${g.total}; asiento ${!!g.asiento_id}; filas en pagos_gasto ${pagos.length} (contado sin pago registrado, como el original)`,
     };
   });
+  // Buscador predictivo del proveedor: por nombre, por RNC y con el teclado (sin guardar)
+  await caso("F027-buscador-proveedor", "F-027", async () => {
+    const ctx = await contexto();
+    const page = await ctx.newPage();
+    await iniciarSesion(page, correo("contador.alfa"));
+    await ir(page, "/gastos");
+    await page.getByRole("button", { name: "Nuevo gasto" }).click();
+    const d = page.getByRole("dialog");
+    const caja = d.getByRole("combobox").nth(0);
+    const opciones = () => page.getByRole("option").allInnerTexts();
+    await caja.click();
+    await caja.fill("informal");
+    const porNombre = await opciones();
+    await caja.fill("999-200002");
+    const porRnc = await opciones();
+    await caja.press("Enter");
+    const elegido = await caja.inputValue();
+    await caja.click();
+    await caja.fill("no-existe-xyz");
+    const ninguno = await d.getByText("Sin coincidencias").isVisible();
+    await caja.press("Escape");
+    const tras = await caja.inputValue();
+    await ctx.close();
+    return {
+      ok:
+        porNombre.length === 1 &&
+        /Proveedor Informal/.test(porNombre[0]) &&
+        porRnc.length === 1 &&
+        /Servicios SA/.test(porRnc[0]) &&
+        /Servicios SA/.test(elegido) &&
+        ninguno &&
+        /Servicios SA/.test(tras),
+      detalle: `"informal" → ${JSON.stringify(porNombre)}; "999-200002" → ${JSON.stringify(porRnc)}; Enter → "${elegido}"; sin coincidencias ${ninguno}; Escape conserva "${tras}"`,
+    };
+  });
   // B-054: ISR retenido propuesto a personas físicas en servicios y alquileres (sin guardar)
   await caso("F027-retencion-sugerida", "F-027", async () => {
     const ctx = await contexto();

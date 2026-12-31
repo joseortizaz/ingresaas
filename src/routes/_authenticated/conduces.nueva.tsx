@@ -16,6 +16,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
+import { BuscadorTercero } from "@/components/BuscadorTercero";
 import { Plus, Trash2 } from "lucide-react";
 import { today } from "@/lib/format";
 
@@ -169,18 +170,15 @@ function NuevoConduce() {
           <div className="grid grid-cols-2 gap-3">
             <div className="col-span-2">
               <Label>Cliente</Label>
-              <Select value={clienteId} onValueChange={elegirCliente}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Selecciona cliente" />
-                </SelectTrigger>
-                <SelectContent>
-                  {(clientes ?? []).map((c) => (
-                    <SelectItem key={c.id} value={c.id}>
-                      {c.razon_social} — {c.documento}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <BuscadorTercero
+                value={clienteId}
+                onChange={elegirCliente}
+                opciones={(clientes ?? []).map((c) => ({
+                  id: c.id,
+                  nombre: c.razon_social,
+                  documento: c.documento,
+                }))}
+              />
             </div>
             <div>
               <Label>Fecha</Label>
