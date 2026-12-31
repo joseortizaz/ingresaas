@@ -83,3 +83,6 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 ## Cambio aprobado D1 (2026-12-30, U-023)
 - El **ITBIS se calcula después del descuento**: el descuento se reparte entre las líneas en proporción a su importe y cada línea guarda su ITBIS ya descontado (la suma de las líneas coincide con el del documento). Ejemplo: 1 000 al 18 % con 10 % de descuento → ITBIS 162, total 1 062 (antes 180 y 1 080). Sin descuento no cambia nada. Los documentos ya emitidos no se recalculan (decisión del usuario).
 - Las recurrentes calculan el total (y las cuotas) igual, porque emiten con `crear_factura_api`.
+
+## Cambio aprobado M6 (2026-12-31, B-080)
+- El cliente de la plantilla es un **buscador predictivo**: al escribir se muestran las coincidencias por nombre (sin distinguir acentos ni mayúsculas) o por RNC o cédula (con o sin guiones, desde 3 dígitos); se elige con clic o con las flechas y Enter. Escape cierra la lista sin cerrar el formulario.

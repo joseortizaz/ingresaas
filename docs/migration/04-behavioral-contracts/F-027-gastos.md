@@ -73,3 +73,6 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Cambio aprobado M5 (2026-12-30)
 - **B-054:** si el proveedor es persona física (cédula o RNC de persona) y la categoría es 02 (servicios) o 03 (arrendamientos), el ISR retenido se propone con el porcentaje de Configuración sobre el subtotal, con un aviso. Si el usuario lo escribe, se respeta; al editar un gasto se mantiene lo guardado.
+
+## Cambio aprobado M6 (2026-12-31, B-080)
+- El proveedor es un **buscador predictivo**: al escribir se muestran las coincidencias por nombre (sin distinguir acentos ni mayúsculas) o por RNC o cédula (con o sin guiones, desde 3 dígitos); se elige con clic o con las flechas y Enter. Escape cierra la lista sin cerrar el formulario.

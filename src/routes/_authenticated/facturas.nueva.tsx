@@ -15,6 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
+import { BuscadorTercero } from "@/components/BuscadorTercero";
 import { useConfigFiscal } from "@/hooks/use-config-fiscal";
 import { opcionesItbis } from "@/lib/fiscal";
 import { calcularTotales } from "@/lib/totales";
@@ -296,18 +297,16 @@ function NuevaFactura() {
           <div className="grid grid-cols-2 gap-3">
             <div className="col-span-2">
               <Label htmlFor="fac-cliente">Cliente</Label>
-              <Select value={clienteId} onValueChange={setClienteId}>
-                <SelectTrigger id="fac-cliente">
-                  <SelectValue placeholder="Selecciona cliente" />
-                </SelectTrigger>
-                <SelectContent>
-                  {(clientes ?? []).map((c) => (
-                    <SelectItem key={c.id} value={c.id}>
-                      {c.razon_social} — {c.documento}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <BuscadorTercero
+                id="fac-cliente"
+                value={clienteId}
+                onChange={setClienteId}
+                opciones={(clientes ?? []).map((c) => ({
+                  id: c.id,
+                  nombre: c.razon_social,
+                  documento: c.documento,
+                }))}
+              />
             </div>
             <div>
               <Label htmlFor="fac-tipo-ncf">Tipo NCF</Label>

@@ -53,3 +53,6 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 ## Verificación R2 (2026-12-23)
 - [V] "Crear conduce" desde la factura → 200, "Conduce creado en borrador", abre `/conduces/nueva`, `CON-` + 6 dígitos ligado a la factura; Despachar → 204, `despachado`.
 - Suite `e2e/r2-ventas-cobros.mjs`: **19/19 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y 6/6 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r2-resultado.txt`.
+
+## Cambio aprobado M6 (2026-12-31, B-080)
+- El cliente es un **buscador predictivo**: al escribir se muestran las coincidencias por nombre (sin distinguir acentos ni mayúsculas) o por RNC o cédula (con o sin guiones, desde 3 dígitos); se elige con clic o con las flechas y Enter. Escape cierra la lista sin cerrar el formulario.

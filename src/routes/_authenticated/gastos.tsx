@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
+import { BuscadorTercero } from "@/components/BuscadorTercero";
 import { useConfigFiscal } from "@/hooks/use-config-fiscal";
 import { retencionIsrSugerida } from "@/lib/fiscal";
 import type { Enums, Tables } from "@/integrations/supabase/types";
@@ -413,21 +414,15 @@ function Gastos() {
                 </div>
                 <div>
                   <Label>Proveedor</Label>
-                  <Select
+                  <BuscadorTercero
                     value={f.proveedor_id}
-                    onValueChange={(v) => setF({ ...f, proveedor_id: v })}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Seleccione" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {(proveedores ?? []).map((p) => (
-                        <SelectItem key={p.id} value={p.id}>
-                          {p.razon_social} ({p.documento})
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                    onChange={(v) => setF({ ...f, proveedor_id: v })}
+                    opciones={(proveedores ?? []).map((p) => ({
+                      id: p.id,
+                      nombre: p.razon_social,
+                      documento: p.documento,
+                    }))}
+                  />
                 </div>
                 <div>
                   <Label>NCF</Label>
