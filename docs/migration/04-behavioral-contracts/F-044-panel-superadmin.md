@@ -26,3 +26,7 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Cambio aprobado C4b (2026-12-29)
 - **B-059:** el panel incluye la tarjeta de cambio de contraseña (además de la verificación en dos pasos).
+
+## Cambio aprobado D2 (2026-12-30, U-021)
+- El super admin **ya no lee** facturas, cobros, clientes, asientos ni líneas de asiento de las empresas. «Facturas emitidas», «Volumen total» y el volumen por empresa (con el del mes) salen de `resumen_empresas_superadmin()`, que solo devuelve totales. «Eliminar» sigue habilitado solo en empresas sin facturas.
+- Sigue viendo empresas, perfiles, roles y suscripciones de todas (administración de la plataforma).

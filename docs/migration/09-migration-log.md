@@ -548,6 +548,17 @@
 
 ### 2026-12-30 — **D1 aprobado por el usuario (L3)**.
 
+### 2026-12-30 — **D1 CERRADO**: migración en producción y en pruebas, Worker desplegado; el usuario comprobó ITBIS 162 y total 1 062 en una factura nueva con 10 % de descuento.
+
+### 2026-12-30 — Fase C · D2 El super admin sin datos de negocio (U-021) (en verificación)
+- Rama `decision/d2-superadmin`. Decisiones del usuario: el panel conserva totales por empresa (número de facturas, volumen total y del mes); de la auditoría, solo eventos de plataforma.
+- Migración `20261230160000_superadmin_sin_negocio.sql`: fuera `super_admin_select_all_{facturas,cobros,clientes,asientos,alineas}`; `super_admin_select_all_logs` sustituida por `super_admin_select_logs_plataforma` (`registro_empresa`, `empresa_eliminada`, `miembro_agregado`, `solicitar_plan`); nueva `resumen_empresas_superadmin()` (solo super admin; agrega por empresa). Se conservan empresas, perfiles, roles y suscripciones.
+- Revisado de paso: `get_super_admin_emails()` tenía `GRANT` a `anon` en el esquema base, pero ya se retiró el 2026-12-21 (hoy solo `postgres` y `service_role`).
+- App: el panel usa la función en lugar de leer las facturas; muestra el volumen del mes por empresa. `types.ts` regenerado.
+- Pruebas: `prueba-d2` 10/10; `verificacion` (columna del super admin a 0 en datos de negocio; auditoría 25 → 5) y X03 (super admin con 2FA: 12 → 0 facturas) actualizadas; **R4 11/11**.
+
+### 2026-12-30 — **D2 aprobado por el usuario (L3)**.
+
 ### Siguiente
 - **Fase B:** C2 (facturación y cobros: B-024, B-032, B-029, B-031, B-020 ya hecho, B-021, B-016, B-054, B-048). **S7b** tras el periodo estable.
 - B-015, B-018/B-019 y B-041 **aplicadas en producción** (2026-12-21). B-061 también aplicada y probada en la app.

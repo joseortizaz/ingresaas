@@ -3174,6 +3174,15 @@ export type Database = {
         Returns: string
       }
       reparar_asientos_cobros: { Args: never; Returns: number }
+      resumen_empresas_superadmin: {
+        Args: never
+        Returns: {
+          facturas: number
+          tenant_id: string
+          total: number
+          total_mes: number
+        }[]
+      }
       seed_nomina_defaults: { Args: { _tenant_id: string }; Returns: undefined }
       seed_tenant_defaults: { Args: { _tenant_id: string }; Returns: undefined }
       siguiente_ncf_libre: {

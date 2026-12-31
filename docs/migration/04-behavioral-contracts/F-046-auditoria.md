@@ -22,3 +22,6 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Cambio aprobado C4b (2026-12-29)
 - **B-064:** nueva columna «Usuario» con el correo del autor, guardado al registrar la acción (`logs_auditoria.usuario_email`); se conserva aunque se borre la cuenta.
+
+## Cambio aprobado D2 (2026-12-30, U-021)
+- El super admin solo puede leer de otras empresas los eventos de plataforma: `registro_empresa`, `empresa_eliminada`, `miembro_agregado` y `solicitar_plan`.
