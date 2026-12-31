@@ -535,6 +535,19 @@
 - **Incertidumbres abiertas que necesitan al usuario:** U-021 (¿el super admin debe leer datos de negocio?), U-023 (ITBIS antes o después del descuento), U-027 (formato DGII de 606/607/608 con su contador), U-010 (webhooks hacia Academia: conteo), U-013 y U-016 (comprobaciones de catálogo y de restauración), U-029 (enlace de baja visible en los correos).
 - **A1** (Academia Ceapsi): solo cuando el usuario lo decida.
 
+### 2026-12-30 — Decisiones del usuario sobre las incertidumbres abiertas
+- **U-021:** no; el super admin no debe leer datos de negocio de las empresas → slice D2.
+- **U-023:** el ITBIS va **después del descuento** → slice D1. Las facturas y cotizaciones ya emitidas se dejan como están (tienen NCF y se reportaron); el ITBIS se guarda repartido por línea.
+- **U-027:** los TXT 606/607/608 cumplen la especificación (revisados por su contador) → resuelta.
+
+### 2026-12-30 — Fase C · D1 ITBIS después del descuento (U-023) (en verificación)
+- Rama `decision/d1-itbis`. Migración `20261230140000_itbis_despues_descuento.sql`, generada de las definiciones vigentes: `crear_factura`, `actualizar_factura`, `crear_factura_api`, `crear_cotizacion` y `actualizar_cotizacion` multiplican el ITBIS (del documento y de cada línea) por `(subtotal − descuento) / subtotal`; `generar_facturas_recurrentes` calcula el total igual para que las cuotas cuadren. Sin descuento el factor es 1: mismo resultado que antes, céntimo a céntimo. `convertir_cotizacion_a_factura` usa `crear_factura`.
+- Recuento en producción (usuario): 2 facturas emitidas con descuento e ITBIS (ninguna pendiente; se quedan como están), 0 cotizaciones abiertas con descuento, 0 recurrentes activas con descuento.
+- App: `src/lib/totales.ts` (`calcularTotales`) sustituye el cálculo repetido de factura nueva y cotización nueva; el descuento en porcentaje se redondea como `calcular_descuento_abs`.
+- Pruebas: `prueba-d1` 8/8 (sin descuento igual; 10 % → ITBIS 97,20 y total 997,20 con 600 gravado y 400 exento; ITBIS por línea; asiento cuadrado; edición por monto; API; cotización; recurrente en 3 cuotas que suman el total); `totales.test.ts` 5/5; el resto de pruebas de BD sin cambios; **R2 19/19**.
+
+### 2026-12-30 — **D1 aprobado por el usuario (L3)**.
+
 ### Siguiente
 - **Fase B:** C2 (facturación y cobros: B-024, B-032, B-029, B-031, B-020 ya hecho, B-021, B-016, B-054, B-048). **S7b** tras el periodo estable.
 - B-015, B-018/B-019 y B-041 **aplicadas en producción** (2026-12-21). B-061 también aplicada y probada en la app.

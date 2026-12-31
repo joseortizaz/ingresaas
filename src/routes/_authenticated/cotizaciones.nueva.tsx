@@ -16,6 +16,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
+import { calcularTotales } from "@/lib/totales";
 import { Plus, Trash2 } from "lucide-react";
 import { fmtMoney, today } from "@/lib/format";
 
@@ -100,13 +101,11 @@ function NuevaCot() {
     })();
   }, [editId, navigate]);
 
-  const totales = useMemo(() => {
-    const subtotal = lineas.reduce((s, l) => s + l.cantidad * l.precio, 0);
-    const itbis = lineas.reduce((s, l) => s + l.cantidad * l.precio * (l.tasa_itbis / 100), 0);
-    const descuento =
-      tipoDescuento === "porcentaje" ? subtotal * (descuentoValor / 100) : descuentoValor;
-    return { subtotal, itbis, descuento, total: subtotal - descuento + itbis };
-  }, [lineas, descuentoValor, tipoDescuento]);
+  // D1 (U-023): ITBIS después del descuento, igual que la base
+  const totales = useMemo(
+    () => calcularTotales(lineas, tipoDescuento, descuentoValor),
+    [lineas, descuentoValor, tipoDescuento],
+  );
 
   const setLinea = (i: number, p: Partial<Linea>) =>
     setLineas(lineas.map((l, idx) => (idx === i ? { ...l, ...p } : l)));
