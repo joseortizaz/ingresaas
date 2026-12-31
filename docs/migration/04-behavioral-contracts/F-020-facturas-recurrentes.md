@@ -79,3 +79,7 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Cambio aprobado C2d (2026-12-29)
 - **B-031:** el generador **emite la factura** de cada plantilla vencida (NCF con tope y vencimiento, asiento, cuotas iguales mensuales; a crédito sin cuotas vence a 30 días) con fecha de hoy y autor el creador de la plantilla. Se ejecuta **cada día a las 6:00 de RD** (cron `emitir-facturas-recurrentes`) y con **Ejecutar pendientes** (solo la empresa del usuario). Una plantilla atrasada emite **una** factura y salta al primer periodo futuro. Si falla, guarda el motivo (`ultimo_error`, visible en la lista) y se reintenta al día siguiente. Sin correo automático.
+
+## Cambio aprobado D1 (2026-12-30, U-023)
+- El **ITBIS se calcula después del descuento**: el descuento se reparte entre las líneas en proporción a su importe y cada línea guarda su ITBIS ya descontado (la suma de las líneas coincide con el del documento). Ejemplo: 1 000 al 18 % con 10 % de descuento → ITBIS 162, total 1 062 (antes 180 y 1 080). Sin descuento no cambia nada. Los documentos ya emitidos no se recalculan (decisión del usuario).
+- Las recurrentes calculan el total (y las cuotas) igual, porque emiten con `crear_factura_api`.

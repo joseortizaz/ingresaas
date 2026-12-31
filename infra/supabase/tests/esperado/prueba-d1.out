@@ -1,0 +1,12 @@
+ n |                  caso                  |                       esperado                        |                       resultado                       | veredicto 
+---+----------------------------------------+-------------------------------------------------------+-------------------------------------------------------+-----------
+ 1 | factura sin descuento                  | itbis 108.00 total 1108.00                            | itbis 108.00 total 1108.00                            | OK
+ 2 | factura con 10 % de descuento          | desc 100.00 itbis 97.20 total 997.20                  | desc 100.00 itbis 97.20 total 997.20                  | OK
+ 3 | ITBIS repartido por línea              | suma líneas 97.20, gravada 97.20, exenta 0.00         | suma líneas 97.20, gravada 97.20, exenta 0.00         | OK
+ 4 | asiento de la factura con descuento    | debe 997.20 haber 997.20                              | debe 997.20 haber 997.20                              | OK
+ 5 | editar factura con descuento por monto | itbis 97.20 total 997.20                              | itbis 97.20 total 997.20                              | OK
+ 6 | factura por la API con 10 %            | itbis 97.20 total 997.20                              | itbis 97.20 total 997.20                              | OK
+ 7 | cotización con 10 %                    | itbis 97.20 total 997.20                              | itbis 97.20 total 997.20                              | OK
+ 8 | recurrente con 10 % en 3 cuotas        | itbis 97.20 total 997.20 cuotas 997.20, error ninguno | itbis 97.20 total 997.20 cuotas 997.20, error ninguno | OK
+(8 rows)
+

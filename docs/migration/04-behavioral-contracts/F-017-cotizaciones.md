@@ -62,3 +62,6 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 - [V] Crear (200, "Cotización creada", `COT-` + 6 dígitos, borrador); Enviar y Aprobar ("Estado actualizado").
 - [V] **Causa de B-029:** `crear_cotizacion` no guarda `producto_id` en `cotizacion_lineas` (la columna existe), aunque la línea se elija desde un producto.
 - Suite `e2e/r2-ventas-cobros.mjs`: **19/19 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y 6/6 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r2-resultado.txt`.
+
+## Cambio aprobado D1 (2026-12-30, U-023)
+- El **ITBIS se calcula después del descuento**: el descuento se reparte entre las líneas en proporción a su importe y cada línea guarda su ITBIS ya descontado (la suma de las líneas coincide con el del documento). Ejemplo: 1 000 al 18 % con 10 % de descuento → ITBIS 162, total 1 062 (antes 180 y 1 080). Sin descuento no cambia nada. Los documentos ya emitidos no se recalculan (decisión del usuario).

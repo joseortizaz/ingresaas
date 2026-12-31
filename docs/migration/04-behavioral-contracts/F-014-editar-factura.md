@@ -71,3 +71,6 @@ Dos fallos independientes; cualquiera de ellos basta:
 
 ## Cambio aprobado C2a (2026-12-28, ADR-018)
 - **B-024:** editar una factura **funciona**: asiento nuevo cuadrado con la cuenta de ingresos 4.1.01 y líneas con su total. No se pueden editar facturas con cobros activos ("La factura tiene cobros registrados: anúlalos antes de editarla") ni mover su fecha a otro mes; el cliente debe ser de la empresa.
+
+## Cambio aprobado D1 (2026-12-30, U-023)
+- El **ITBIS se calcula después del descuento**: el descuento se reparte entre las líneas en proporción a su importe y cada línea guarda su ITBIS ya descontado (la suma de las líneas coincide con el del documento). Ejemplo: 1 000 al 18 % con 10 % de descuento → ITBIS 162, total 1 062 (antes 180 y 1 080). Sin descuento no cambia nada. Los documentos ya emitidos no se recalculan (decisión del usuario).
