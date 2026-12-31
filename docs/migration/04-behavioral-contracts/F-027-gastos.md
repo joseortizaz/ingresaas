@@ -70,3 +70,6 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Cambio aprobado C3 (2026-12-29)
 - **B-048:** al proveedor se le paga como máximo el **neto** (total − ISR e ITBIS retenidos); el gasto queda pagado al cubrir el neto. La pantalla muestra «Saldo neto a pagar al proveedor».
+
+## Cambio aprobado M5 (2026-12-30)
+- **B-054:** si el proveedor es persona física (cédula o RNC de persona) y la categoría es 02 (servicios) o 03 (arrendamientos), el ISR retenido se propone con el porcentaje de Configuración sobre el subtotal, con un aviso. Si el usuario lo escribe, se respeta; al editar un gasto se mantiene lo guardado.

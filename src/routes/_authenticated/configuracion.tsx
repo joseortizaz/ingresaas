@@ -94,6 +94,7 @@ function Configuracion() {
     if (error) return toast.error(error.message);
     toast.success("Configuración guardada");
     qc.invalidateQueries({ queryKey: ["tenant"] });
+    qc.invalidateQueries({ queryKey: ["config-fiscal"] }); // B-054: tasas y retenciones en uso
   };
 
   const saveNcf = async (id: string, patch: TablesUpdate<"ncf_secuencias">) => {
@@ -169,6 +170,9 @@ function Configuracion() {
                   <SelectItem value="rst">RST (Simplificado)</SelectItem>
                 </SelectContent>
               </Select>
+              <p className="text-xs text-muted-foreground mt-1">
+                Dato informativo: no cambia los cálculos de la app.
+              </p>
             </div>
             <div>
               <Label htmlFor="cfg-direccion">Dirección</Label>
@@ -236,6 +240,12 @@ function Configuracion() {
                 />
               </div>
             </div>
+            {/* B-054: dónde se usan */}
+            <p className="text-xs text-muted-foreground">
+              Las tasas de ITBIS son las que se ofrecen en las líneas de facturas, cotizaciones y
+              productos (la principal, por defecto). Las retenciones se proponen en Gastos cuando el
+              proveedor es persona física y el gasto es de servicios o alquiler.
+            </p>
             <Button onClick={save} className="w-full">
               Guardar cambios
             </Button>

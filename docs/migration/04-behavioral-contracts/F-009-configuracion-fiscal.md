@@ -31,3 +31,6 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Cambio aprobado C2c (2026-12-28)
 - **B-054 (parte):** con la secuencia **agotada** (actual ≥ hasta) o **vencida** no se emite la factura (app y API) y el error lo explica. Aviso en Configuración, Nueva factura y el diálogo de conversión cuando quedan **menos de 50** números o vence en **30 días** (RPC `estado_ncf`, para los roles que facturan). ITBIS, retenciones y régimen siguen sin uso.
+
+## Cambio aprobado M5 (2026-12-30)
+- **B-054:** las tasas de ITBIS principal y reducida son las que se ofrecen en las líneas de facturas, cotizaciones y productos (la principal, por defecto); las retenciones de ISR se proponen en Gastos; el régimen fiscal es informativo (nota en pantalla). Al guardar, las demás pantallas usan los valores nuevos sin recargar.

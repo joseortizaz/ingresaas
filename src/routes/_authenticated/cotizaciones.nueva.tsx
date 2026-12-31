@@ -16,6 +16,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
+import { useConfigFiscal } from "@/hooks/use-config-fiscal";
+import { opcionesItbis } from "@/lib/fiscal";
 import { calcularTotales } from "@/lib/totales";
 import { Plus, Trash2 } from "lucide-react";
 import { fmtMoney, today } from "@/lib/format";
@@ -34,6 +36,7 @@ type Linea = {
 };
 
 function NuevaCot() {
+  const cfg = useConfigFiscal(); // B-054
   const navigate = useNavigate();
   const { id: editId } = Route.useSearch();
   const isEdit = !!editId;
@@ -63,6 +66,17 @@ function NuevaCot() {
   const [lineas, setLineas] = useState<Linea[]>([
     { descripcion: "", cantidad: 1, precio: 0, tasa_itbis: 18 },
   ]);
+  // B-054: la línea vacía inicial toma la tasa principal de Configuración en cuanto se conoce
+  useEffect(() => {
+    if (isEdit) return;
+    setLineas((ls) =>
+      ls.map((l) =>
+        !l.descripcion && !l.precio && !l.producto_id
+          ? { ...l, tasa_itbis: cfg.itbisPrincipal }
+          : l,
+      ),
+    );
+  }, [cfg.itbisPrincipal, isEdit]);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -116,11 +130,14 @@ function NuevaCot() {
       producto_id: p.id,
       descripcion: p.codigo ? `${p.codigo} — ${p.nombre}` : p.nombre,
       precio: Number(p.precio ?? 0),
-      tasa_itbis: Number(p.tasa_itbis ?? 18),
+      tasa_itbis: Number(p.tasa_itbis ?? cfg.itbisPrincipal),
     });
   };
   const addLinea = () =>
-    setLineas([...lineas, { descripcion: "", cantidad: 1, precio: 0, tasa_itbis: 18 }]);
+    setLineas([
+      ...lineas,
+      { descripcion: "", cantidad: 1, precio: 0, tasa_itbis: cfg.itbisPrincipal },
+    ]);
   const delLinea = (i: number) => setLineas(lineas.filter((_, idx) => idx !== i));
 
   const guardar = async () => {
@@ -285,9 +302,12 @@ function NuevaCot() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="18">ITBIS 18%</SelectItem>
-                        <SelectItem value="16">ITBIS 16%</SelectItem>
-                        <SelectItem value="0">Exento 0%</SelectItem>
+                        {/* B-054: tasas de Configuración (y la de la línea si es otra) */}
+                        {opcionesItbis(cfg, l.tasa_itbis).map((t) => (
+                          <SelectItem key={t} value={String(t)}>
+                            {t === 0 ? "Exento 0%" : `ITBIS ${t}%`}
+                          </SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
                   </div>

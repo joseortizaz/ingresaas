@@ -559,6 +559,16 @@
 
 ### 2026-12-30 — **D2 aprobado por el usuario (L3)**.
 
+### 2026-12-30 — **D2 CERRADO**: migración en producción (comprobación 3, 1, 1) y en pruebas, Worker desplegado. Con D1 y D2 quedan resueltas U-021, U-023 y U-027.
+- Pregunta del usuario sobre qué es indispensable: solo confirmar las copias de seguridad de la base propia de producción (no constaba ningún plan); el usuario las revisó en el panel de Supabase. Lo demás puede esperar; S7b, tras un mes de uso estable (propuesta: hacia el 2027-01-25).
+
+### 2026-12-30 — Fase C · M5 Configuración fiscal en uso (B-054) (en verificación)
+- Rama `mejora/b054-fiscal`. Decisiones del usuario: usar las tasas de ITBIS en las líneas; proponer las retenciones de ISR a personas físicas; régimen fiscal informativo.
+- `src/lib/fiscal.ts` (`opcionesItbis`, `retencionIsrSugerida`, `esPersonaFisica`) y `src/hooks/use-config-fiscal.ts`. Facturas, cotizaciones y productos ofrecen las tasas de Configuración (más la de la línea si es otra) y la principal por defecto, también en la línea vacía inicial. Gastos propone el ISR retenido (02 servicios, 03 arrendamientos, persona física) mientras el usuario no lo escriba; al editar se respeta lo guardado. Configuración explica dónde se usa cada valor y refresca la caché al guardar. Sin cambios en la base.
+- Pruebas: `fiscal.test.ts` 7/7 (vitest 120/120); **R2 19/19**; **R3 20/20** con el caso nuevo `F027-retencion-sugerida` (persona física y servicios → 100 sobre 1 000; empresa → 0; lo escrito a mano se respeta). Una primera ronda R3 tuvo un corte de red del equipo en F031; repetida limpia.
+
+### 2026-12-30 — **M5 aprobado por el usuario (L3)**.
+
 ### Siguiente
 - **Fase B:** C2 (facturación y cobros: B-024, B-032, B-029, B-031, B-020 ya hecho, B-021, B-016, B-054, B-048). **S7b** tras el periodo estable.
 - B-015, B-018/B-019 y B-041 **aplicadas en producción** (2026-12-21). B-061 también aplicada y probada en la app.

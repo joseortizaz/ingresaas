@@ -80,3 +80,6 @@ Además: `motivo` opcional; la fecha es la de hoy (la UI no la envía) [C].
 ## Verificación R2 (2026-12-23)
 - [V] El agente crea productos (201) y registra entrada y salida (RPC 200, "Movimiento registrado"); el stock queda negativo (−5) sin aviso; el stock inicial no deja movimiento (B-022).
 - Suite `e2e/r2-ventas-cobros.mjs`: **19/19 con la construcción propia y con la de Lovable** (local, entorno reiniciado) y 6/6 en modo humo en pruebas. Evidencia: `.corpus/pruebas/r2-resultado.txt`.
+
+## Cambio aprobado M5 (2026-12-30)
+- **B-054:** la tasa de ITBIS del producto se elige entre las de Configuración (principal, reducida, exento; se conserva la del producto si es otra); la principal es la de un producto nuevo.
