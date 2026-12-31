@@ -37,13 +37,11 @@ export const addMember = createServerFn({ method: "POST" })
     if (!isAdmin) throw new Error("Solo administradores pueden agregar miembros");
 
     // C1c (B-050): invitación para que handle_new_user() ponga la cuenta en esta empresa (sin empresa huérfana)
-    await (supabaseAdmin as unknown as { from: (t: string) => any })
-      .from("invitaciones_miembro")
-      .upsert({
-        email: data.email.toLowerCase(),
-        tenant_id: tenantId,
-        creada: new Date().toISOString(),
-      });
+    await supabaseAdmin.from("invitaciones_miembro").upsert({
+      email: data.email.toLowerCase(),
+      tenant_id: tenantId,
+      creada: new Date().toISOString(),
+    });
 
     // Crear el usuario. NUNCA se reutiliza una cuenta existente (B-049): antes,
     // si el correo ya existía, se le asignaba la contraseña provisional elegida
@@ -75,10 +73,7 @@ export const addMember = createServerFn({ method: "POST" })
     }
     const newUserId = created.user.id;
     // La invitación la consume el disparador; si no se usó (p. ej. otro error), se retira.
-    await (supabaseAdmin as unknown as { from: (t: string) => any })
-      .from("invitaciones_miembro")
-      .delete()
-      .eq("email", data.email.toLowerCase());
+    await supabaseAdmin.from("invitaciones_miembro").delete().eq("email", data.email.toLowerCase());
 
     // Forzar perfil al tenant correcto (handle_new_user pudo crear uno separado)
     await supabaseAdmin.from("profiles").upsert(

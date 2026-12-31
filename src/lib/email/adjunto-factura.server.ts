@@ -1,6 +1,7 @@
 // PDF de la factura como adjunto del correo (B-071). Se genera en el servidor a partir de la base, con
 // el cliente de Supabase del usuario que envía: si la RLS no le deja ver la factura, no hay adjunto.
 // Así nadie puede adjuntar un archivo arbitrario a un correo que sale de noreply@ingresaas.net.
+import type { Database } from "@/integrations/supabase/types";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { generateFacturaPdf } from "@/lib/factura-pdf";
 import { datosFacturaPdf } from "@/lib/factura-pdf-datos";
@@ -32,7 +33,7 @@ export function nombreAdjunto(ncf: string | null | undefined): string {
 
 /** null si la factura no existe o el usuario no puede verla. Lanza si el PDF supera MAX_ADJUNTO. */
 export async function adjuntoFactura(
-  sbUsuario: SupabaseClient<any, any>,
+  sbUsuario: SupabaseClient<Database>,
   facturaId: string,
 ): Promise<AdjuntoCorreo | null> {
   const datos = await datosFacturaPdf(sbUsuario, facturaId, {

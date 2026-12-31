@@ -136,7 +136,13 @@ function ReportesInternos() {
     queryFn: async () => {
       const ids = ingresos.map((f) => f.id);
       if (!ids.length) return [];
-      const out: any[] = [];
+      const out: {
+        descripcion: string;
+        producto_id: string | null;
+        cantidad: number;
+        subtotal: number;
+        total: number;
+      }[] = [];
       for (let i = 0; i < ids.length; i += 200) {
         const { data } = await supabase
           .from("factura_lineas")
@@ -169,14 +175,14 @@ function ReportesInternos() {
     },
   });
 
-  const totIng = ingresos.reduce((s, f: any) => s + Number(f.subtotal), 0);
-  const totGas = gastos.reduce((s, g: any) => s + Number(g.subtotal), 0);
+  const totIng = ingresos.reduce((s, f) => s + Number(f.subtotal), 0);
+  const totGas = gastos.reduce((s, g) => s + Number(g.subtotal), 0);
   const margen = totIng - totGas;
 
   // Ranking de productos / servicios
   const productos = useMemo(() => {
     const m = new Map<string, { nombre: string; cantidad: number; ingreso: number }>();
-    for (const l of lineas as any[]) {
+    for (const l of lineas) {
       const key = l.producto_id ?? `desc:${l.descripcion}`;
       const cur = m.get(key) ?? { nombre: l.descripcion, cantidad: 0, ingreso: 0 };
       cur.cantidad += Number(l.cantidad);
@@ -188,8 +194,7 @@ function ReportesInternos() {
 
   const porCategoria = useMemo(() => {
     const m = new Map<string, number>();
-    for (const g of gastos as any[])
-      m.set(g.categoria, (m.get(g.categoria) ?? 0) + Number(g.subtotal));
+    for (const g of gastos) m.set(g.categoria, (m.get(g.categoria) ?? 0) + Number(g.subtotal));
     return Array.from(m.entries())
       .map(([k, v]) => ({ categoria: CATEGORIAS[k] ?? k, monto: v }))
       .sort((a, b) => b.monto - a.monto);
@@ -197,7 +202,7 @@ function ReportesInternos() {
 
   const porProveedor = useMemo(() => {
     const m = new Map<string, number>();
-    for (const g of gastos as any[]) {
+    for (const g of gastos) {
       const n = g.proveedores?.razon_social ?? "Sin proveedor";
       m.set(n, (m.get(n) ?? 0) + Number(g.subtotal));
     }
@@ -216,11 +221,11 @@ function ReportesInternos() {
       [
         ["Período", `${inicio} a ${fin}`],
         ["Ingresos (sin ITBIS)", totIng],
-        ["ITBIS facturado", ingresos.reduce((s, f: any) => s + Number(f.itbis), 0)],
-        ["Total facturado", ingresos.reduce((s, f: any) => s + Number(f.total), 0)],
+        ["ITBIS facturado", ingresos.reduce((s, f) => s + Number(f.itbis), 0)],
+        ["Total facturado", ingresos.reduce((s, f) => s + Number(f.total), 0)],
         ["Gastos (sin ITBIS)", totGas],
-        ["ITBIS en compras", gastos.reduce((s, g: any) => s + Number(g.itbis), 0)],
-        ["Total gastos", gastos.reduce((s, g: any) => s + Number(g.total), 0)],
+        ["ITBIS en compras", gastos.reduce((s, g) => s + Number(g.itbis), 0)],
+        ["Total gastos", gastos.reduce((s, g) => s + Number(g.total), 0)],
         ["Resultado (ingresos - gastos)", margen],
       ],
     );
@@ -311,8 +316,8 @@ function ReportesInternos() {
 
       {errGastos && (
         <div className="mb-4 rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
-          No se pudieron cargar los gastos: {(errGastos as any).message ?? String(errGastos)}
-          {String((errGastos as any).message ?? "")
+          No se pudieron cargar los gastos: {errGastos.message ?? String(errGastos)}
+          {String(errGastos.message ?? "")
             .toLowerCase()
             .includes("relationship") && (
             <>
@@ -532,7 +537,8 @@ function ReportesInternos() {
   );
 }
 
-function mensualizar(ingresos: any[], gastos: any[]) {
+type FilaMes = { fecha: string; subtotal: number };
+function mensualizar(ingresos: FilaMes[], gastos: FilaMes[]) {
   const m = new Map<string, { ingresos: number; gastos: number }>();
   for (const f of ingresos) {
     const k = String(f.fecha).slice(0, 7);

@@ -4,7 +4,24 @@ import { fmtDate } from "@/lib/format";
 // Arma el PDF de un conduce con el mismo generador de facturas y cotizaciones,
 // sin precios ni totales y con recuadros de firma.
 export async function generateConducePdf(args: {
-  conduce: any; // fila de `conduces` con clientes(...) y facturas(ncf)
+  // fila de `conduces` con clientes(...) y facturas(ncf)
+  conduce: {
+    numero: string;
+    fecha: string;
+    fecha_entrega?: string | null;
+    direccion_entrega?: string | null;
+    transportista?: string | null;
+    vehiculo?: string | null;
+    notas?: string | null;
+    clientes?: {
+      razon_social?: string | null;
+      documento?: string | null;
+      email?: string | null;
+      telefono?: string | null;
+      direccion?: string | null;
+    } | null;
+    facturas?: { ncf?: string | null } | null;
+  };
   lineas: Array<{ descripcion: string; cantidad: number | string; unidad?: string | null }>;
   empresa: {
     razon_social?: string | null;
@@ -16,7 +33,7 @@ export async function generateConducePdf(args: {
   };
 }) {
   const { conduce: con, lineas, empresa: t } = args;
-  const c: any = con.clientes ?? {};
+  const c = con.clientes ?? {};
   const datos: Array<{ label: string; value: string }> = [];
   if (con.direccion_entrega)
     datos.push({ label: "Dirección de entrega", value: con.direccion_entrega });

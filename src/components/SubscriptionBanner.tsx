@@ -34,7 +34,7 @@ export function SubscriptionBanner() {
       start.setDate(1);
       const startIso = start.toISOString().slice(0, 10);
       const { data } = await supabase.from("facturas").select("total").gte("fecha", startIso);
-      return (data ?? []).reduce((sum, f: any) => sum + Number(f.total ?? 0), 0);
+      return (data ?? []).reduce((sum, f) => sum + Number(f.total ?? 0), 0);
     },
   });
 

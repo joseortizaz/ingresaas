@@ -25,6 +25,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
 import { toast } from "sonner";
+import { NULO } from "@/lib/rpc";
 import { fmtMoney, fmtDate, today } from "@/lib/format";
 import { Plus } from "lucide-react";
 
@@ -33,7 +34,16 @@ export const Route = createFileRoute("/_authenticated/nomina/prestamos")({ compo
 function Prestamos() {
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
-  const [f, setF] = useState<any>({
+  // los importes guardan lo que se escribe (texto) y se convierten al guardar, como antes
+  const [f, setF] = useState<{
+    empleado_id: string;
+    fecha_inicio: string;
+    monto_original: number | string;
+    cuota: number | string;
+    descontar_en_nomina: boolean;
+    notas: string;
+    cuenta_pago_id: string;
+  }>({
     empleado_id: "",
     fecha_inicio: today(),
     monto_original: 0,
@@ -92,7 +102,7 @@ function Prestamos() {
       _fecha: f.fecha_inicio,
       _cuenta_pago_id: f.cuenta_pago_id,
       _descontar_en_nomina: f.descontar_en_nomina,
-      _notas: f.notas || null,
+      _notas: f.notas || NULO,
     });
     setGuardando(false);
     if (error) return toast.error(error.message);
@@ -111,14 +121,15 @@ function Prestamos() {
   };
 
   // C4b (B-077): cancelar con saldo registra el asiento (devuelto a caja o banco, o condonado como gasto de personal)
-  const [cancelando, setCancelando] = useState<any>(null);
+  type Prestamo = NonNullable<typeof prestamos>[number];
+  const [cancelando, setCancelando] = useState<Prestamo | null>(null);
   const [cancel, setCancel] = useState<{ forma: string; cuenta: string; fecha: string }>({
     forma: "devuelto",
     cuenta: "",
     fecha: today(),
   });
   const [cancelGuardando, setCancelGuardando] = useState(false);
-  const abrirCancelar = (p: any) => {
+  const abrirCancelar = (p: Prestamo) => {
     setCancel({ forma: "devuelto", cuenta: "", fecha: today() });
     setCancelando(p);
   };

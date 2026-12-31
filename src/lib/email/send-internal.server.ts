@@ -13,6 +13,7 @@
 
 import * as React from "react";
 import { render } from "@react-email/components";
+import type { Database } from "@/integrations/supabase/types";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { TEMPLATES } from "@/lib/email-templates/registry";
 
@@ -49,7 +50,7 @@ export type SendInternalResult = { ok: true } | { ok: false; reason: string };
  * requerir un usuario autenticado. Pensado para jobs de servidor (cron).
  */
 export async function sendTransactionalEmailInternal(
-  supabaseAdmin: SupabaseClient<any>,
+  supabaseAdmin: SupabaseClient<Database>,
   { templateName, recipientEmail, templateData = {}, idempotencyKey }: SendInternalParams,
 ): Promise<SendInternalResult> {
   const template = TEMPLATES[templateName];

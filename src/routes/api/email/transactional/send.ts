@@ -67,14 +67,20 @@ export const Route = createFileRoute("/api/email/transactional/send")({
         // C1a (B-025): el navegador solo indica plantilla, documento y destinatario. El contenido lo monta el
         // servidor desde la base con la sesión del usuario (RLS); cualquier templateData recibido se ignora.
         const messageId = crypto.randomUUID();
-        let body: any;
+        // Cuerpo JSON sin validar: cada campo se comprueba antes de usarlo.
+        let body: {
+          templateName?: unknown;
+          documentoId?: unknown;
+          adjuntarFacturaId?: unknown;
+          recipientEmail?: unknown;
+        } | null;
         try {
           body = await request.json();
         } catch {
           return Response.json({ error: "Invalid JSON in request body" }, { status: 400 });
         }
-        const templateName: string = body?.templateName;
-        const documentoId: string = body?.documentoId ?? body?.adjuntarFacturaId;
+        const templateName = typeof body?.templateName === "string" ? body.templateName : "";
+        const documentoId = body?.documentoId ?? body?.adjuntarFacturaId;
         const recipientEmail: string = String(body?.recipientEmail ?? "").trim();
         if (!(PLANTILLAS_DESDE_APP as readonly string[]).includes(templateName)) {
           return Response.json({ error: "Plantilla no permitida desde la app" }, { status: 403 });
@@ -130,7 +136,7 @@ export const Route = createFileRoute("/api/email/transactional/send")({
           );
         }
 
-        let templateData: Record<string, any>;
+        let templateData: Record<string, unknown>;
         try {
           const datos = await datosCorreoDesdeApp(
             sbUsuario,

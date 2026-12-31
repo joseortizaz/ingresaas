@@ -43,7 +43,7 @@ function PlanesPage() {
       ).data,
   });
 
-  const pendiente = (actual as any)?.estado === "pendiente";
+  const pendiente = actual?.estado === "pendiente";
 
   const solicitar = async (codigo: PlanCodigo) => {
     if (!auth.hasRole("administrador")) {

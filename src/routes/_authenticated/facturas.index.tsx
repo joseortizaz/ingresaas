@@ -21,6 +21,12 @@ import { datosFacturaPdf } from "@/lib/factura-pdf-datos";
 import { Label } from "@/components/ui/label";
 import { sendTransactionalEmail } from "@/lib/email/send";
 import { toast } from "sonner";
+import type { Tables } from "@/integrations/supabase/types";
+import { mensajeError } from "@/lib/errores";
+
+type FacturaCorreo = Pick<Tables<"facturas">, "id" | "ncf"> & {
+  clientes: { email: string | null; razon_social: string } | null;
+};
 
 export const Route = createFileRoute("/_authenticated/facturas/")({ component: Facturas });
 
@@ -33,7 +39,7 @@ function Facturas() {
   const [motivo, setMotivo] = useState("");
   const [saving, setSaving] = useState(false);
   const [emailOpen, setEmailOpen] = useState(false);
-  const [emailFactura, setEmailFactura] = useState<any>(null);
+  const [emailFactura, setEmailFactura] = useState<FacturaCorreo | null>(null);
   const [emailTo, setEmailTo] = useState("");
   const [sending, setSending] = useState(false);
   const { data } = useQuery({
@@ -54,7 +60,7 @@ function Facturas() {
 
   const lineasPorFactura = useMemo(() => {
     const m = new Map<string, string>();
-    for (const l of (lineasAll ?? []) as any[]) {
+    for (const l of lineasAll ?? []) {
       m.set(l.factura_id, (m.get(l.factura_id) ?? "") + " " + (l.descripcion ?? ""));
     }
     return m;
@@ -73,7 +79,7 @@ function Facturas() {
 
   const descargarPdf = async (facturaId: string) => {
     try {
-      const datos = await datosFacturaPdf(supabase as any, facturaId, {
+      const datos = await datosFacturaPdf(supabase, facturaId, {
         logoUrl: async (ruta) =>
           (await supabase.storage.from("tenant-assets").createSignedUrl(ruta, 3600)).data
             ?.signedUrl ?? null,
@@ -81,12 +87,12 @@ function Facturas() {
       if (!datos) return toast.error("Factura no encontrada");
       const doc = await generateFacturaPdf(datos);
       doc.save(`${datos.ncf}.pdf`);
-    } catch (e: any) {
-      toast.error(e?.message ?? "Error al generar PDF");
+    } catch (e) {
+      toast.error(mensajeError(e) ?? "Error al generar PDF");
     }
   };
 
-  const abrirEnviarEmail = (f: any) => {
+  const abrirEnviarEmail = (f: FacturaCorreo) => {
     setEmailFactura(f);
     setEmailTo(f.clientes?.email ?? "");
     setEmailOpen(true);
@@ -104,8 +110,8 @@ function Facturas() {
       });
       toast.success("Factura enviada por correo");
       setEmailOpen(false);
-    } catch (e: any) {
-      toast.error(e?.message ?? "Error al enviar la factura");
+    } catch (e) {
+      toast.error(mensajeError(e) ?? "Error al enviar la factura");
     } finally {
       setSending(false);
     }
@@ -122,7 +128,7 @@ function Facturas() {
     if (motivo.trim().length < 3) return toast.error("Motivo requerido (mínimo 3 caracteres)");
     setSaving(true);
     const fn = accion === "anular" ? "anular_factura" : "cerrar_factura";
-    const { error } = await supabase.rpc(fn as any, {
+    const { error } = await supabase.rpc(fn, {
       _factura_id: targetId,
       _motivo: motivo.trim(),
     });

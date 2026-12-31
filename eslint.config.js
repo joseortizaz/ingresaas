@@ -34,9 +34,14 @@ export default tseslint.config(
       ],
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
       "@typescript-eslint/no-unused-vars": "off",
-      // C5b: aviso mientras queden `any` heredados (366 en C5b, 200 tras C5c; el resto en C5c2)
-      "@typescript-eslint/no-explicit-any": "warn",
+      // C5c2: sin `any` en la app (366 en C5b, 0 tras C5c2). Excepción justificada con eslint-disable y motivo.
+      "@typescript-eslint/no-explicit-any": "error",
     },
+  },
+  {
+    // Pruebas unitarias: las simulaciones del cliente de Supabase son objetos sin tipo a propósito.
+    files: ["src/**/__tests__/**/*.{ts,tsx}"],
+    rules: { "@typescript-eslint/no-explicit-any": "off" },
   },
   eslintPluginPrettier,
 );

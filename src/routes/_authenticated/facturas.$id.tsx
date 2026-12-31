@@ -16,6 +16,7 @@ import { fmtDate, condicionFacturaTexto } from "@/lib/format";
 import { FacturaPreview } from "@/components/FacturaPreview";
 import { generateFacturaPdf } from "@/lib/factura-pdf";
 import { toast } from "sonner";
+import { mensajeError } from "@/lib/errores";
 
 export const Route = createFileRoute("/_authenticated/facturas/$id")({ component: VerFactura });
 
@@ -62,15 +63,15 @@ function VerFactura() {
   if (isLoading) return <div className="p-6 text-muted-foreground">Cargando…</div>;
   if (!data?.f) return <div className="p-6 text-muted-foreground">Factura no encontrada</div>;
 
-  const f: any = data.f;
-  const t: any = data.tenant ?? {};
-  const c: any = f.clientes ?? {};
+  const f = data.f;
+  const t = data.tenant;
+  const c = f.clientes;
 
   const previewData = {
-    companyName: t.nombre_comercial || t.razon_social || "",
-    companyRnc: t.rnc,
-    companyAddress: t.direccion,
-    companyPhone: t.telefono,
+    companyName: t?.nombre_comercial || t?.razon_social || "",
+    companyRnc: t?.rnc,
+    companyAddress: t?.direccion,
+    companyPhone: t?.telefono,
     companyEmail: null,
     companyLogoUrl: data.logoUrl,
     ncf: f.ncf,
@@ -78,11 +79,11 @@ function VerFactura() {
     fechaVencimiento: f.fecha_vencimiento ? fmtDate(f.fecha_vencimiento) : null,
     condicionTexto: condicionFacturaTexto(f.condicion_pago, f.fecha, f.fecha_vencimiento),
     estado: f.estado,
-    clienteNombre: c.razon_social || "—",
-    clienteDocumento: c.documento,
-    clienteEmail: c.email,
-    clienteTelefono: c.telefono,
-    clienteDireccion: c.direccion,
+    clienteNombre: c?.razon_social || "—",
+    clienteDocumento: c?.documento,
+    clienteEmail: c?.email,
+    clienteTelefono: c?.telefono,
+    clienteDireccion: c?.direccion,
     lineas: data.lineas.map((l) => ({
       descripcion: l.descripcion,
       cantidad: Number(l.cantidad),
@@ -103,8 +104,8 @@ function VerFactura() {
     try {
       const doc = await generateFacturaPdf(previewData);
       doc.save(`${f.ncf}.pdf`);
-    } catch (e: any) {
-      toast.error(e?.message ?? "Error al generar PDF");
+    } catch (e) {
+      toast.error(mensajeError(e) ?? "Error al generar PDF");
     }
   };
 
@@ -119,7 +120,7 @@ function VerFactura() {
     if (motivo.trim().length < 3) return toast.error("Motivo requerido (mínimo 3 caracteres)");
     setSaving(true);
     const fn = accion === "anular" ? "anular_factura" : "cerrar_factura";
-    const { error } = await supabase.rpc(fn as any, { _factura_id: id, _motivo: motivo.trim() });
+    const { error } = await supabase.rpc(fn, { _factura_id: id, _motivo: motivo.trim() });
     setSaving(false);
     if (error) return toast.error(error.message);
     toast.success(accion === "anular" ? "Factura anulada" : "Factura cerrada");

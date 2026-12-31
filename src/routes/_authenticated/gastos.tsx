@@ -24,14 +24,37 @@ import {
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
+import type { Enums, Tables } from "@/integrations/supabase/types";
+import { NULO } from "@/lib/rpc";
 import { Plus, DollarSign, Pencil } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { fmtMoney, fmtDate, today } from "@/lib/format";
 
+type FormGasto = {
+  fecha: string;
+  proveedor_id: string;
+  ncf: string;
+  tipo_ncf_compra: Enums<"tipo_ncf_compra">;
+  categoria: Enums<"categoria_gasto_606">;
+  concepto: string;
+  cuenta_gasto_id: string;
+  condicion_pago: Enums<"condicion_pago">;
+  fecha_vencimiento: string;
+  subtotal: number;
+  itbis: number;
+  total: number;
+  itbis_retenido: number;
+  isr_retenido: number;
+  cuenta_pago_id: string;
+  notas: string;
+};
+
 export const Route = createFileRoute("/_authenticated/gastos")({ component: Gastos });
 
 // C3 (B-048): al proveedor se le debe el total menos las retenciones de ISR e ITBIS
-const saldoNeto = (g: any) =>
+const saldoNeto = (
+  g: Pick<Tables<"gastos">, "total" | "itbis_retenido" | "isr_retenido" | "monto_pagado">,
+) =>
   Math.max(
     Number(
       (
@@ -79,7 +102,7 @@ function Gastos() {
   const [search, setSearch] = useState("");
   const [editId, setEditId] = useState<string | null>(null);
 
-  const [f, setF] = useState<any>({
+  const [f, setF] = useState<FormGasto>({
     fecha: today(),
     proveedor_id: "",
     ncf: "",
@@ -98,7 +121,7 @@ function Gastos() {
     notas: "",
   });
 
-  const [pago, setPago] = useState<any>({
+  const [pago, setPago] = useState({
     monto: 0,
     cuenta_pago_id: "",
     fecha: today(),
@@ -125,7 +148,7 @@ function Gastos() {
       notas: "",
     });
 
-  const abrirEdicion = (g: any) => {
+  const abrirEdicion = (g: Tables<"gastos">) => {
     setEditId(g.id);
     setF({
       fecha: g.fecha,
@@ -217,11 +240,11 @@ function Gastos() {
   );
 
   const setSubtotal = (v: number) =>
-    setF((p: any) => ({ ...p, subtotal: v, total: Number((v + Number(p.itbis || 0)).toFixed(2)) }));
+    setF((p) => ({ ...p, subtotal: v, total: Number((v + Number(p.itbis || 0)).toFixed(2)) }));
   const setItbis = (v: number) =>
-    setF((p: any) => ({ ...p, itbis: v, total: Number((Number(p.subtotal || 0) + v).toFixed(2)) }));
+    setF((p) => ({ ...p, itbis: v, total: Number((Number(p.subtotal || 0) + v).toFixed(2)) }));
   const setTotal = (v: number) =>
-    setF((p: any) => ({ ...p, total: v, subtotal: Number((v - Number(p.itbis || 0)).toFixed(2)) }));
+    setF((p) => ({ ...p, total: v, subtotal: Number((v - Number(p.itbis || 0)).toFixed(2)) }));
 
   const guardar = async () => {
     if (!f.proveedor_id) return toast.error("Seleccione un proveedor");
@@ -243,14 +266,14 @@ function Gastos() {
         _concepto: f.concepto,
         _cuenta_gasto_id: f.cuenta_gasto_id,
         _condicion_pago: f.condicion_pago,
-        _fecha_vencimiento: f.fecha_vencimiento || null,
+        _fecha_vencimiento: f.fecha_vencimiento || NULO,
         _subtotal: subtotal,
         _itbis: itbis,
         _total: total,
         _itbis_retenido: f.itbis_retenido || 0,
         _isr_retenido: f.isr_retenido || 0,
-        _cuenta_pago_id: f.condicion_pago === "contado" ? f.cuenta_pago_id : null,
-        _notas: f.notas || null,
+        _cuenta_pago_id: f.condicion_pago === "contado" ? f.cuenta_pago_id : NULO,
+        _notas: f.notas || NULO,
       });
       if (error) return toast.error(error.message);
       toast.success("Gasto actualizado");
@@ -392,7 +415,9 @@ function Gastos() {
                   <Label>Tipo NCF</Label>
                   <Select
                     value={f.tipo_ncf_compra}
-                    onValueChange={(v) => setF({ ...f, tipo_ncf_compra: v })}
+                    onValueChange={(v) =>
+                      setF({ ...f, tipo_ncf_compra: v as FormGasto["tipo_ncf_compra"] })
+                    }
                   >
                     <SelectTrigger>
                       <SelectValue />
@@ -408,7 +433,10 @@ function Gastos() {
                 </div>
                 <div className="col-span-2">
                   <Label>Categoría (606 DGII)</Label>
-                  <Select value={f.categoria} onValueChange={(v) => setF({ ...f, categoria: v })}>
+                  <Select
+                    value={f.categoria}
+                    onValueChange={(v) => setF({ ...f, categoria: v as FormGasto["categoria"] })}
+                  >
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
@@ -498,7 +526,9 @@ function Gastos() {
                   <Label>Condición de pago</Label>
                   <Select
                     value={f.condicion_pago}
-                    onValueChange={(v) => setF({ ...f, condicion_pago: v })}
+                    onValueChange={(v) =>
+                      setF({ ...f, condicion_pago: v as FormGasto["condicion_pago"] })
+                    }
                   >
                     <SelectTrigger>
                       <SelectValue />

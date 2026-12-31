@@ -1,5 +1,6 @@
 // Supresiones por rebote o queja (S4, ADR-010), con la misma escritura que el original
 // (suppressed_emails + email_send_log), pero a partir de los eventos de webhook de Resend.
+import type { Database, Json } from "@/integrations/supabase/types";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type MotivoSupresion = "bounce" | "complaint";
@@ -8,14 +9,27 @@ export interface Supresion {
   email: string;
   reason: MotivoSupresion;
   message_id: string | null;
-  metadata: Record<string, unknown>;
+  metadata: Json;
+}
+
+/** Lo que se usa del evento de webhook de Resend (llega sin validar: todo es opcional). */
+interface EventoResend {
+  type?: string;
+  data?: {
+    to?: string | string[];
+    tags?: { name?: string; value?: string }[] | Record<string, string>;
+    email_id?: string;
+    bounce?: { type?: string } & { [clave: string]: Json | undefined };
+  };
 }
 
 /**
  * Traduce un evento de Resend. Devuelve null si no suprime: otros eventos, o rebotes transitorios
  * (el original solo recibía rebotes permanentes: "Permanent bounce").
  */
-export function supresionDeEventoResend(evento: any): Supresion[] | null {
+export function supresionDeEventoResend(
+  evento: EventoResend | null | undefined,
+): Supresion[] | null {
   const tipo = evento?.type;
   const d = evento?.data ?? {};
   let reason: MotivoSupresion;
@@ -31,7 +45,7 @@ export function supresionDeEventoResend(evento: any): Supresion[] | null {
   const messageId =
     (Array.isArray(tags) ? tags.find((t) => t?.name === "message_id")?.value : tags?.message_id) ??
     null;
-  const metadata = {
+  const metadata: Json = {
     proveedor: "resend",
     evento: tipo,
     email_id: d.email_id ?? null,
@@ -52,7 +66,7 @@ const MENSAJE: Record<MotivoSupresion, string> = {
 };
 
 export async function registrarSupresion(
-  supabase: SupabaseClient<any, any>,
+  supabase: SupabaseClient<Database>,
   s: Supresion,
 ): Promise<void> {
   const { error } = await supabase

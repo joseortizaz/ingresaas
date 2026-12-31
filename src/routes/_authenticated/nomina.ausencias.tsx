@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/dialog";
 import { useState } from "react";
 import { toast } from "sonner";
+import type { Enums } from "@/integrations/supabase/types";
 import { useAuth } from "@/hooks/use-auth";
 import { fmtDate, today } from "@/lib/format";
 import { Plus } from "lucide-react";
@@ -49,9 +50,9 @@ function Ausencias() {
   const auth = useAuth();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
-  const [f, setF] = useState<any>({
+  const [f, setF] = useState({
     empleado_id: "",
-    tipo: "vacaciones",
+    tipo: "vacaciones" as Enums<"tipo_ausencia">,
     fecha_inicio: today(),
     fecha_fin: today(),
     con_goce: true,
@@ -86,7 +87,7 @@ function Ausencias() {
     const { error } = await supabase.from("ausencias").insert({
       ...f,
       dias,
-      tenant_id: auth.tenantId,
+      tenant_id: auth.tenantId!,
       created_by: auth.user?.id,
     });
     if (error) return toast.error(error.message);
@@ -139,7 +140,10 @@ function Ausencias() {
                   </div>
                   <div>
                     <Label>Tipo</Label>
-                    <Select value={f.tipo} onValueChange={(v) => setF({ ...f, tipo: v })}>
+                    <Select
+                      value={f.tipo}
+                      onValueChange={(v) => setF({ ...f, tipo: v as Enums<"tipo_ausencia"> })}
+                    >
                       <SelectTrigger>
                         <SelectValue />
                       </SelectTrigger>

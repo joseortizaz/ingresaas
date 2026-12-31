@@ -506,6 +506,15 @@
 
 ### 2026-12-30 — **C5d aprobado por el usuario (L3)**.
 
+### 2026-12-30 — **C5d CERRADO**: migración en producción (comprobación 8 de 8) y en pruebas.
+
+### 2026-12-30 — Fase B · C5c2 Resto de `any` y código muerto (en verificación)
+- Rama `calidad/c5c2-any`. Código muerto calculado con el grafo de importaciones (entradas: rutas, router, servidor, pruebas): 38 archivos sin uso, que coinciden con la Capa 2 (33 componentes de `components/ui`, `hooks/use-mobile`, 4 módulos e-CF: `build-xml`, `dgii-client`, `sign-xml`, `types`; ADR-004, quedan en el historial de git). Se retiran 25 dependencias que solo usaban ellos (18 de Radix, `react-hook-form`, `@hookform/resolvers`, `cmdk`, `date-fns`, `embla-carousel-react`, `react-day-picker`, `react-resizable-panels`, `vaul`). Se conserva `@cloudflare/vite-plugin` (aporta el `wrangler` del despliegue) y `/mfa-challenge`. B-005 marcado (drizzle ya archivado).
+- `any`: 200 → 0 en la app. Clientes de Supabase tipados con `Database` (correo, PDF, cola); estados de formularios con `Tables`/`TablesInsert`/`Enums`; respuestas jsonb tipadas (`calcular_prestaciones`); cuerpo del envío de correo y evento de Resend como datos sin validar (`unknown` y comprobación); `mensajeError(e)` para los `catch`; `NULO` para enviar `null` explícito a las RPC (los tipos generados no lo admiten y omitir la clave podría elegir otra versión de la función, B-032). Única excepción justificada: el mapa de plantillas de autenticación (`eslint-disable` con motivo). En pruebas unitarias la regla está desactivada (simulaciones de Supabase).
+- `no-explicit-any` pasa a **error** en el lint. `tsc` y lint sin errores; vitest 62/62; **R1 24/24, R2 19/19, R3 19/19, R4 11/11**.
+
+### 2026-12-30 — **C5c2 aprobado por el usuario (L3)**.
+
 ### Siguiente
 - **Fase B:** C2 (facturación y cobros: B-024, B-032, B-029, B-031, B-020 ya hecho, B-021, B-016, B-054, B-048). **S7b** tras el periodo estable.
 - B-015, B-018/B-019 y B-041 **aplicadas en producción** (2026-12-21). B-061 también aplicada y probada en la app.

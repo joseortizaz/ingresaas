@@ -22,6 +22,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
+import type { Enums } from "@/integrations/supabase/types";
 import { Plus } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 
@@ -31,10 +32,10 @@ function Cuentas() {
   const qc = useQueryClient();
   const auth = useAuth();
   const [open, setOpen] = useState(false);
-  const [f, setF] = useState<any>({
+  const [f, setF] = useState({
     codigo: "",
     nombre: "",
-    tipo: "activo",
+    tipo: "activo" as Enums<"tipo_cuenta">,
     nivel: 4,
     es_movimiento: true,
   });
@@ -47,7 +48,7 @@ function Cuentas() {
   const guardar = async () => {
     const { error } = await supabase
       .from("cuentas_contables")
-      .insert({ ...f, tenant_id: auth.tenantId });
+      .insert({ ...f, tenant_id: auth.tenantId! });
     if (error) return toast.error(error.message);
     toast.success("Cuenta creada");
     setOpen(false);
@@ -94,7 +95,10 @@ function Cuentas() {
                 </div>
                 <div>
                   <Label>Tipo</Label>
-                  <Select value={f.tipo} onValueChange={(v) => setF({ ...f, tipo: v })}>
+                  <Select
+                    value={f.tipo}
+                    onValueChange={(v) => setF({ ...f, tipo: v as Enums<"tipo_cuenta"> })}
+                  >
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>

@@ -23,13 +23,25 @@ import {
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
+import type { Enums, TablesInsert } from "@/integrations/supabase/types";
 import { Plus, Pencil } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { fmtMoney, today } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/nomina/empleados")({ component: Empleados });
 
-const FORM_INIT: any = {
+// El formulario lleva la fila completa (al editar) más las relaciones unidas, que se quitan al guardar.
+type FormEmpleado = Omit<
+  TablesInsert<"empleados">,
+  "tenant_id" | "salario_base" | "dependientes"
+> & {
+  salario_base?: number | string; // lo escrito; se convierte al guardar
+  dependientes?: number | string;
+  departamentos?: unknown;
+  cargos?: unknown;
+};
+
+const FORM_INIT: FormEmpleado = {
   nombres: "",
   apellidos: "",
   cedula: "",
@@ -58,7 +70,7 @@ function Empleados() {
   const [open, setOpen] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
-  const [f, setF] = useState<any>(FORM_INIT);
+  const [f, setF] = useState<FormEmpleado>(FORM_INIT);
 
   const { data: empleados } = useQuery({
     queryKey: ["empleados"],
@@ -87,8 +99,8 @@ function Empleados() {
     setF(FORM_INIT);
     setOpen(true);
   };
-  const abrirEditar = (e: any) => {
-    setEditId(e.id);
+  const abrirEditar = (e: FormEmpleado) => {
+    setEditId(e.id ?? null);
     setF({
       ...e,
       fecha_nacimiento: e.fecha_nacimiento ?? "",
@@ -100,17 +112,16 @@ function Empleados() {
   const guardar = async () => {
     if (!f.nombres || !f.apellidos || !f.cedula)
       return toast.error("Nombres, apellidos y cédula son obligatorios");
-    const payload: any = {
-      ...f,
-      tenant_id: auth.tenantId,
+    const { departamentos: _dep, cargos: _car, ...campos } = f; // relaciones unidas: no se guardan
+    const payload: TablesInsert<"empleados"> = {
+      ...campos,
+      tenant_id: auth.tenantId!,
       salario_base: Number(f.salario_base) || 0,
       dependientes: Number(f.dependientes) || 0,
     };
     if (!payload.fecha_nacimiento) payload.fecha_nacimiento = null;
     if (!payload.departamento_id) payload.departamento_id = null;
     if (!payload.cargo_id) payload.cargo_id = null;
-    delete payload.departamentos;
-    delete payload.cargos;
     const op = editId
       ? supabase.from("empleados").update(payload).eq("id", editId)
       : supabase.from("empleados").insert(payload);
@@ -124,7 +135,7 @@ function Empleados() {
   const filtered = useMemo(() => {
     const q = search.toLowerCase();
     return (empleados ?? []).filter(
-      (e: any) =>
+      (e) =>
         !q || `${e.nombres} ${e.apellidos} ${e.cedula} ${e.email ?? ""}`.toLowerCase().includes(q),
     );
   }, [empleados, search]);
@@ -320,7 +331,9 @@ function Empleados() {
                   <Label>Tipo de contrato</Label>
                   <Select
                     value={f.tipo_contrato}
-                    onValueChange={(v) => setF({ ...f, tipo_contrato: v })}
+                    onValueChange={(v) =>
+                      setF({ ...f, tipo_contrato: v as Enums<"tipo_contrato"> })
+                    }
                   >
                     <SelectTrigger>
                       <SelectValue />
@@ -334,7 +347,12 @@ function Empleados() {
                 </div>
                 <div>
                   <Label>Forma de pago</Label>
-                  <Select value={f.forma_pago} onValueChange={(v) => setF({ ...f, forma_pago: v })}>
+                  <Select
+                    value={f.forma_pago}
+                    onValueChange={(v) =>
+                      setF({ ...f, forma_pago: v as Enums<"forma_pago_empleado"> })
+                    }
+                  >
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
@@ -365,7 +383,10 @@ function Empleados() {
                 </div>
                 <div>
                   <Label>Estado</Label>
-                  <Select value={f.estado} onValueChange={(v) => setF({ ...f, estado: v })}>
+                  <Select
+                    value={f.estado}
+                    onValueChange={(v) => setF({ ...f, estado: v as Enums<"estado_empleado"> })}
+                  >
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>

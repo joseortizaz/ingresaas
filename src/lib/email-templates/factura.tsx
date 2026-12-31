@@ -140,7 +140,7 @@ const FacturaEmail = ({
 
 export const template = {
   component: FacturaEmail,
-  subject: (d: Record<string, any>) => `Factura ${d.ncf ?? ""} — ${d.companyName ?? ""}`.trim(),
+  subject: (d: Record<string, unknown>) => `Factura ${d.ncf ?? ""} — ${d.companyName ?? ""}`.trim(),
   displayName: "Factura",
   previewData: {
     companyName: "Ceapsi SRL",

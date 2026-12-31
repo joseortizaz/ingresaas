@@ -113,7 +113,7 @@ function Reporte606({ inicio, fin, periodoDgii }: Props) {
 
   const gastos = data ?? [];
   const totales = gastos.reduce(
-    (s, g: any) => ({
+    (s, g) => ({
       monto: s.monto + Number(g.subtotal),
       itbis: s.itbis + Number(g.itbis),
       itbisRet: s.itbisRet + Number(g.itbis_retenido),
@@ -192,7 +192,7 @@ function Reporte606({ inicio, fin, periodoDgii }: Props) {
       {errGastos606 && (
         <div className="mb-4 rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
           No se pudieron cargar los gastos para el 606:{" "}
-          {(errGastos606 as any).message ?? String(errGastos606)}
+          {errGastos606.message ?? String(errGastos606)}
         </div>
       )}
       <TabaBlock
@@ -249,7 +249,7 @@ function Reporte607({ inicio, fin, periodoDgii }: Props) {
 
   const facts = data ?? [];
   const totales = facts.reduce(
-    (s, f: any) => ({
+    (s, f) => ({
       subtotal: s.subtotal + Number(f.subtotal),
       itbis: s.itbis + Number(f.itbis),
       total: s.total + Number(f.total),
@@ -422,7 +422,7 @@ function ReporteIT1({ inicio, fin }: { inicio: string; fin: string }) {
   });
 
   const v = (ventas ?? []).reduce(
-    (s, f: any) => ({
+    (s, f) => ({
       base: s.base + Number(f.subtotal),
       debito: s.debito + Number(f.itbis),
     }),
@@ -430,7 +430,7 @@ function ReporteIT1({ inicio, fin }: { inicio: string; fin: string }) {
   );
 
   const c = (compras ?? []).reduce(
-    (s, g: any) => ({
+    (s, g) => ({
       base: s.base + Number(g.subtotal),
       credito: s.credito + Number(g.itbis),
       retenido: s.retenido + Number(g.itbis_retenido),
@@ -520,7 +520,7 @@ function ReporteIR17({ inicio, fin }: { inicio: string; fin: string }) {
         .lte("fecha_pago", fin)
         .in("estado", ["cerrada", "pagada"]);
       const ids = (noms ?? []).map((n) => n.id);
-      if (ids.length === 0) return { detalle: [] as any[], nominas: [] };
+      if (ids.length === 0) return { detalle: [], nominas: [] };
       const { data: det } = await supabase
         .from("nomina_detalle")
         .select(
@@ -537,7 +537,7 @@ function ReporteIR17({ inicio, fin }: { inicio: string; fin: string }) {
     { nombre: string; cedula: string; ingresos: number; afp: number; sfs: number; isr: number }
   >();
   for (const d of data?.detalle ?? []) {
-    const emp = (d as any).empleados;
+    const emp = d.empleados;
     const key = d.empleado_id;
     const cur = porEmpleado.get(key) ?? {
       nombre: `${emp?.nombres ?? ""} ${emp?.apellidos ?? ""}`.trim(),

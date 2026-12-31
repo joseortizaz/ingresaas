@@ -5,6 +5,7 @@
 
 import * as React from "react";
 import { render } from "@react-email/components";
+import type { Database } from "@/integrations/supabase/types";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { SignupEmail } from "@/lib/email-templates/signup";
 import { InviteEmail } from "@/lib/email-templates/invite";
@@ -23,6 +24,8 @@ export const ASUNTOS: Record<string, string> = {
   reauthentication: "Tu código de verificación de IngreSaaS",
 };
 
+// Cada plantilla tiene sus propias props obligatorias y se elige por el tipo de correo en tiempo de ejecución.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- ver arriba
 const PLANTILLAS: Record<string, React.ComponentType<any>> = {
   signup: SignupEmail,
   invite: InviteEmail,
@@ -124,7 +127,7 @@ export async function renderizarCorreoAuth(
 
 /** Renderiza y encola un correo de autenticación. */
 export async function encolarCorreoAuth(
-  supabase: SupabaseClient<any, any>,
+  supabase: SupabaseClient<Database>,
   c: CorreoAuth,
   runId: string,
 ): Promise<void> {
