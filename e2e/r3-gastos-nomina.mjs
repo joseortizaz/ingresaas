@@ -291,6 +291,36 @@ if (COMPLETO) {
       detalle: `registrar_gasto → ${r.status()} ${t}; ${g.estado}, pagado ${g.monto_pagado} de ${g.total}; asiento ${!!g.asiento_id}; filas en pagos_gasto ${pagos.length} (contado sin pago registrado, como el original)`,
     };
   });
+  // B-054: ISR retenido propuesto a personas físicas en servicios y alquileres (sin guardar)
+  await caso("F027-retencion-sugerida", "F-027", async () => {
+    const ctx = await contexto();
+    const page = await ctx.newPage();
+    await iniciarSesion(page, correo("contador.alfa"));
+    await ir(page, "/gastos");
+    await page.getByRole("button", { name: "Nuevo gasto" }).click();
+    const d = page.getByRole("dialog");
+    const combos = d.getByRole("combobox");
+    const isr = () => campo(d, "ISR Retenido").inputValue();
+    await elegir(page, combos.nth(0), /Proveedor Informal/); // cédula
+    await elegir(page, combos.nth(2), /^02 - /);
+    await campo(d, "Total factura").fill("1000");
+    await page.waitForTimeout(300);
+    const persona = await isr();
+    const aviso = await d.getByText(/Propuesto: 10% a persona física/).isVisible();
+    await elegir(page, combos.nth(0), /Proveedor Papelería/); // empresa
+    await page.waitForTimeout(300);
+    const empresa = await isr();
+    await elegir(page, combos.nth(0), /Proveedor Informal/);
+    await campo(d, "ISR Retenido").fill("55");
+    await elegir(page, combos.nth(2), /^03 - /);
+    await page.waitForTimeout(300);
+    const manual = await isr();
+    await ctx.close();
+    return {
+      ok: persona === "100" && aviso && empresa === "0" && manual === "55",
+      detalle: `persona física, servicios, 1 000 → ISR ${persona} (aviso ${aviso}); empresa → ${empresa}; escrito a mano 55 y cambio de categoría → ${manual}`,
+    };
+  });
   await caso("F027-credito-pago", "F-027", async () => {
     const ctx = await contexto();
     const page = await ctx.newPage();

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -24,6 +24,8 @@ import {
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
+import { useConfigFiscal } from "@/hooks/use-config-fiscal";
+import { retencionIsrSugerida } from "@/lib/fiscal";
 import type { Enums, Tables } from "@/integrations/supabase/types";
 import { NULO } from "@/lib/rpc";
 import { Plus, DollarSign, Pencil } from "lucide-react";
@@ -95,6 +97,9 @@ const NCF_TIPOS = [
 ];
 
 function Gastos() {
+  const cfg = useConfigFiscal(); // B-054
+  // B-054: mientras el usuario no escriba el ISR retenido, se propone según Configuración
+  const [isrManual, setIsrManual] = useState(false);
   const qc = useQueryClient();
   const auth = useAuth();
   const [open, setOpen] = useState(false);
@@ -128,7 +133,8 @@ function Gastos() {
     metodo: "Transferencia",
   });
 
-  const resetForm = () =>
+  const resetForm = () => {
+    setIsrManual(false);
     setF({
       fecha: today(),
       proveedor_id: "",
@@ -147,9 +153,11 @@ function Gastos() {
       cuenta_pago_id: "",
       notas: "",
     });
+  };
 
   const abrirEdicion = (g: Tables<"gastos">) => {
     setEditId(g.id);
+    setIsrManual(true); // al editar se respeta lo guardado
     setF({
       fecha: g.fecha,
       proveedor_id: g.proveedor_id,
@@ -187,7 +195,8 @@ function Gastos() {
   const { data: provAll } = useQuery({
     queryKey: ["prov-all"],
     queryFn: async () =>
-      (await supabase.from("proveedores").select("id, razon_social, documento")).data ?? [],
+      (await supabase.from("proveedores").select("id, razon_social, documento, tipo_documento"))
+        .data ?? [],
   });
 
   const { data: proveedores } = useQuery({
@@ -196,7 +205,7 @@ function Gastos() {
       (
         await supabase
           .from("proveedores")
-          .select("id, razon_social, documento")
+          .select("id, razon_social, documento, tipo_documento")
           .eq("activo", true)
           .order("razon_social")
       ).data ?? [],
@@ -238,6 +247,23 @@ function Gastos() {
     () => total - Number(f.itbis_retenido || 0) - Number(f.isr_retenido || 0),
     [total, f.itbis_retenido, f.isr_retenido],
   );
+
+  const tipoDocProveedor = (provAll ?? []).find((p) => p.id === f.proveedor_id)?.tipo_documento;
+  const sugerenciaIsr = useMemo(
+    () =>
+      retencionIsrSugerida({
+        categoria: f.categoria,
+        tipoDocumentoProveedor: tipoDocProveedor,
+        subtotal,
+        cfg,
+      }),
+    [f.categoria, tipoDocProveedor, subtotal, cfg],
+  );
+  useEffect(() => {
+    if (isrManual) return;
+    const monto = sugerenciaIsr?.monto ?? 0;
+    setF((p) => (p.isr_retenido === monto ? p : { ...p, isr_retenido: monto }));
+  }, [sugerenciaIsr, isrManual]);
 
   const setSubtotal = (v: number) =>
     setF((p) => ({ ...p, subtotal: v, total: Number((v + Number(p.itbis || 0)).toFixed(2)) }));
@@ -519,8 +545,17 @@ function Gastos() {
                     type="number"
                     step="0.01"
                     value={f.isr_retenido}
-                    onChange={(e) => setF({ ...f, isr_retenido: parseFloat(e.target.value) || 0 })}
+                    onChange={(e) => {
+                      setIsrManual(true);
+                      setF({ ...f, isr_retenido: parseFloat(e.target.value) || 0 });
+                    }}
                   />
+                  {sugerenciaIsr && !isrManual && (
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Propuesto: {sugerenciaIsr.porcentaje}% a persona física (Configuración).
+                      Puedes cambiarlo.
+                    </p>
+                  )}
                 </div>
                 <div>
                   <Label>Condición de pago</Label>

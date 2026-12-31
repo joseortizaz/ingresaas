@@ -98,3 +98,6 @@ Marcas: **[V]** verificado · **[C]** leído en el código o el esquema · **[U]
 
 ## Cambio aprobado D1 (2026-12-30, U-023)
 - El **ITBIS se calcula después del descuento**: el descuento se reparte entre las líneas en proporción a su importe y cada línea guarda su ITBIS ya descontado (la suma de las líneas coincide con el del documento). Ejemplo: 1 000 al 18 % con 10 % de descuento → ITBIS 162, total 1 062 (antes 180 y 1 080). Sin descuento no cambia nada. Los documentos ya emitidos no se recalculan (decisión del usuario).
+
+## Cambio aprobado M5 (2026-12-30)
+- **B-054:** las opciones de ITBIS de cada línea son las de Configuración y la principal es la de una línea nueva (antes 18/16/0 fijos).

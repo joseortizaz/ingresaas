@@ -17,6 +17,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
+import { useConfigFiscal } from "@/hooks/use-config-fiscal";
+import { opcionesItbis } from "@/lib/fiscal";
 import { NULO } from "@/lib/rpc";
 import type { Tables } from "@/integrations/supabase/types";
 import { Plus, Pencil, Search, ArrowDownToLine, ArrowUpFromLine, History } from "lucide-react";
@@ -39,6 +41,7 @@ const empty = {
 };
 
 function Productos() {
+  const cfg = useConfigFiscal(); // B-054
   const qc = useQueryClient();
   const auth = useAuth();
   const [open, setOpen] = useState(false);
@@ -84,7 +87,7 @@ function Productos() {
 
   const abrirNuevo = () => {
     setEditId(null);
-    setF(empty);
+    setF({ ...empty, tasa_itbis: cfg.itbisPrincipal });
     setOpen(true);
   };
   const abrirEditar = (p: Tables<"productos">) => {
@@ -94,7 +97,7 @@ function Productos() {
       nombre: p.nombre ?? "",
       descripcion: p.descripcion ?? "",
       precio: Number(p.precio ?? 0),
-      tasa_itbis: Number(p.tasa_itbis ?? 18),
+      tasa_itbis: Number(p.tasa_itbis ?? cfg.itbisPrincipal),
       unidad: p.unidad ?? "unidad",
       activo: !!p.activo,
       stock: Number(p.stock ?? 0),
@@ -120,7 +123,7 @@ function Productos() {
     }
     setOpen(false);
     setEditId(null);
-    setF(empty);
+    setF({ ...empty, tasa_itbis: cfg.itbisPrincipal });
     qc.invalidateQueries({ queryKey: ["productos"] });
     qc.invalidateQueries({ queryKey: ["productos-sel"] });
   };
@@ -172,7 +175,7 @@ function Productos() {
           setOpen(o);
           if (!o) {
             setEditId(null);
-            setF(empty);
+            setF({ ...empty, tasa_itbis: cfg.itbisPrincipal });
           }
         }}
       >
@@ -227,9 +230,12 @@ function Productos() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="18">18%</SelectItem>
-                    <SelectItem value="16">16%</SelectItem>
-                    <SelectItem value="0">Exento 0%</SelectItem>
+                    {/* B-054: tasas de Configuración (y la del producto si es otra) */}
+                    {opcionesItbis(cfg, f.tasa_itbis).map((t) => (
+                      <SelectItem key={t} value={String(t)}>
+                        {t === 0 ? "Exento 0%" : `${t}%`}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
