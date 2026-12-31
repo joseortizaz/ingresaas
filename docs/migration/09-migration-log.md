@@ -515,6 +515,16 @@
 
 ### 2026-12-30 — **C5c2 aprobado por el usuario (L3)**.
 
+### 2026-12-30 — **C5c2 CERRADO**: Worker desplegado; el usuario comprobó cobros, gastos, empleados y los PDF de factura y recibo.
+
+### 2026-12-30 — Fase B · C5e Cobertura de pruebas (en verificación)
+- Rama `calidad/c5e-cobertura`. Medición con `@vitest/coverage-v8` 4.1.12 (misma versión que vitest; más de 24 h publicada). Punto de partida en `src/lib`: **33,6 % de líneas** (437 de 1 300); la cola de correo, los recordatorios de cuotas, la autenticación de la API y de las rutas internas, el cifrado del certificado, el PDF del recibo y las plantillas de correo, sin ninguna prueba.
+- Pruebas nuevas (60): `procesar-cola` (11: autorización, espera por límite, envío y prioridad, adjuntos, duplicados, caducidad, máximo de reintentos, 429, 403, error genérico), `recordatorios-cuotas` (5: día exacto, pagadas/avisadas/empresa apagada, mora una sola vez con días, factura anulada o cliente sin correo, fallo de envío), `autenticacion` (10: Bearer, clave inválida, límite 120/60 s y fail-open, `generateApiKey`, CORS, sesión, empresa y rol de administrador en la propia empresa), `utilidades` (7: cifrado AES-GCM ida y vuelta, IV distinto, clave o datos alterados, `mensajeError`, `NULO`, validaciones), `documentos` (8: PDF de recibo y conduce, asunto y cuerpo de las 4 plantillas transaccionales), `envio-interno` (5: encolado con token de baja, reutilización del token, suprimidos y bajas, fail-closed, plantilla desconocida o cola caída).
+- Resultado: **108 pruebas; cobertura de líneas 71,2 %** (sentencias 68,6 %, ramas 62,6 %, funciones 62,5 %). Sin probar a nivel unitario, a propósito: las funciones de servidor de equipo, super admin, contraseña y claves (dependen del middleware de sesión; las cubren R1 y R4).
+- CI: el paso de pruebas corre con cobertura y falla por debajo de los umbrales (70/67/60/60). No cambia código de la app (sin rondas e2e).
+
+### 2026-12-30 — **C5e aprobado por el usuario (L3)**.
+
 ### Siguiente
 - **Fase B:** C2 (facturación y cobros: B-024, B-032, B-029, B-031, B-020 ya hecho, B-021, B-016, B-054, B-048). **S7b** tras el periodo estable.
 - B-015, B-018/B-019 y B-041 **aplicadas en producción** (2026-12-21). B-061 también aplicada y probada en la app.

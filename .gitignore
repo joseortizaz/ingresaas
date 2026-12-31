@@ -39,3 +39,6 @@ dist-ssr
 # Corpus de migración (datos sensibles, volumen cifrado VeraCrypt; nunca commitear).
 # Sin "/" final: así también coincide si .corpus es un enlace (junction) y no una carpeta.
 docs/migration/.corpus
+
+# C5e: informe de cobertura local
+coverage/

@@ -31,7 +31,7 @@ Estado: borrador para la aprobación L3 (2026-12-21).
 | C1–C5 | ✔ | ✔ | ✔ | ✔ | según impacto |
 
 ## CI (GitHub Actions)
-`bun install --frozen-lockfile` → `tsc --noEmit` → `vitest run` → `supabase start` + `db reset` + fixtures + pruebas SQL → `vite build`. Las E2E corren a demanda y antes de cerrar cada slice. El despliegue a pruebas, solo desde `main` y con aprobación.
+`bun install --frozen-lockfile` → `tsc --noEmit` → `vitest run --coverage` (umbrales en `vitest.config.ts`: líneas 70 %, sentencias 67 %, ramas 60 %, funciones 60 %, desde C5e) → `vite build` → formato y lint (bloqueantes desde C5b) → `supabase start` + `db reset` + fixtures + pruebas SQL + tipos de la base al día (C5c) + ensayo de migración de datos. Las E2E corren a demanda y antes de cerrar cada slice. El despliegue a pruebas, solo desde `main` y con aprobación.
 
 ## Evidencias
 Resultados de pruebas sintéticas en el repo o en el PR; capturas y cualquier cosa con apariencia de datos reales, en `.corpus/` (VeraCrypt, ADR-002).
