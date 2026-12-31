@@ -172,3 +172,11 @@ en ningún momento.
 | C4 | Vigilar 48 h: Resend (entregas, rebotes), *Workers → Logs*, `cron.job_run_details`, `email_send_log` (recuentos por estado). |
 | C5 | No usar la app desde la dirección de Lovable (`*.lovable.app`): sigue conectada a Lovable Cloud. Lovable queda congelado y sin despublicar hasta S7. |
 | C6 | Guardar `V:\migracion\` cifrado; decidir cuánto tiempo conservarlo. |
+
+## D. Copias de seguridad de producción (desde 2026-12-31)
+
+- El proyecto Supabase de producción estaba en una organización del plan Free, **sin copias automáticas**. El 2026-12-31 el usuario lo transfirió a su organización de pago de la misma cuenta (*Project Settings → General → Transfer project*). La transferencia no mueve datos ni cambia la URL, las claves ni las cadenas de conexión: la app, el Worker y `supabase db push` siguen igual, sin corte.
+- Desde entonces hay **copia diaria** (*Database → Backups*; plan Pro: 7 días). Point in Time Recovery no está activado (add-on aparte).
+- El proyecto de **pruebas** se queda en la organización Free: solo tiene datos sintéticos.
+- Pendiente opcional: subir el cómputo de Nano a Micro (sin coste extra en el plan de pago; reinicia la base un par de minutos, fuera del horario de uso).
+- Restaurar: *Database → Backups → Restore* sobre la copia del día elegido (sustituye la base entera; los datos posteriores a la copia se pierden). Antes, avisar a los usuarios y anotar la hora.
