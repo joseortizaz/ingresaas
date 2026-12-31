@@ -525,6 +525,16 @@
 
 ### 2026-12-30 — **C5e aprobado por el usuario (L3)**.
 
+### 2026-12-30 — **C5e CERRADO** (fusionado, CI en verde con el umbral de cobertura) y con él **C5**. **Fase B completada**: C1–C4b (correcciones) y C5a–C5e (calidad).
+- Estado final: `bun audit` sin críticos (44 avisos con riesgo aceptado, `15-security-review.md` §8.1); formato y lint bloqueantes; 0 `any` en la app; `types.ts` comprobado contra el esquema en CI; 37 índices nuevos; cobertura de `src/lib` 71,2 % con umbral; pruebas SQL, R1–R4 y ensayo de migración en verde.
+- Incertidumbres cerradas al revisar: U-020 (producción la construye el CI propio) y U-025 (resuelta en C2d).
+
+### Siguiente
+- **S7b** tras el periodo estable: retirar `/lovable/email/queue/process`, el NS `notify` y el TXT `_lovable-email` del DNS, y despublicar la app en Lovable.
+- **Backlog abierto** (requiere priorizar con el usuario): B-054 (configuración fiscal guardada sin uso), B-060 (pantalla de escalas ISR y escala 2028), B-079 (orden de las líneas), B-008, B-022/B-023, B-026…B-047 y B-055…B-069 de cada pantalla.
+- **Incertidumbres abiertas que necesitan al usuario:** U-021 (¿el super admin debe leer datos de negocio?), U-023 (ITBIS antes o después del descuento), U-027 (formato DGII de 606/607/608 con su contador), U-010 (webhooks hacia Academia: conteo), U-013 y U-016 (comprobaciones de catálogo y de restauración), U-029 (enlace de baja visible en los correos).
+- **A1** (Academia Ceapsi): solo cuando el usuario lo decida.
+
 ### Siguiente
 - **Fase B:** C2 (facturación y cobros: B-024, B-032, B-029, B-031, B-020 ya hecho, B-021, B-016, B-054, B-048). **S7b** tras el periodo estable.
 - B-015, B-018/B-019 y B-041 **aplicadas en producción** (2026-12-21). B-061 también aplicada y probada en la app.
